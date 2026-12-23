@@ -84,13 +84,12 @@ export function HomePage() {
         </div>
 
         <h1 className="mt-4 max-w-4xl font-editorial text-4xl font-bold leading-tight text-[#181A1F] sm:text-5xl">
-          Entenda as métricas do <span className="text-[#0F766E]">NILC-Metrix</span> por dentro:
-          da intuição linguística às armadilhas dos analisadores.
+          Como funcionam as métricas do <span className="text-[#0F766E]">NILC-Metrix</span>?
         </h1>
 
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#343944] sm:text-lg">
-          Um atlas interativo para estudo aprofundado de complexidade textual, coesão e
-          leiturabilidade em português brasileiro. Cada métrica conecta explicação conceitual,
+          Um atlas interativo para estudo e entendimento das métricas de complexidade textual,
+          coesão e leiturabilidade em português brasileiro. Cada métrica conecta explicação conceitual,
           fórmula auditada no código-fonte oficial, textos contrastantes anotados, laboratório
           visual e análise crítica de vieses estatísticos.
         </p>

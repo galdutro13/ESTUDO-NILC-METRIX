@@ -31,7 +31,7 @@ function renderAt(path: string) {
 describe('Integração das rotas principais do Atlas NILC-Metrix', () => {
   it('renderiza a página inicial com os 5 eixos e pares dialéticos', () => {
     renderAt('/');
-    expect(screen.getByText(/Entenda as métricas do/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Como funcionam as métricas do NILC-Metrix\s*\?/i })).toBeInTheDocument();
     expect(screen.getByText(/Cinco eixos para navegar as 14 categorias oficiais/i)).toBeInTheDocument();
   });
 
