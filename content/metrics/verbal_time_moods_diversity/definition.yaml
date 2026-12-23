@@ -1,0 +1,212 @@
+id: verbal_time_moods_diversity
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - lexico-temporal
+  - tempos-verbais
+  - parser-palavras
+  - metrica-proprietaria
+
+audit:
+  officialSlug: verbal_time_moods_diversity
+  officialNameEn: Diversity of Verbal Time and Mode Inflections
+  officialNamePt: Diversidade de Tempos e Modos Verbais
+  officialCategoryId: lexico-temporal
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten_palavras.py
+    symbolName: VerbalMoodsTimeDiversity
+    lineRange: [3318, 3405]
+  paperCitation: Bick (2000 — PALAVRAS); Hartmann et al. (2018 — GUTEN); Leal et al. (2023)
+  nlpDependencies:
+    - palavras-parser
+  oracleValidation:
+    oracleSource: nilcmetrix-palavras-doc
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      **Nota de reprodutibilidade (PALAVRAS)**: das 200 métricas documentadas no NILC-Metrix, 46 (incluindo `verbal_time_moods_diversity`, em `guten_palavras.py`) dependem do parser proprietário **PALAVRAS** (`rp.palavras_flat(t)`). Por isso, esta métrica **não consta nos 12 *golden snapshots* da suíte open-source (154 métricas)**; o exemplo contrastante B reproduz a estrutura exata do teste oficial auditado na docstring de `guten_palavras.py:3341-3349` (escore oficial: `6` de `10`).
+  codeHighlightPt: >-
+    Em `guten_palavras.py:3357-3405`, o código aplica 10 regexes sobre a saída textual do PALAVRAS (`V.*PR.*IND`, `V.*IMPF.*IND`, `V.*PS.*IND`, `V.*MQP.*IND`, `V.*FUT.*IND`, `V.*COND`, `V.*PR.*SUBJ`, `V.*IMPF.*SUBJ`, `V.*FUT.*SUBJ`, `V.*IMP `) e retorna `sum([1 for i in tenses if i > 0])` — um inteiro binário de 0 a 10!
+
+intuition:
+  oneLinerPt: >-
+    Conta quantos tempos e modos verbais finitos distintos (em uma grade fixa de **0 a 10** combinações de indicativo, subjuntivo e imperativo) ocorrem ao menos uma vez no texto.
+  bodyMarkdownPt: >-
+    O sistema verbal do português brasileiro é morfologicamente sofisticado: dominar apenas presente e pretérito perfeito do indicativo basta para relatar fatos simples (*"O projeto começa hoje e entregou bons resultados"*), mas argumentar sobre hipóteses, contrafactuais, anterioridade e concessões exige alternar **subjuntivo** (*embora houvesse, caso aprovassem, quando terminarem*), **futuro do pretérito** (*reduziria*) e **mais-que-perfeito** (*fizera*).
+
+    A métrica `verbal_time_moods_diversity` avalia essa riqueza temporal verificando a presença de **10 combinações finitas** no output morfossintático do parser **PALAVRAS**: 6 tempos do indicativo (presente, imperfeito, perfeito, mais-que-perfeito, futuro do presente, futuro do pretérito), 3 do subjuntivo (presente, imperfeito, futuro) e 1 imperativo. **Quanto maior a diversidade (de 0 até 10), maior a complexidade temporal e modal do texto**.
+  cognitiveMechanismPt: >-
+    Alternar múltiplos planos temporais (anterioridade, simultaneidade, posterioridade) e modais (fato real vs. hipótese/contrafactual) exige que o leitor atualize continuamente os eixos de tempo e modalidade do modelo situacional.
+  interpretationBands:
+    - rangeLabel: "1 – 2 tempos-modos"
+      meaningPt: "Ancoragem temporal simples e homogênea (descrições no presente ou relatos lineares no perfeito)"
+      tone: low
+    - rangeLabel: "3 – 5 tempos-modos"
+      meaningPt: "Variação moderada (narrativas combinando presente, perfeito, imperfeito e futuro)"
+      tone: mid
+    - rangeLabel: "6 – 10 tempos-modos"
+      meaningPt: "Alta sofisticação temporal e modal (presença de subjuntivo, condicional e mais-que-perfeito)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{verbal\\_time\\_moods\\_diversity} = \\sum_{k=1}^{10} \\mathbb{1}\\!\\left[\\,\\text{freq}_{\\text{PALAVRAS}}(T_k) > 0\\,\\right] \\in \\{0, 1, \\dots, 10\\}"
+  variables:
+    - symbolLatex: "T_1 \\dots T_6"
+      namePt: "6 tempos do Modo Indicativo"
+      descriptionPt: "Presente (`PR IND`), Pret. Imperfeito (`IMPF IND`), Pret. Perfeito (`PS IND`), Mais-que-perfeito (`MQP IND`), Futuro (`FUT IND`), Futuro do Pretérito (`COND`)."
+    - symbolLatex: "T_7 \\dots T_9"
+      namePt: "3 tempos do Modo Subjuntivo"
+      descriptionPt: "Presente (`PR SUBJ`), Pret. Imperfeito (`IMPF SUBJ`), Futuro (`FUT SUBJ`)."
+    - symbolLatex: "T_{10}"
+      namePt: "Modo Imperativo"
+      descriptionPt: "Regex `'V.*IMP '` no formato *flat* do parser PALAVRAS."
+    - symbolLatex: "\\mathbb{1}[\\cdot > 0]"
+      namePt: "Indicadora binária de presença"
+      descriptionPt: "Basta 1 única ocorrência para acender o slot (+1); a frequência relativa não altera a soma."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Analisar o texto com o parser proprietário PALAVRAS"
+      detailPt: "Gera a representação morfossintática plana (`palavras_flat`) contendo etiquetas como `V PS 3S IND`."
+      highlightSelector: parser
+    - stepNumber: 2
+      titlePt: "Aplicar as 10 expressões regulares de tempo e modo"
+      detailPt: "Calcula a proporção de cada uma das 10 combinações sobre `flat.count(' V ')` (ignorando formas nominais)."
+      highlightSelector: tenses
+    - stepNumber: 3
+      titlePt: "Somar quantos dos 10 slots são estritamente maiores que zero"
+      detailPt: "Retorna um inteiro de 0 a 10 representando a amplitude da paleta verbal."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Crônica de reforma de um prédio histórico"
+  controlNotePt: >-
+    Os dois textos narram a mesma reforma institucional em duas sentenças: o Texto A emprega apenas 2 tempos do indicativo (presente e pretérito perfeito → `2/10`), enquanto o Texto B (inspirado no teste oficial de `guten_palavras.py:3341-3349`) mobiliza **6 tempos e modos distintos**, incluindo mais-que-perfeito sintético, imperfeito do subjuntivo, imperfeito do indicativo, presente, perfeito e futuro (`6/10`).
+  samples:
+    - id: low
+      labelPt: "Texto A — Apenas 2 tempos do indicativo (2 / 10)"
+      domainPt: "Nota informativa linear"
+      rawText: "A prefeitura reformou o prédio antigo e entregou as chaves ontem. Hoje o centro cultural recebe estudantes e oferece oficinas gratuitas."
+      deltaNotePt: "Apenas Pretérito Perfeito ('reformou', 'entregou') e Presente do Indicativo ('recebe', 'oferece') → 2 de 10."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A prefeitura reformou o prédio antigo e entregou as chaves ontem."
+            tokens:
+              - { id: 1, text: "A", pos: "ART" }
+              - { id: 2, text: "prefeitura", pos: "N" }
+              - { id: 3, text: "reformou", pos: "V", tenseMood: "PS_IND", morphNote: "Pret. Perfeito Ind." }
+              - { id: 4, text: "o", pos: "ART" }
+              - { id: 5, text: "prédio", pos: "N" }
+              - { id: 6, text: "antigo", pos: "ADJ" }
+              - { id: 7, text: "e", pos: "KC" }
+              - { id: 8, text: "entregou", pos: "V", tenseMood: "PS_IND", morphNote: "Pret. Perfeito Ind." }
+              - { id: 9, text: "as", pos: "ART" }
+              - { id: 10, text: "chaves", pos: "N" }
+              - { id: 11, text: "ontem", pos: "ADV" }
+          - index: 1
+            text: "Hoje o centro cultural recebe estudantes e oferece oficinas gratuitas."
+            tokens:
+              - { id: 12, text: "Hoje", pos: "ADV" }
+              - { id: 13, text: "o", pos: "ART" }
+              - { id: 14, text: "centro", pos: "N" }
+              - { id: 15, text: "cultural", pos: "ADJ" }
+              - { id: 16, text: "recebe", pos: "V", tenseMood: "PR_IND", morphNote: "Presente Ind." }
+              - { id: 17, text: "estudantes", pos: "N" }
+              - { id: 18, text: "e", pos: "KC" }
+              - { id: 19, text: "oferece", pos: "V", tenseMood: "PR_IND", morphNote: "Presente Ind." }
+              - { id: 20, text: "oficinas", pos: "N" }
+              - { id: 21, text: "gratuitas", pos: "ADJ" }
+    - id: high
+      labelPt: "Texto B — Seis tempos e modos distintos (6 / 10 — espelho do teste oficial)"
+      domainPt: "Narrativa jornalístico-literária complexa"
+      rawText: "A arquiteta fizera o projeto completo e, embora houvesse atraso, havia avisado a equipe. Hoje o conselho quer acelerar a obra, aprovou o aditivo e abrirá o espaço em maio."
+      deltaNotePt: "Seis slots acesos: MQP_IND ('fizera'), IMPF_SUBJ ('houvesse'), IMPF_IND ('havia'), PR_IND ('quer'), PS_IND ('aprovou') e FUT_IND ('abrirá') → 6 de 10!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "A arquiteta fizera o projeto completo e, embora houvesse atraso, havia avisado a equipe."
+            tokens:
+              - { id: 1, text: "A", pos: "ART" }
+              - { id: 2, text: "arquiteta", pos: "N" }
+              - { id: 3, text: "fizera", pos: "V", tenseMood: "MQP_IND", morphNote: "Mais-que-perfeito Ind." }
+              - { id: 4, text: "o", pos: "ART" }
+              - { id: 5, text: "projeto", pos: "N" }
+              - { id: 6, text: "completo", pos: "ADJ" }
+              - { id: 7, text: "e", pos: "KC" }
+              - { id: 8, text: "embora", pos: "KS" }
+              - { id: 9, text: "houvesse", pos: "V", tenseMood: "IMPF_SUBJ", morphNote: "Imperfeito Subj." }
+              - { id: 10, text: "atraso", pos: "N" }
+              - { id: 11, text: "havia", pos: "VAUX", tenseMood: "IMPF_IND", morphNote: "Imperfeito Ind. (auxiliar!)" }
+              - { id: 12, text: "avisado", pos: "PCP", morphNote: "Particípio (não conta nos 10 slots)" }
+              - { id: 13, text: "a", pos: "ART" }
+              - { id: 14, text: "equipe", pos: "N" }
+          - index: 1
+            text: "Hoje o conselho quer acelerar a obra, aprovou o aditivo e abrirá o espaço em maio."
+            tokens:
+              - { id: 15, text: "Hoje", pos: "ADV" }
+              - { id: 16, text: "o", pos: "ART" }
+              - { id: 17, text: "conselho", pos: "N" }
+              - { id: 18, text: "quer", pos: "V", tenseMood: "PR_IND", morphNote: "Presente Ind." }
+              - { id: 19, text: "acelerar", pos: "V", morphNote: "Infinitivo (não conta nos 10 slots)" }
+              - { id: 20, text: "a", pos: "ART" }
+              - { id: 21, text: "obra", pos: "N" }
+              - { id: 22, text: "aprovou", pos: "V", tenseMood: "PS_IND", morphNote: "Pret. Perfeito Ind." }
+              - { id: 23, text: "o", pos: "ART" }
+              - { id: 24, text: "aditivo", pos: "N" }
+              - { id: 25, text: "e", pos: "KC" }
+              - { id: 26, text: "abrirá", pos: "V", tenseMood: "FUT_IND", morphNote: "Futuro do Presente Ind." }
+              - { id: 27, text: "o", pos: "ART" }
+              - { id: 28, text: "espaço", pos: "N" }
+              - { id: 29, text: "em", pos: "PREP" }
+              - { id: 30, text: "maio", pos: "N" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: verbal-tenses-palavras
+  controls:
+    - id: playback
+      labelPt: "Animar descoberta dos 10 tempos-modos"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Observe cada verbo acender sua célula correspondente na matriz fixa de 10 tempos e modos do PALAVRAS."
+    - id: replacePluperfectWithCompound
+      labelPt: "Trocar 'fizera' (sintético) por 'tinha feito' (tempo composto brasileiro)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No português brasileiro real, quase sempre dizemos 'tinha feito' em vez de 'fizera' — mas a regex do código oficial conta 'tinha' como Imperfeito do Indicativo e apaga o slot MQP_IND!"
+  guidedExperimentPt: >-
+    No Texto B, observe a grade dos 10 tempos-modos acesos (`6/10`) e depois ative **"Trocar `fizera` por `tinha feito`"**: o significado temporal (anterioridade no passado) é idêntico e muito mais natural no português brasileiro contemporâneo, mas como as regexes de `guten_palavras.py` olham apenas formas simples, o slot `MQP_IND` se apaga e a diversidade cai para **`5/10`**!
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de proficiência narrativa e argumentativa em redações (uso produtivo de subjuntivo e futuro do pretérito)."
+    - "Estudo estilístico comparando prosa literária clássica (rica em mais-que-perfeito e subjuntivo) com textos informativos."
+    - "Diagnóstico pedagógico da fronteira de reprodutibilidade no NILC-Metrix (métricas abertas vs. dependentes do parser proprietário PALAVRAS)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Dependência exclusiva do parser proprietário PALAVRAS (0/12 goldens open-source)"
+      explanationMarkdownPt: >-
+        Como `guten_palavras.py` exige `rp.palavras_flat(t)`, a métrica não pode ser executada na imagem Docker open-source padrão do NILC-Metrix (`run-nilcmetrix-min.sh`, 154 métricas) sem licença/instalação separada do PALAVRAS — limitando sua reprodutibilidade em pipelines modernos.
+    - kind: length-bias
+      titlePt: "Contagem binária sem normalização por comprimento do texto"
+      explanationMarkdownPt: >-
+        Como basta 1 única ocorrência (`i > 0`) para acender um slot, textos longos (ex.: 1.000 palavras) têm probabilidade muito maior de atingir 7–9 tempos-modos do que textos curtos (50 palavras), mesmo sem maior complexidade real por sentença.
+    - kind: surface-illusion
+      titlePt: "Tempos compostos e perífrases verbais do PT-BR são invisíveis às 10 regexes"
+      explanationMarkdownPt: >-
+        No português brasileiro moderno, o futuro do presente (*"vai abrir"*) e o mais-que-perfeito (*"tinha feito"*) ocorrem majoritariamente em forma composta/perifrástica. As regexes de `guten_palavras.py:3358-3397` reduzem *"vai abrir"* a `PR_IND` (*vai*) e *"tinha feito"* a `IMPF_IND` (*tinha*).
+  whenNotToUsePt: >-
+    Evite comparar `verbal_time_moods_diversity` entre textos de tamanhos muito díspares (devido à contagem binária) e não dependa dela em pipelines que precisem rodar 100% em software livre sem o parser PALAVRAS (prefira extração equivalente via feições morfológicas Universal Dependencies `Tense` + `Mood`).
+
+relations:
+  - targetMetricId: tmp_pos_conn_ratio
+    type: complements
+    rationalePt: "Enquanto tmp_pos_conn_ratio captura temporalidade por conectivos explícitos (open-source), verbal_time_moods_diversity captura temporalidade e modalidade na flexão verbal (PALAVRAS)."
+  - targetMetricId: dep_distance
+    type: complements
+    rationalePt: "Orações subordinadas concessivas e condicionais que elevam dep_distance frequentemente exigem o modo subjuntivo, elevando também verbal_time_moods_diversity."
+
+benchmarkIds: []

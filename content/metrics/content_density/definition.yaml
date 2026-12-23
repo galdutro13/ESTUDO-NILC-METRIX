@@ -1,0 +1,211 @@
+id: content_density
+status: published
+difficulty: intermediate
+scaleDirection: higher-more-complex
+tags:
+  - morfossintaxe
+  - pos-tagger
+  - sensivel-a-erros-de-parser
+  - densidade-informacional
+
+audit:
+  officialSlug: content_density
+  officialNameEn: Content Density
+  officialNamePt: Densidade de Conteúdo
+  officialCategoryId: diversidade-lexical
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/sem.py
+    symbolName: ContentDensity
+    lineRange: [60, 95]
+  paperCitation: Cunha (2015); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Atenção à definição exata em `sem.py:91`: o NILC-Metrix calcula a razão `palavras_de_conteúdo / palavras_funcionais` (e NÃO `conteúdo / total_de_palavras`, que corresponde a outra métrica, `content_words`). Além disso, no código oficial o tagger `nlpnet` considera palavras de conteúdo as etiquetas `N`, `NPROP`, `V`, `VAUX`, `PCP`, `ADJ`, `ADV` e `PDEN`.
+  codeHighlightPt: >-
+    Em `sem.py:85-94`, o código separa `tagged_words` via `tagset.is_content_word` e `tagset.is_function_word` e retorna `len(content_words) / len(function_words)` (ou `0` se não houver palavras funcionais).
+
+intuition:
+  oneLinerPt: >-
+    Mede quantas palavras de classe aberta (que carregam significado lexical: substantivos, verbos, adjetivos, advérbios) existem para cada palavra funcional (artigos, preposições, pronomes, conjunções).
+  bodyMarkdownPt: >-
+    Todo texto equilibra dois tipos de peças: **palavras de conteúdo** (*médico, exame, revelar, rapidamente*), que introduzem conceitos novos no modelo mental do leitor, e **palavras funcionais** (*o, de, que, para, mas*), que funcionam como a argamassa gramatical ligando esses conceitos.
+
+    Quanto maior a `content_density`, mais conceitos estão empacotados por unidade de estrutura gramatical — como em manchetes jornalísticas, resumos científicos ou estilos nominais densos. Valores baixos indicam discurso mais diluído, conversacional ou rico em pronomes, preposições e conectivos relacionais.
+  cognitiveMechanismPt: >-
+    Alta densidade de conteúdo aumenta a taxa de proposições e referentes novos que o leitor precisa integrar por frase, elevando a carga informacional (conceito próximo à *densidade lexical* de Halliday).
+  interpretationBands:
+    - rangeLabel: "< 1,2"
+      meaningPt: "Baixa densidade (estilo conversacional, muitos pronomes, preposições e conjunções)"
+      tone: low
+    - rangeLabel: "1,2 – 1,8"
+      meaningPt: "Faixa típica de prosa jornalística e narrativa padrão em PT-BR"
+      tone: mid
+    - rangeLabel: "> 1,8"
+      meaningPt: "Alta densidade informacional (estilo técnico, telegráfico, manchetes ou listas nominais)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{ContentDensity} = \\frac{|W_{\\text{conteúdo}}|}{|W_{\\text{funcionais}}|}"
+  variables:
+    - symbolLatex: "W_{\\text{conteúdo}}"
+      namePt: "Palavras de conteúdo (classe aberta)"
+      descriptionPt: "Tokens etiquetados pelo `nlpnet` como `N`, `NPROP`, `V`, `VAUX`, `PCP`, `ADJ`, `ADV` ou `PDEN`."
+    - symbolLatex: "W_{\\text{funcionais}}"
+      namePt: "Palavras funcionais (classe fechada)"
+      descriptionPt: "Artigos (`ART`), preposições (`PREP`), pronomes (`PRO*`), conjunções (`KC`, `KS`), numerais/interjeições conforme `tagset.is_function_word`."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Etiquetar cada token com o POS tagger (nlpnet)"
+      detailPt: "Atribui uma classe gramatical a cada token não-pontuação do texto."
+      highlightSelector: pos
+    - stepNumber: 2
+      titlePt: "Classificar em Classe Aberta vs. Classe Fechada"
+      detailPt: "Aplica `is_content_word` e `is_function_word` sobre cada par `(palavra, etiqueta)`."
+      highlightSelector: partition
+    - stepNumber: 3
+      titlePt: "Dividir contagem de conteúdo por contagem funcional"
+      detailPt: "Calcula a razão C / F (atenção: pode superar 1,0 e cresce rapidamente quando F é pequeno)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Diagnóstico de queimadas por satélite"
+  controlNotePt: >-
+    Os dois textos transmitem a mesma informação ambiental em ~24 palavras, mas o Texto A utiliza muitas preposições, artigos, pronomes e conectivos, enquanto o Texto B condensa a notícia em substantivos, adjetivos e verbos de conteúdo.
+  samples:
+    - id: low
+      labelPt: "Texto A — Estilo diluído em palavras funcionais (Baixa densidade)"
+      domainPt: "Relato expositivo simples"
+      rawText: "A equipe disse que o sistema de monitoramento que está no satélite viu que houve um aumento no número de focos de calor na mata."
+      deltaNotePt: "Alta proporção de artigos, preposições e pronomes relativos ('a', 'que', 'o', 'de', 'no', 'um', 'na') mantém a razão próxima de 1,0."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A equipe disse que o sistema de monitoramento que está no satélite viu que houve um aumento no número de focos de calor na mata."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false, highlightTag: "function" }
+              - { id: 2, text: "equipe", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 3, text: "disse", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 4, text: "que", pos: "KS", isContentWord: false, highlightTag: "function" }
+              - { id: 5, text: "o", pos: "ART", isContentWord: false, highlightTag: "function" }
+              - { id: 6, text: "sistema", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 7, text: "de", pos: "PREP", isContentWord: false, highlightTag: "function" }
+              - { id: 8, text: "monitoramento", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 9, text: "que", pos: "PRO-KS-REL", isContentWord: false, highlightTag: "function" }
+              - { id: 10, text: "está", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 11, text: "no", pos: "PREP+ART", isContentWord: false, highlightTag: "function" }
+              - { id: 12, text: "satélite", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 13, text: "viu", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 14, text: "que", pos: "KS", isContentWord: false, highlightTag: "function" }
+              - { id: 15, text: "houve", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 16, text: "um", pos: "ART", isContentWord: false, highlightTag: "function" }
+              - { id: 17, text: "aumento", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 18, text: "no", pos: "PREP+ART", isContentWord: false, highlightTag: "function" }
+              - { id: 19, text: "número", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 20, text: "de", pos: "PREP", isContentWord: false, highlightTag: "function" }
+              - { id: 21, text: "focos", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 22, text: "de", pos: "PREP", isContentWord: false, highlightTag: "function" }
+              - { id: 23, text: "calor", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 24, text: "na", pos: "PREP+ART", isContentWord: false, highlightTag: "function" }
+              - { id: 25, text: "mata", pos: "N", isContentWord: true, highlightTag: "content" }
+    - id: high
+      labelPt: "Texto B — Estilo nominal denso (Alta densidade)"
+      domainPt: "Boletim técnico ambiental"
+      rawText: "Sensores orbitais detectaram rapidamente múltiplos focos térmicos intensos, confirmando expansão crítica recente, degradação florestal severa, fumaça densa e risco ambiental elevado na região amazônica."
+      deltaNotePt: "Predomínio maciço de substantivos, adjetivos, verbos e advérbios eleva a razão acima de 6,0."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Sensores orbitais detectaram rapidamente múltiplos focos térmicos intensos, confirmando expansão crítica recente, degradação florestal severa, fumaça densa e risco ambiental elevado na região amazônica."
+            tokens:
+              - { id: 1, text: "Sensores", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 2, text: "orbitais", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 3, text: "detectaram", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 4, text: "rapidamente", pos: "ADV", isContentWord: true, highlightTag: "content" }
+              - { id: 5, text: "múltiplos", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 6, text: "focos", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 7, text: "térmicos", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 8, text: "intensos", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 9, text: "confirmando", pos: "V", isContentWord: true, highlightTag: "content" }
+              - { id: 10, text: "expansão", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 11, text: "crítica", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 12, text: "recente", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 13, text: "degradação", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 14, text: "florestal", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 15, text: "severa", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 16, text: "fumaça", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 17, text: "densa", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 18, text: "e", pos: "KC", isContentWord: false, highlightTag: "function" }
+              - { id: 19, text: "risco", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 20, text: "ambiental", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+              - { id: 21, text: "elevado", pos: "PCP", isContentWord: true, highlightTag: "content" }
+              - { id: 22, text: "na", pos: "PREP+ART", isContentWord: false, highlightTag: "function" }
+              - { id: 23, text: "região", pos: "N", isContentWord: true, highlightTag: "content" }
+              - { id: 24, text: "amazônica", pos: "ADJ", isContentWord: true, highlightTag: "content" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: content-density-pos
+  controls:
+    - id: playback
+      labelPt: "Varredura passo a passo de tokens"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Avance token a token e observe como cada classe gramatical alimenta o numerador (Conteúdo) ou o denominador (Funcional)."
+    - id: treatAuxAsFunction
+      labelPt: "Simular divergência de tagset (UD vs. nlpnet)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No `nlpnet` do NILC-Metrix, verbos auxiliares (`VAUX`) e advérbios gramaticais contam como conteúdo; em Universal Dependencies (`AUX`), costumam ser tratados como funcionais."
+    - id: splitContractions
+      labelPt: "Descontrair preposição+artigo ('no' → 'em' + 'o')"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Se o tokenizador descontrair 'no/na', o denominador funcional dobra nessas posições e a razão despenca!"
+  guidedExperimentPt: >-
+    Ative o controle **"Descontrair preposição+artigo ('no' → 'em' + 'o')"** no Texto A: sem mudar uma única palavra humana do texto, apenas trocar a política de tokenização de contrações do português derruba `content_density` visivelmente!
+
+practicalImplications:
+  useCasesPt:
+    - "Diferenciação entre registro oral/coloquial (mais palavras funcionais e pronomes) e registro escrito técnico-acadêmico."
+    - "Diagnóstico de estilo nominal excessivo em textos administrativos ou jurídicos."
+    - "Estudos clínicos de fala espontânea (onde pausas preenchidas e pronomes vagos reduzem a densidade informacional)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Política de contrações em português (`no`, `da`, `pelo`, `à`)"
+      explanationMarkdownPt: >-
+        No português, contrações combinam duas palavras funcionais em um único token (`no` = `em + o`). Como `nlpnet` no NILC-Metrix **não descontraí** esses tokens (fato criticado pelos próprios autores em `basic_counts.py:397`), o denominador $|W_{\\text{funcionais}}|$ fica artificialmente menor do que em pipelines baseados em Universal Dependencies (`spaCy`/`UDPipe`).
+    - kind: parser-limitation
+      titlePt: "Fronteira nebulosa de verbos auxiliares, particípios e advérbios"
+      explanationMarkdownPt: >-
+        No `nlpnet`, verbos auxiliares (`VAUX`, como *ter*, *estar*, *haver*) entram na classe de conteúdo. Já na linguística moderna e em esquemas UD, auxiliares são funcionais. Em textos com muitos tempos compostos, essa escolha altera substancialmente o índice.
+    - kind: length-bias
+      titlePt: "Instabilidade da razão C/F em textos muito curtos"
+      explanationMarkdownPt: >-
+        Como `content_density` é uma razão não limitada superiormente (`C / F`), um título ou diálogo breve com apenas 2 ou 3 palavras funcionais produz saltos extremos (como `dialogo_travessao` nos golden snapshots, que salta para 2,71).
+  whenNotToUsePt: >-
+    Evite interpretar `content_density` como sinônimo direto de dificuldade em textos muito curtos (como manchetes ou diálogos) ou ao comparar saídas de pipelines com políticas incompatíveis de descontração de preposições.
+
+relations:
+  - targetMetricId: ttr
+    type: complements
+    rationalePt: "Enquanto TTR avalia repetição global, content_density mostra se o texto é dominado por léxico aberto ou por estrutura gramatical."
+  - targetMetricId: conn_ratio
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem de decisões morfossintáticas e de tokenização sobre palavras funcionais do português."
+  - targetMetricId: concretude_mean
+    type: uses-as-input
+    rationalePt: "A seleção de palavras de conteúdo via `is_content_word` é a mesma etapa inicial usada antes da busca no repositório psicolinguístico."
+
+benchmarkIds:
+  - dialogo_travessao
+  - bone_uniforme
+  - pau_brasil
+  - alienista_enredo

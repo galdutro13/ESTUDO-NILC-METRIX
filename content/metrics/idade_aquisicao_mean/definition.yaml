@@ -1,0 +1,201 @@
+id: idade_aquisicao_mean
+status: published
+difficulty: intermediate
+scaleDirection: higher-more-complex
+tags:
+  - psicolinguistica
+  - idade-aquisicao
+  - dupla-dissociacao
+  - oov
+
+audit:
+  officialSlug: idade_aquisicao_mean
+  officialNameEn: Mean Age of Acquisition (AoA)
+  officialNamePt: Média de Idade de Aquisição (AoA)
+  officialCategoryId: medidas-psicolinguisticas
+  axisId: cognition-psycholinguistics
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: IdadeAquisicaoMean
+    lineRange: [1665, 1713]
+  paperCitation: Santos et al. (2017); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - lemmatizer
+    - psycholinguistic-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Auditado em `guten.py:1701-1712`: utiliza exatamente o mesmo pipeline de `concretude_mean` (`nlpnet` → `get_lemma(word, pos)` → repositório psicolinguístico de 26.874 palavras), excluindo silenciosamente termos OOV do denominador. Como o repositório foi expandido automaticamente por aprendizado de máquina a partir de sementes humanas, palavras muito raras/técnicas podem até extrapolar ligeiramente o teto nominal de 7 (como ocorre no JSON auxiliar `juridico_abstrato.json`: `7,65`).
+  codeHighlightPt: >-
+    Em `guten.py:1702-1712`, `IdadeAquisicaoMean` consulta `rp.psicolinguistico()[word]['idade_aquisicao']` apenas para lemas encontrados (excluindo OOV), com **orientação oposta** à de `concretude_mean`: valores menores (1 = 0–2 anos) indicam vocabulário precoce/acessível, e valores maiores (7 = 13+ anos) indicam vocabulário tardio/complexo.
+
+intuition:
+  oneLinerPt: >-
+    Estima a faixa etária média em que as palavras de conteúdo do texto são aprendidas na vida (escala 1–7), dissociando conceitos **abstratos mas infantis** (*fada, amor, medo*) de objetos **concretos mas tardios** (*bisturi, pipeta, válvula*).
+  bodyMarkdownPt: >-
+    Na psicologia cognitiva da leitura, **Idade de Aquisição (*Age of Acquisition*, AoA)** é frequentemente um preditor ainda mais forte da velocidade de reconhecimento lexical do que a própria concretude ou a frequência em corpora adultos. Palavras aprendidas nos primeiros anos de vida ocupam posições centrais nas redes semânticas do leitor e são acessadas mais rapidamente mesmo na idade adulta.
+
+    Quando estudada em par dialético com **`concretude_mean`**, `idade_aquisicao_mean` revela uma **dupla dissociação clássica**:
+    - Palavras como *fada*, *bruxa*, *sonho*, *medo* e *mentira* são **altamente abstratas** (baixa concretude), mas aprendidas muito cedo na infância (AoA baixa, faixas 2–3).
+    - Palavras como *bisturi*, *pipeta*, *centrífuga*, *válvula* e *estetoscópio* designam objetos físicos tangíveis (**altíssima concretude**), porém só entram no vocabulário no ensino médio ou na universidade (AoA alta, faixas 5–7)!
+
+    A atenção metodológica no NILC-Metrix é dupla: primeiro, sua escala tem **direção invertida** em relação a `concretude_mean` (quanto *maior* a AoA, *mais complexo* o texto); segundo, como exclui palavras OOV do denominador (`guten.py:1706-1711`), termos ultratécnicos ausentes do léxico de 26.874 entradas somem silenciosamente da média — exatamente o oposto do que `cw_freq_brwac` faz!
+  cognitiveMechanismPt: >-
+    Palavras adquiridas precocemente consolidam representações fonológicas e semânticas mais resistentes ao ruído e mais rápidas na leitura silenciosa (*AoA effect*, Brysbaert & Ellis), independentemente de terem referente físico palpável.
+  interpretationBands:
+    - rangeLabel: "1,0 – 3,8"
+      meaningPt: "Vocabulário de aquisição precoce (infância inicial até ~6 anos; ex.: `dialogo_travessao` = 3,63; `menino_colou` = 3,65)."
+      tone: low
+    - rangeLabel: "3,8 – 4,8"
+      meaningPt: "Faixa intermediária típica de narrativas gerais e divulgação acessível (ex.: `macacos_rapel` = 4,17; `pau_brasil` = 4,47; `alienista_enredo` = 4,52)."
+      tone: mid
+    - rangeLabel: "> 4,8"
+      meaningPt: "Vocabulário de aquisição tardia (adolescência/universidade; ex.: `trump_guantanamo` = 5,34; `bone_uniforme` = 5,36; `nobel_circadiano` = 5,49)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{AoA}(T) = \\frac{1}{|C_{\\text{cov}}|} \\sum_{w \\in C_{\\text{cov}}} \\text{aoa}\\!\\left(\\text{lemma}(w, \\text{pos})\\right), \\quad \\text{aoa} \\in [1, 7]"
+  variables:
+    - symbolLatex: "C_{\\text{cov}}"
+      namePt: "Palavras de conteúdo presentes no léxico psicolinguístico"
+      descriptionPt: "Subconjunto de substantivos, verbos, adjetivos e advérbios cujo lema existe no repositório de 26.874 entradas (`guten.py:1707`). Termos OOV são omitidos."
+    - symbolLatex: "\\text{aoa}(\\cdot)"
+      namePt: "Faixa etária estimada (1 a 7)"
+      descriptionPt: "1 (0–2 anos), 2 (3–4 anos), 3 (5–6 anos), 4 (7–8 anos), 5 (9–10 anos), 6 (11–12 anos), 7 (13+ anos)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Etiquetar e filtrar palavras de conteúdo"
+      detailPt: "Seleciona substantivos, verbos, adjetivos e advérbios via `nlpnet`."
+      highlightSelector: content-words
+    - stepNumber: 2
+      titlePt: "Lematizar usando palavra e POS"
+      detailPt: "Chama `rp.stemmer().get_lemma(word, pos)` (`guten.py:1703`), descartando lemas vazios."
+      highlightSelector: lemmas
+    - stepNumber: 3
+      titlePt: "Consultar o repositório psicolinguístico (ignorando OOV)"
+      detailPt: "Para cada lema encontrado em `rp.psicolinguistico()`, extrai a chave `'idade_aquisicao'`. Palavras OOV não entram na lista."
+      highlightSelector: lookup
+    - stepNumber: 4
+      titlePt: "Calcular a média aritmética das entradas cobertas"
+      detailPt: "Retorna `np.mean(values)` (ou `0.0` se nenhuma palavra for encontrada)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Dupla dissociação: abstrato-precoce vs. concreto-tardio"
+  controlNotePt: >-
+    Este par confronta deliberadamente `idade_aquisicao_mean` e `concretude_mean`. O Texto A fala de seres imaginários e emoções (baixa concretude média `2,66`, mas adquiridos muito cedo na infância: AoA `2,76`). O Texto B descreve instrumentos físicos tangíveis de um laboratório clínico (alta concretude média `5,68`, mas aprendidos tardiamente: AoA `5,86` + 1 termo OOV!).
+  samples:
+    - id: low
+      labelPt: "Texto A — Abstrato porém precoce (Baixa AoA · Baixa Concretude)"
+      domainPt: "Conto infantil sobre emoções e fantasia"
+      rawText: "A fada trouxe um sonho bonito, mas o medo e a mentira da bruxa mudaram o amor da história."
+      deltaNotePt: "Conceitos abstratos como 'sonho', 'medo', 'mentira' e 'amor' têm concretude baixa (~2,7), mas são adquiridos na primeira infância (AoA média = 2,76)!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "A fada trouxe um sonho bonito, mas o medo e a mentira da bruxa mudaram o amor da história."
+            tokens:
+              - { id: 1, text: "A", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 2, text: "fada", lemma: "fada", pos: "N", isContentWord: true, lexiconScore: 2.3, altScore: 2.4 }
+              - { id: 3, text: "trouxe", lemma: "trazer", pos: "V", isContentWord: true, lexiconScore: 2.6, altScore: 3.1 }
+              - { id: 4, text: "um", lemma: "um", pos: "ART", isContentWord: false }
+              - { id: 5, text: "sonho", lemma: "sonho", pos: "N", isContentWord: true, lexiconScore: 2.9, altScore: 2.2 }
+              - { id: 6, text: "bonito", lemma: "bonito", pos: "ADJ", isContentWord: true, lexiconScore: 2.1, altScore: 2.8 }
+              - { id: 7, text: "mas", lemma: "mas", pos: "KC", isContentWord: false }
+              - { id: 8, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 9, text: "medo", lemma: "medo", pos: "N", isContentWord: true, lexiconScore: 2.4, altScore: 2.1 }
+              - { id: 10, text: "e", lemma: "e", pos: "KC", isContentWord: false }
+              - { id: 11, text: "a", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 12, text: "mentira", lemma: "mentira", pos: "N", isContentWord: true, lexiconScore: 3.2, altScore: 1.9 }
+              - { id: 13, text: "da", lemma: "de", pos: "PREP", isContentWord: false }
+              - { id: 14, text: "bruxa", lemma: "bruxa", pos: "N", isContentWord: true, lexiconScore: 2.5, altScore: 3.5 }
+              - { id: 15, text: "mudaram", lemma: "mudar", pos: "V", isContentWord: true, lexiconScore: 3.5, altScore: 3.0 }
+              - { id: 16, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 17, text: "amor", lemma: "amor", pos: "N", isContentWord: true, lexiconScore: 2.6, altScore: 2.0 }
+              - { id: 18, text: "da", lemma: "de", pos: "PREP", isContentWord: false }
+              - { id: 19, text: "história", lemma: "história", pos: "N", isContentWord: true, lexiconScore: 3.5, altScore: 3.6 }
+    - id: high
+      labelPt: "Texto B — Concreto porém tardio (Alta AoA · Alta Concretude)"
+      domainPt: "Descrição de equipamentos laboratoriais"
+      rawText: "O cirurgião esterilizou o bisturi, calibrou a pipeta e conectou a válvula da centrífuga ao espectrofotômetro."
+      deltaNotePt: "Objetos físicos tangíveis elevam a concretude média (5,68), mas foram aprendidos tardiamente (AoA média = 5,86) — e 'espectrofotômetro' (OOV) é excluído silenciosamente do denominador!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O cirurgião esterilizou o bisturi, calibrou a pipeta e conectou a válvula da centrífuga ao espectrofotômetro."
+            tokens:
+              - { id: 1, text: "O", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 2, text: "cirurgião", lemma: "cirurgião", pos: "N", isContentWord: true, lexiconScore: 5.2, altScore: 6.1 }
+              - { id: 3, text: "esterilizou", lemma: "esterilizar", pos: "V", isContentWord: true, lexiconScore: 6.1, altScore: 4.5 }
+              - { id: 4, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 5, text: "bisturi", lemma: "bisturi", pos: "N", isContentWord: true, lexiconScore: 6.0, altScore: 6.6 }
+              - { id: 6, text: "calibrou", lemma: "calibrar", pos: "V", isContentWord: true, lexiconScore: 6.3, altScore: 4.3 }
+              - { id: 7, text: "a", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 8, text: "pipeta", lemma: "pipeta", pos: "N", isContentWord: true, lexiconScore: 6.4, altScore: 6.5 }
+              - { id: 9, text: "e", lemma: "e", pos: "KC", isContentWord: false }
+              - { id: 10, text: "conectou", lemma: "conectar", pos: "V", isContentWord: true, lexiconScore: 5.1, altScore: 4.8 }
+              - { id: 11, text: "a", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 12, text: "válvula", lemma: "válvula", pos: "N", isContentWord: true, lexiconScore: 5.7, altScore: 6.2 }
+              - { id: 13, text: "da", lemma: "de", pos: "PREP", isContentWord: false }
+              - { id: 14, text: "centrífuga", lemma: "centrífuga", pos: "N", isContentWord: true, lexiconScore: 6.1, altScore: 6.4 }
+              - { id: 15, text: "ao", lemma: "a", pos: "PREP", isContentWord: false }
+              - { id: 16, text: "espectrofotômetro", lemma: "espectrofotômetro", pos: "N", isContentWord: true, lexiconScore: null, altScore: null }
+
+benchmarkIds:
+  - dialogo_travessao
+  - menino_colou
+  - pau_brasil
+  - trump_guantanamo
+  - nobel_circadiano
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: aoa-concreteness-dissociation
+  controls:
+    - id: showConcreteness
+      labelPt: "Revelar Concretude lado a lado (dupla dissociação)"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Compare as duas barras em cada token para ver por que Concretude e AoA se separam drasticamente em contos infantis vs. manuais técnicos."
+    - id: imputeOov
+      labelPt: "Imputar AoA = 7,0 para palavras OOV (em vez de excluir)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Observe o efeito da exclusão silenciosa de 'espectrofotômetro' no Texto B."
+  guidedExperimentPt: >-
+    Compare o Texto A (*fada, sonho, medo, amor*) com o Texto B (*bisturi, pipeta, válvula, centrífuga*) mantendo **"Revelar Concretude lado a lado"** ativo: note como o Texto B é muito mais **concreto** (`~5,7` vs. `~2,7`), mas drasticamente mais **tardio** em idade de aquisição (`5,86` vs. `2,76`)! Depois ative a imputação de OOV para medir o viés de omissão de `"espectrofotômetro"`.
+
+practicalImplications:
+  useCasesPt:
+    - "Classificação de textos por faixa escolar e literatura infantil/juvenil, onde conceitos fantasiosos ou afetivos são abstratos mas perfeitamente acessíveis a crianças."
+    - "Uso em dupla com `concretude_mean` para separar abstração conceitual de sofisticação vocabular tardia."
+  pitfalls:
+    - kind: oov-coverage
+      titlePt: "Exclusão silenciosa de OOV subestima a idade de aquisição em textos técnicos"
+      explanationMarkdownPt: >-
+        Palavras altamente especializadas como *espectrofotômetro* ou *Paubrasilia* não existem no léxico de 26.874 palavras. Ao excluí-las do denominador (`guten.py:1707`), o NILC-Metrix calcula a média apenas sobre os termos mais comuns que sobreviveram ao filtro — enviesando `idade_aquisicao_mean` para **baixo** em textos difíceis!
+    - kind: surface-illusion
+      titlePt: "Extrapolação estatística acima de 7 no repositório expandido automaticamente"
+      explanationMarkdownPt: >-
+        Como documenta `guten.py:1688-1690`, a maior parte das 26.874 entradas foi inferida automaticamente por regressão a partir de listas-semente humanas. Por isso, certos termos raros podem extrapolar ligeiramente o limite teórico `[1, 7]` (como se vê no arquivo auxiliar `juridico_abstrato.json`: `7,65`).
+    - kind: genre-sensitivity
+      titlePt: "Mudança geracional de vocabulário tecnológico"
+      explanationMarkdownPt: >-
+        Normas de AoA coletadas com adultos tendem a atribuir aquisição tardia a termos digitais (*celular, internet, vídeo*) que hoje são adquiridos antes dos 4 anos por crianças brasileiras.
+  whenNotToUsePt: >-
+    Não utilize `idade_aquisicao_mean` sem reportar a taxa de cobertura do léxico psicolinguístico (`covered / total`), nem assuma que AoA baixa implica concretude alta.
+
+relations:
+  - targetMetricId: concretude_mean
+    type: contrasts-with
+    rationalePt: "Dupla dissociação psicolinguística clássica: escalas de orientação oposta no mesmo repositório de 26.874 lemas (abstrato-precoce vs. concreto-tardio)."
+  - targetMetricId: cw_freq_brwac
+    type: complements
+    rationalePt: "Combina evidência desenvolvimental (`idade_aquisicao_mean`, excluindo OOV) com evidência distribucional de corpus adulto (`cw_freq_brwac`, zerando OOV)."
+  - targetMetricId: simple_word_ratio
+    type: complements
+    rationalePt: "Substitui o corte binário simples/difícil de Biderman por uma escala contínua desenvolvimental de 1 a 7."

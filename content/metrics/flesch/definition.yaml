@@ -1,0 +1,181 @@
+id: flesch
+status: published
+difficulty: introductory
+scaleDirection: higher-easier
+tags:
+  - superficie
+  - sensivel-a-silabificacao
+  - escala-invertida-complexidade
+  - formula-classica
+
+audit:
+  officialSlug: flesch
+  officialNameEn: Flesch Reading Ease (PT-BR adaptation)
+  officialNamePt: Índice de Facilidade de Leitura de Flesch
+  officialCategoryId: indices-leiturabilidade
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/basic_counts.py
+    symbolName: Flesch
+    lineRange: [26, 76]
+  paperCitation: Martins et al. (1996); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - syllabifier-pt
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      O NILC-Metrix utiliza o divisor silábico CECI (porta em Python do verificador gramatical ReGra, Martins et al., 1998). Em simulações ao vivo no navegador, encontros vocálicos raros (hiatos vs. ditongos crescentes) podem divergir em até ~1 sílaba em palavras longas, causando variação residual inferior a 0,8 ponto.
+  codeHighlightPt: >-
+    No código oficial (`basic_counts.py:73-74`), a constante original do inglês (206,835) foi elevada em 42 pontos para 248,835 (Martins et al., 1996) porque palavras em português possuem, em média, mais sílabas do que em inglês.
+
+intuition:
+  oneLinerPt: >-
+    Estima a facilidade de leitura de um texto combinando apenas dois sinais de superfície: o comprimento médio das sentenças (em palavras) e o comprimento médio das palavras (em sílabas).
+  bodyMarkdownPt: >-
+    A intuição por trás do Índice de Flesch é econômica e direta: **sentenças longas** exigem manter mais informações ativas na memória de trabalho, enquanto **palavras polissilábicas** tendem a ser menos frequentes, morfologicamente mais derivadas e mais custosas para decodificação visual e fonológica.
+
+    Como a escala foi concebida para medir *facilidade* (e não dificuldade), **valores mais altos indicam textos teoricamente mais fáceis de ler**. Na adaptação brasileira de Martins et al. (1996), textos com pontuação entre 75 e 100 são classificados como muito fáceis, enquanto textos abaixo de 25 correspondem à faixa muito difícil (típica de prosa acadêmica ou jurídica densa).
+  cognitiveMechanismPt: >-
+    Atua como proxy indireto para dois gargalos cognitivos: decodificação lexical (aproximada pelo número de sílabas por palavra) e sobrecarga de integração sintática (aproximada pela extensão da frase). Contudo, ignora totalmente o significado, a coesão e o conhecimento prévio exigido pelo tema.
+  interpretationBands:
+    - rangeLabel: "75 – 100"
+      meaningPt: "Muito fácil (ensino fundamental I; frases curtas e palavras breves)"
+      tone: low
+    - rangeLabel: "50 – 75"
+      meaningPt: "Fácil a razoavelmente acessível (jornalismo popular e divulgação)"
+      tone: mid
+    - rangeLabel: "25 – 50"
+      meaningPt: "Difícil (ensino médio, textos informativos densos e relatórios)"
+      tone: mid
+    - rangeLabel: "< 25"
+      meaningPt: "Muito difícil (prosa acadêmica, técnico-científica ou jurídica)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{Flesch}_{\\text{PT}} = 248{,}835 - 1{,}015 \\cdot \\underbrace{\\frac{W}{S}}_{\\text{ASL}} - 84{,}6 \\cdot \\underbrace{\\frac{\\Sigma}{W}}_{\\text{ASW}}"
+  variables:
+    - symbolLatex: "W"
+      namePt: "Total de palavras"
+      descriptionPt: "Tokens não-pontuação retornados por `rp.all_words(t)` após tokenização e filtragem do POS tagger."
+    - symbolLatex: "S"
+      namePt: "Total de sentenças"
+      descriptionPt: "Sentenças segmentadas pelo sentenciador NLTK (`rp.sentences(t)`)."
+    - symbolLatex: "\\Sigma"
+      namePt: "Total de sílabas"
+      descriptionPt: "Soma das sílabas produzidas pelo divisor silábico `CECISyllableSeparator` em cada palavra de `rp.all_words(t)`."
+    - symbolLatex: "\\text{ASL}"
+      namePt: "Average Sentence Length"
+      descriptionPt: "Média de palavras por sentença (`words_per_sentence`). Cada palavra extra na média reduz o Flesch em 1,015 ponto."
+    - symbolLatex: "\\text{ASW}"
+      namePt: "Average Syllables per Word"
+      descriptionPt: "Média de sílabas por palavra. Cada 0,1 sílaba extra na média derruba o Flesch em 8,46 pontos."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Segmentar o texto em sentenças (S)"
+      detailPt: "Quebra os parágrafos em sentenças usando o sentenciador. Abreviações ou travessões podem alterar S e distorcer ASL."
+      highlightSelector: sentences
+    - stepNumber: 2
+      titlePt: "Extrair palavras sem pontuação (W)"
+      detailPt: "Remove sinais de pontuação para contar apenas palavras e calcular ASL = W / S."
+      highlightSelector: words
+    - stepNumber: 3
+      titlePt: "Silabificar cada palavra e somar sílabas (Σ)"
+      detailPt: "Aplica o separador CECI (ReGra) a cada token e calcula ASW = Σ / W."
+      highlightSelector: syllables
+    - stepNumber: 4
+      titlePt: "Aplicar a combinação linear calibrada para PT-BR"
+      detailPt: "Subtrai 1,015 × ASL e 84,6 × ASW da constante brasileira 248,835."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Funcionamento das vacinas no organismo"
+  controlNotePt: >-
+    Ambos os textos explicam exatamente o mesmo mecanismo imunológico, mas o Texto A emprega períodos breves e vocabulário de 1 a 3 sílabas, enquanto o Texto B condensa a explicação em períodos longos e léxico técnico polissilábico.
+  samples:
+    - id: low
+      labelPt: "Texto A — Alta facilidade (Baixa complexidade)"
+      domainPt: "Divulgação em saúde pública"
+      rawText: "A vacina ensina o corpo a se defender. Ela leva uma parte fraca do vírus para dentro do braço. O corpo vê o sinal e cria defesas novas. Depois, se o vírus real vier, o corpo já sabe agir rápido."
+      deltaNotePt: "Sentenças curtas (~10 palavras) e palavras breves (~1,8 sílaba) elevam o Flesch acima de 80."
+    - id: high
+      labelPt: "Texto B — Baixa facilidade (Alta complexidade)"
+      domainPt: "Imunologia acadêmica"
+      rawText: "A imunização profilática estimula respostas imunológicas adaptativas mediante apresentação controlada de antígenos atenuados aos linfócitos especializados, desencadeando a biossíntese de anticorpos neutralizantes específicos e consolidando a memória imunológica duradoura contra infecções subsequentes."
+      deltaNotePt: "Sentença única de 32 palavras combinada com altíssima densidade polissilábica (3,75 sílabas/palavra) leva o índice a valor negativo (-100,9), expondo a ausência de piso zero na fórmula linear."
+
+visualization:
+  primaryFamily: formula-lab
+  secondaryFamily: token-lens
+  interactivePreset: flesch-pt-surface
+  controls:
+    - id: asl
+      labelPt: "Palavras por sentença (ASL)"
+      kind: slider
+      min: 4
+      max: 45
+      step: 1
+      defaultValue: 18
+      pedagogicalPromptPt: "Note que o coeficiente de ASL (-1,015) é relativamente suave por unidade."
+    - id: asw
+      labelPt: "Sílabas por palavra (ASW)"
+      kind: slider
+      min: 1.3
+      max: 3.6
+      step: 0.05
+      defaultValue: 2.2
+      pedagogicalPromptPt: "Aumentar ASW em apenas +0,5 sílaba média derruba o índice em 42,3 pontos!"
+    - id: showTrap
+      labelPt: "Ativar variante armadilha (jargão curto)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Observe como frases muito curtas com termos técnicos breves enganam o Flesch."
+  guidedExperimentPt: >-
+    Ative o botão de armadilha ("jargão curto") ou arraste o controle de ASL para 6 e ASW para 1,7: mesmo com frases juridicamente ou cientificamente opacas ("O réu tem dolo. O juiz vê nexo. A lei fixa o ônus."), o Flesch supera 95 pontos — provando que a fórmula não enxerga densidade conceitual.
+
+practicalImplications:
+  useCasesPt:
+    - "Triagem rápida de materiais didáticos, comunicados de saúde e textos em Linguagem Simples."
+    - "Feature de linha de base (baseline) em classificadores de nível escolar e simplificação automática de textos (ex.: projeto PorSimples)."
+    - "Monitoramento comparativo de versões antes e depois de uma reescrita editorial no mesmo gênero."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Ilusão do jargão curto e de frases telegráficas"
+      explanationMarkdownPt: >-
+        Palavras curtas mas conceitualmente raras ou técnicas (*dolo*, *ônus*, *spin*, *quark*, *lise*) possuem poucas sílabas e inflacionam artificialmente o Flesch. Da mesma forma, quebrar um texto difícil em frases telegráficas sem simplificar o vocabulário melhora pouco o escore real de compreensão humana.
+    - kind: parser-limitation
+      titlePt: "Sensibilidade ao segmentador sentencial e ao silabificador"
+      explanationMarkdownPt: >-
+        Abreviações com ponto (*Dr.*, *Sr.*, *art.*, *p. ex.*) podem induzir falsas quebras de sentença, derrubando artificialmente o `ASL`. Além disso, siglas (*PSDB-PB*, *DNA*) e encontros vocálicos (*acessório*, *saúde*) são tratados de maneiras distintas por cada silabificador.
+    - kind: genre-sensitivity
+      titlePt: "Constante calibrada sem limites rígidos [0, 100]"
+      explanationMarkdownPt: >-
+        Apesar de popularmente descrito na escala 0–100, a fórmula linear pode facilmente produzir **valores negativos** em textos técnico-científicos longos ou **acima de 100** em diálogos monossilábicos.
+  whenNotToUsePt: >-
+    Não utilize o Flesch isoladamente para avaliar poesia, diálogos teatrais, listas técnicas, verbetes com muitas siglas ou textos muito curtos (menos de 3 sentenças), nem como substituto de avaliação de compreensão leitora ou coesão discursiva.
+
+relations:
+  - targetMetricId: dalechall_adapted
+    type: contrasts-with
+    rationalePt: "Enquanto `flesch` mede dificuldade lexical pelo número de sílabas (vulnerável a jargão curto), `dalechall_adapted` consulta a familiaridade na lista de Biderman."
+  - targetMetricId: words_per_sentence
+    type: uses-as-input
+    rationalePt: "A média de palavras por sentença (ASL) entra diretamente multiplicada por −1,015 na fórmula de Flesch."
+  - targetMetricId: simple_word_ratio
+    type: complements
+    rationalePt: "Flesch enxerga apenas sílabas; simple_word_ratio consulta o dicionário de Biderman para capturar vocabulário técnico curto."
+  - targetMetricId: concretude_mean
+    type: complements
+    rationalePt: "Duas palavras de 3 sílabas ('cadeira' vs. 'entropia') pesam igualmente no Flesch, mas divergem radicalmente em concretude psicolinguística."
+  - targetMetricId: dep_distance
+    type: contrasts-with
+    rationalePt: "ASL conta apenas quantas palavras há na sentença; dep_distance revela como essas palavras se encaixam sintaticamente."
+
+benchmarkIds:
+  - dialogo_travessao
+  - pau_brasil
+  - nobel_circadiano
+  - bone_uniforme

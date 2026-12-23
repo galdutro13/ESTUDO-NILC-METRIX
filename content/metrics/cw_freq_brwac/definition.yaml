@@ -1,0 +1,201 @@
+id: cw_freq_brwac
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - frequencia-palavras
+  - escala-zipf
+  - brwac
+  - cobertura-oov
+  - escala-invertida-complexidade
+
+audit:
+  officialSlug: cw_freq_brwac
+  officialNameEn: Mean Content Words Frequency in brWaC (Zipf scale)
+  officialNamePt: Frequência Média de Palavras de Conteúdo no BrWaC (Zipf)
+  officialCategoryId: frequencia-palavras
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/freq.py
+    symbolName: ContentWordsFrequencyBrWaC
+    lineRange: [152, 161]
+  paperCitation: Van Heuven et al. (2014 — Zipf scale); Wagner Filho et al. (2018 — brWaC); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - brwac-frequency-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Detalhe algorítmico crítico descoberto em `resource_pool.py:517`: diferente de `concretude_mean` (que exclui palavras OOV do denominador), `cw_freq_brwac` busca a chave composta `palavra_ETIQUETA` (`content_words_with_tags`) e **atribui `0` a qualquer palavra OOV (ou com erro de POS), mantendo-a no denominador**! Os valores Zipf dos exemplos abaixo ilustram a escala oficial de Van Heuven et al. (2014) calibrada para os 2,69 bilhões de tokens do BrWaC.
+  codeHighlightPt: >-
+    Em `tools/freq_corpora.py:13-24`, cada entrada `palavra_TAG` do BrWaC ($N = 2{.}691{.}373{.}903$ tokens) é convertida à escala Zipf via `round(math.log(val * 1e6 / brwac_size, 10) + 3, 3)`; em `resource_pool.py:517`, ausências recebem `0`.
+
+intuition:
+  oneLinerPt: >-
+    Mede o quão comuns ou raras são as palavras de conteúdo do texto no maior corpus web do português brasileiro (**BrWaC**, 2,69 bilhões de tokens) usando a escala logarítmica **Zipf (1 a 7)**.
+  bodyMarkdownPt: >-
+    O **efeito de frequência lexical** é um dos resultados mais replicados da psicolinguística: palavras que encontramos milhares de vezes ao longo da vida (*casa, água, falar, grande*) são reconhecidas em frações de segundo, enquanto palavras raríssimas (*fitofisionomia, serapilheira, endemismo*) exigem esforço consciente de decodificação e inferência.
+
+    Por que o NILC-Metrix usa a **escala logarítmica Zipf** em `cw_freq_brwac` (em vez da frequência bruta antiga `cw_freq`)? Porque as frequências de palavras seguem a **Lei de Zipf** (cauda pesada): na escala linear, uma única palavra frequentíssima como *"é"* (5,3 milhões de ocorrências) domina completamente a média de uma frase inteira (em `pau_brasil`, `cw_freq` vale absurdos `1.504.408`!). Ao aplicar $\log_{10}(\text{ocorrências por milhão}) + 3$, todas as palavras ficam em uma régua intuitiva de **1 (raríssima) a 7 (ubiqua)** — quanto **maior** o Zipf médio, mais familiar e **menos complexo** é o vocabulário.
+  cognitiveMechanismPt: >-
+    Palavras de alta frequência possuem limiares de ativação mais baixos no léxico mental, acelerando o acesso lexical e reduzindo o tempo de fixação ocular durante a leitura.
+  interpretationBands:
+    - rangeLabel: "> 4,3 (Zipf)"
+      meaningPt: "Vocabulário muito frequente na web brasileira (cotidiano, diálogos e divulgação acessível)"
+      tone: low
+    - rangeLabel: "3,6 – 4,3 (Zipf)"
+      meaningPt: "Frequência intermediária (jornalismo geral e prosa literária)"
+      tone: mid
+    - rangeLabel: "< 3,6 (Zipf)"
+      meaningPt: "Alta incidência de vocabulário raro, técnico ou termos OOV recebendo valor 0"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{Zipf}(w) = \\log_{10}\\!\\left(\\frac{\\text{freq}_{\\text{BrWaC}}(w)\\cdot 10^6}{2{,}691 \\times 10^9}\\right) + 3, \\qquad \\text{cw\\_freq\\_brwac} = \\frac{1}{|C|} \\sum_{w \\in C} \\text{Zipf}_0(w_{\\text{POS}})"
+  variables:
+    - symbolLatex: "\\text{Zipf}_0(w_{\\text{POS}})"
+      namePt: "Valor Zipf da forma+etiqueta (ou 0 se OOV)"
+      descriptionPt: "Consulta a chave `palavra_POS` em minúsculas no dicionário BrWaC; se ausente, atribui **0** (`resource_pool.py:517`)."
+    - symbolLatex: "2{,}691 \\times 10^9"
+      namePt: "Tamanho do corpus BrWaC"
+      descriptionPt: "Exatamente `2.691.373.903` tokens (`tools/freq_corpora.py:13`)."
+    - symbolLatex: "|C|"
+      namePt: "Total de palavras de conteúdo"
+      descriptionPt: "Inclui no denominador inclusive as palavras que não foram encontradas no léxico!"
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Etiquetar e filtrar palavras de conteúdo com tag (`palavra_POS`)"
+      detailPt: "Diferente de `cw_freq_bra` (sem POS), `cw_freq_brwac` concatena palavra e etiqueta `nlpnet`."
+      highlightSelector: content
+    - stepNumber: 2
+      titlePt: "Buscar o valor na escala Zipf (1–7) do BrWaC"
+      detailPt: "Palavras ausentes (ou etiquetadas com classe inesperada pelo `nlpnet`) recebem `0,0`."
+      highlightSelector: lookup
+    - stepNumber: 3
+      titlePt: "Calcular a média sobre TODAS as palavras de conteúdo |C|"
+      detailPt: "A presença de zeros OOV rebaixa fortemente a média final."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Conservação de florestas tropicais"
+  controlNotePt: >-
+    Os dois trechos tratam da preservação florestal em extensão semelhante: o Texto A usa palavras de conteúdo altamente frequentes na web brasileira (Zipf 4,4–5,8), enquanto o Texto B emprega terminologia ecológica especializada (Zipf 2,0–3,3) somada a 2 termos OOV que recebem `0,0` no denominador oficial.
+  samples:
+    - id: low
+      labelPt: "Texto A — Vocabulário de alta frequência Zipf (Menor complexidade)"
+      domainPt: "Divulgação ambiental popular"
+      rawText: "A floresta grande guarda água limpa, protege animais novos e ajuda pessoas da cidade a viver melhor todos os dias."
+      deltaNotePt: "Cobertura total e palavras de alta frequência Zipf (média 5,07), sem zeros OOV."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A floresta grande guarda água limpa, protege animais novos e ajuda pessoas da cidade a viver melhor todos os dias."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false }
+              - { id: 2, text: "floresta", pos: "N", isContentWord: true, lexiconScore: 4.35, rawFreq: 60200 }
+              - { id: 3, text: "grande", pos: "ADJ", isContentWord: true, lexiconScore: 5.52, rawFreq: 891000 }
+              - { id: 4, text: "guarda", pos: "V", isContentWord: true, lexiconScore: 4.48, rawFreq: 81300 }
+              - { id: 5, text: "água", pos: "N", isContentWord: true, lexiconScore: 5.21, rawFreq: 436000 }
+              - { id: 6, text: "limpa", pos: "ADJ", isContentWord: true, lexiconScore: 4.42, rawFreq: 70800 }
+              - { id: 7, text: "protege", pos: "V", isContentWord: true, lexiconScore: 4.18, rawFreq: 40700 }
+              - { id: 8, text: "animais", pos: "N", isContentWord: true, lexiconScore: 4.92, rawFreq: 223800 }
+              - { id: 9, text: "novos", pos: "ADJ", isContentWord: true, lexiconScore: 5.38, rawFreq: 645600 }
+              - { id: 10, text: "e", pos: "KC", isContentWord: false }
+              - { id: 11, text: "ajuda", pos: "V", isContentWord: true, lexiconScore: 5.15, rawFreq: 380200 }
+              - { id: 12, text: "pessoas", pos: "N", isContentWord: true, lexiconScore: 5.68, rawFreq: 1288000 }
+              - { id: 13, text: "da", pos: "PREP+ART", isContentWord: false }
+              - { id: 14, text: "cidade", pos: "N", isContentWord: true, lexiconScore: 5.45, rawFreq: 758500 }
+              - { id: 15, text: "a", pos: "PREP", isContentWord: false }
+              - { id: 16, text: "viver", pos: "V", isContentWord: true, lexiconScore: 5.08, rawFreq: 323600 }
+              - { id: 17, text: "melhor", pos: "ADV", isContentWord: true, lexiconScore: 5.62, rawFreq: 1122000 }
+              - { id: 18, text: "todos", pos: "PROADJ", isContentWord: false }
+              - { id: 19, text: "os", pos: "ART", isContentWord: false }
+              - { id: 20, text: "dias", pos: "N", isContentWord: true, lexiconScore: 5.56, rawFreq: 977200 }
+    - id: high
+      labelPt: "Texto B — Vocabulário ecológico raro + OOV recebendo 0 (Alta complexidade)"
+      domainPt: "Artigo de ecologia florestal"
+      rawText: "A fitofisionomia ombrófila preserva serapilheira úmida, regula evapotranspiração local e mitiga fragmentação antrópica em biomas megadiversos."
+      deltaNotePt: "Termos técnicos de baixa frequência Zipf (1,9–3,7) + 2 termos OOV entrando como 0,0 derrubam a média oficial de 3,04 para 2,57!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "A fitofisionomia ombrófila preserva serapilheira úmida, regula evapotranspiração local e mitiga fragmentação antrópica em biomas megadiversos."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false }
+              - { id: 2, text: "fitofisionomia", pos: "N", isContentWord: true, lexiconScore: null, rawFreq: 0 }
+              - { id: 3, text: "ombrófila", pos: "ADJ", isContentWord: true, lexiconScore: 1.92, rawFreq: 224 }
+              - { id: 4, text: "preserva", pos: "V", isContentWord: true, lexiconScore: 3.68, rawFreq: 12880 }
+              - { id: 5, text: "serapilheira", pos: "N", isContentWord: true, lexiconScore: 2.15, rawFreq: 380 }
+              - { id: 6, text: "úmida", pos: "ADJ", isContentWord: true, lexiconScore: 3.42, rawFreq: 7080 }
+              - { id: 7, text: "regula", pos: "V", isContentWord: true, lexiconScore: 3.55, rawFreq: 9550 }
+              - { id: 8, text: "evapotranspiração", pos: "N", isContentWord: true, lexiconScore: 2.38, rawFreq: 645 }
+              - { id: 9, text: "local", pos: "ADJ", isContentWord: true, lexiconScore: 5.34, rawFreq: 588800 }
+              - { id: 10, text: "e", pos: "KC", isContentWord: false }
+              - { id: 11, text: "mitiga", pos: "V", isContentWord: true, lexiconScore: 2.24, rawFreq: 468 }
+              - { id: 12, text: "fragmentação", pos: "N", isContentWord: true, lexiconScore: 3.12, rawFreq: 3548 }
+              - { id: 13, text: "antrópica", pos: "ADJ", isContentWord: true, lexiconScore: 2.48, rawFreq: 813 }
+              - { id: 14, text: "em", pos: "PREP", isContentWord: false }
+              - { id: 15, text: "biomas", pos: "N", isContentWord: true, lexiconScore: 3.18, rawFreq: 4074 }
+              - { id: 16, text: "megadiversos", pos: "ADJ", isContentWord: true, lexiconScore: null, rawFreq: 0 }
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: brwac-zipf-frequency
+  controls:
+    - id: excludeOov
+      labelPt: "Excluir palavras OOV do denominador (comparar com política de concretude_mean)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No código oficial de cw_freq_brwac, OOV recebe 0 e entra na média; ative para ver quanto a média sobe se OOV for ignorado."
+    - id: showLinearZipfContrast
+      labelPt: "Comparar escala Zipf (log10) vs. frequência linear bruta"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Observe como 1 única palavra comum ('local': 588.800 ocorrências) distorce totalmente a média linear bruta!"
+  guidedExperimentPt: >-
+    No Texto B, observe as duas políticas opostas de OOV dentro do mesmo NILC-Metrix: em `concretude_mean`, palavras OOV são descartadas; em `cw_freq_brwac`, entram como **`0,0`**! Alterne o controle **"Excluir palavras OOV"** e note também como, na escala linear bruta, a única palavra comum *"local"* (588.800 ocorrências) responde sozinha por mais de 93% de toda a soma!
+
+practicalImplications:
+  useCasesPt:
+    - "Principal indicador contínuo de sofisticação lexical em português brasileiro (substitui com enorme vantagem a antiga média linear `cw_freq`)."
+    - "Combinada com `min_cw_freq_brwac` (média das palavras mais raras por sentença), detecta gargalos lexicais pontuais que travam a leitura."
+    - "Supera o limite binário de `simple_word_ratio` capturando gradações finas de raridade em um corpus massivo."
+  pitfalls:
+    - kind: oov-coverage
+      titlePt: "Erro de POS tag gera falso OOV com penalidade severa (= 0)"
+      explanationMarkdownPt: >-
+        Como `cw_freq_brwac` busca a chave composta `palavra_TAG` (`resource_pool.py:512-517`), se o `nlpnet` etiquetar um verbo raro como substantivo, a chave `palavra_N` pode não existir no dicionário e receber **`0,0`** — derrubando a média drasticamente mesmo que a palavra exista no BrWaC!
+    - kind: genre-sensitivity
+      titlePt: "Viés de domínio de corpus web (BrWaC) vs. escola/literatura"
+      explanationMarkdownPt: >-
+        O BrWaC foi raspado da web brasileira (blogs, portais, notícias, fóruns). Termos de tecnologia ou política têm Zipf muito alto na web, enquanto termos de livros didáticos infantis ou literatura do século XIX (`memorias_postumas_cap1`: 3,62) recebem Zipf bem menor.
+    - kind: surface-illusion
+      titlePt: "Média esconde a palavra mais difícil da sentença"
+      explanationMarkdownPt: >-
+        Uma frase com 9 palavras de Zipf `5,5` e 1 termo técnico indecifrável de Zipf `1,2` mantém média altíssima (`5,07`), mas trava o leitor — razão pela qual `min_cw_freq_brwac` é indispensável em conjunto.
+  whenNotToUsePt: >-
+    Evite interpretar `cw_freq_brwac` isoladamente em textos históricos (ortografia antiga gera múltiplos zeros OOV) ou sem checar se quedas bruscas decorrem de termos genuinamente raros ou de erros de POS na chave `word_TAG`.
+
+relations:
+  - targetMetricId: min_cw_freq_brwac
+    type: complements
+    rationalePt: "`min_cw_freq_brwac` isola a palavra de conteúdo mais rara (gargalo) de cada sentença, expondo dificuldades mascaradas pela média `cw_freq_brwac` — e amplificando a penalidade `OOV = 0`."
+  - targetMetricId: concretude_mean
+    type: contrasts-with
+    rationalePt: "Contraste metodológico direto sobre OOV: concretude_mean exclui OOV do denominador, enquanto cw_freq_brwac atribui 0 e mantém OOV no denominador."
+  - targetMetricId: simple_word_ratio
+    type: contrasts-with
+    rationalePt: "Mede sofisticação lexical em escala logarítmica contínua (BrWaC), superando a classificação binária de Biderman."
+  - targetMetricId: content_words_ambiguity
+    type: contrasts-with
+    rationalePt: "Pela Lei de Zipf do significado, palavras de alta frequência Zipf tendem a possuir muito mais sentidos no TeP (correlação positiva entre frequência e ambiguidade!)."
+
+benchmarkIds:
+  - nobel_circadiano
+  - memorias_postumas_cap1
+  - pau_brasil
+  - dialogo_travessao
+  - pau_brasil_urbano

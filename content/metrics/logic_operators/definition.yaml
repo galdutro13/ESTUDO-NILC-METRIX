@@ -1,0 +1,205 @@
+id: logic_operators
+status: published
+difficulty: advanced
+scaleDirection: contextual
+tags:
+  - conectivos
+  - operadores-logicos
+  - ignore-pos
+  - bugs-tagset
+  - negacao
+
+audit:
+  officialSlug: logic_operators
+  officialNameEn: Logic Operators Ratio
+  officialNamePt: Proporção de Operadores Lógicos
+  officialCategoryId: conectivos
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/logic_ops.py
+    symbolName: LogicOperatorsRatio
+    lineRange: [24, 67]
+  paperCitation: McNamara et al. (2014); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+    - connective-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Contraste cirúrgico com `conn_ratio`: `logic_operators` roda com `ignore_pos=False` (`logic_ops.py:60-63`), exigindo que palavra **e** etiqueta `nlpnet` coincidam com `macmorpho.py:91-115`. Embora isso elimine falsos positivos (como `"se"` pronome reflexivo), a auditoria do tagset revelou **3 bugs reais** no código oficial: (1) typo `'PROAJD'` em vez de `'PROADJ'` para `"nenhum"` (`macmorpho.py:97`); (2) locuções multipalavra marcadas integralmente como `KS` (`[('a','KS'),('menos','KS'),('que','KS')]`, `macmorpho.py:106`), nunca produzidas assim pelo `nlpnet`; e (3) entrada inativa `[('fosse...fosse', '??')]` (`macmorpho.py:112`).
+  codeHighlightPt: >-
+    Em `logic_ops.py:60-66`, `LogicOperatorsRatio` consulta `tagset.LOGIC_OPERATORS` com `ignore_pos=False` (oposto de `conn_ratio`!), filtrando falsos positivos de `"se"` pronome — mas perdendo `"nenhum"/PROADJ` devido ao typo `'PROAJD'` em `macmorpho.py:97` e locuções como `"a menos que"` exigindo `KS` em todas as palavras (`macmorpho.py:103-114`).
+
+intuition:
+  oneLinerPt: >-
+    Mede a densidade de operadores booleanos e condicionais (`e`, `ou`, `se`, `não`, `nem`, `nenhum`, `caso`) usando checagem de classe gramatical (`ignore_pos=False`) — expondo o trade-off precisão vs. revocação frente a `conn_ratio`.
+  bodyMarkdownPt: >-
+    No Coh-Metrix e no NILC-Metrix, os **operadores lógicos** capturam a carga de raciocínio proposicional e inferencial de um texto: negações (`não`, `nem`, `nunca`, `jamais`, `nenhum`), disjunções (`ou`), conjunções (`e`) e condições/restrições (`se`, `caso`, `a menos que`, `salvo se`). Textos jurídicos, regulamentares, lógicos e argumentativos costumam empilhar restrições e exceções que exigem do leitor manter múltiplos mundos possíveis em paralelo.
+
+    O verdadeiro tesouro pedagógico de `logic_operators` aparece quando o colocamos em **par dialético direto com `conn_ratio`**:
+    - **`conn_ratio`** (`connectives.py:154-155`) liga `ignore_pos=True`: tem alta cobertura, mas dispara falsos positivos sempre que `"se"` é pronome reflexivo (*"o aluno se dedicou"*) ou `"como"` é verbo!
+    - **`logic_operators`** (`logic_ops.py:60-63`) mantém **`ignore_pos=False`**: exige que `"se"` seja etiquetado como conjunção subordinativa (`KS`), evitando o falso positivo do pronome reflexivo `"se"` (`PRO-KS`/`PROPESS`)!
+
+    Porém, exigir casamento estrito com etiquetas POS cobra um preço real quando o léxico contém deslizes: na auditoria de `macmorpho.py:91-115`, encontramos o typo `'PROAJD'` em `"nenhum"` e 10 locuções condicionais multipalavra marcadas integralmente com `'KS'` (`('uma','KS'), ('vez','KS'), ('que','KS')`) — padrão que o etiquetador `nlpnet` praticamente nunca emite!
+  cognitiveMechanismPt: >-
+    Operadores de negação e condicionalidade aumentam a carga na memória de trabalho porque exigem primeiro representar uma proposição afirmativa e depois invertê-la ou condicioná-la a restrições explícitas.
+  interpretationBands:
+    - rangeLabel: "0,00 – 0,03"
+      meaningPt: "Baixa densidade de operadores lógicos (narrativas descritivas lineares; ex.: `menino_colou` = 0,000; `trump_saipov` = 0,012)."
+      tone: low
+    - rangeLabel: "0,03 – 0,06"
+      meaningPt: "Faixa típica de prosa informativa e jornalística (ex.: `pau_brasil` = 0,036; `alienista_enredo` = 0,047; `bone_uniforme` = 0,053)."
+      tone: mid
+    - rangeLabel: "> 0,06"
+      meaningPt: "Alta carga condicional, negativa ou enumerativa (ex.: `memorias_postumas_cap1` = 0,065; `nobel_circadiano` = 0,073; `dialogo_travessao` = 0,077)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{logic\\_operators}(T) = \\frac{1}{N} \\sum_{s \\in S} \\text{count}\\!\\left(s,\\; \\mathcal{L}_{\\text{op}},\\; \\texttt{ignore\\_pos}=\\text{False}\\right)"
+  variables:
+    - symbolLatex: "\\mathcal{L}_{\\text{op}}"
+      namePt: "Lista tipada LOGIC_OPERATORS (23 padrões)"
+      descriptionPt: "Definida em `text_metrics/tools/tag/macmorpho.py:91-115` com pares `(forma, POS)` como `('e','KC')`, `('ou','KC')`, `('se','KS')`, `('não','ADV')`, `('caso','KS')`."
+    - symbolLatex: "\\texttt{ignore\\_pos}=\\text{False}"
+      namePt: "Checagem rigorosa da etiqueta POS"
+      descriptionPt: "Diferente de `conn_ratio`, a contagem só incrementa quando tanto a palavra quanto a etiqueta produzida pelo `nlpnet` batem com o padrão."
+    - symbolLatex: "N"
+      namePt: "Total de palavras do texto"
+      descriptionPt: "Denominador `len(rp.all_words(t))` (`logic_ops.py:65`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Etiquetar morfossintaticamente cada sentença via nlpnet"
+      detailPt: "Produz pares `(palavra, POS)` no padrão Mac-Morpho (`KC`, `KS`, `ADV`, `PROADJ`, `N`, etc.)."
+      highlightSelector: pos
+    - stepNumber: 2
+      titlePt: "Buscar correspondências exatas de (forma, POS) em LOGIC_OPERATORS"
+      detailPt: "Aplica `count_occurrences_for_all(sent, logic_operators, ignore_pos=False)` — ignorando `'se'` pronome, mas falhando em `'nenhum'/PROADJ` (typo `PROAJD`) e locuções multipalavra."
+      highlightSelector: match
+    - stepNumber: 3
+      titlePt: "Somar ocorrências em todas as sentenças"
+      detailPt: "Acumula o total de operadores lógicos válidos encontrados no texto."
+      highlightSelector: sum
+    - stepNumber: 4
+      titlePt: "Dividir pelo total de palavras N"
+      detailPt: "Retorna a proporção entre `0` e `1`."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Regulamento linear vs. cláusula condicional com filtros POS e bugs de tagset"
+  controlNotePt: >-
+    Ambos os textos tratam da inscrição em uma bolsa acadêmica. O Texto A (16 palavras) tem apenas 1 operador (`e/KC`) e traz um `"se"` pronome reflexivo (`"se inscreve"`) corretamente ignorado graças a `ignore_pos=False`. O Texto B (19 palavras) concentra operadores lógicos (`Se`, `não`, `ou`, `nem`) e inclui propositalmente `"nenhum"` (`PROADJ`, perdido pelo typo `PROAJD`) e `"a menos que"` (perdido pela exigência de 3 tags `KS`).
+  samples:
+    - id: low
+      labelPt: "Texto A — Descrição linear com 'se' reflexivo filtrado (0,0625)"
+      domainPt: "Informativo administrativo simples"
+      rawText: "O candidato se inscreve no portal digital, envia o histórico escolar e aguarda o resultado final."
+      deltaNotePt: "Apenas 'e' (KC) pontua (1 / 16 = 0,0625): o pronome reflexivo 'se' em 'se inscreve' é corretamente filtrado porque logic_operators usa ignore_pos=False!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O candidato se inscreve no portal digital, envia o histórico escolar e aguarda o resultado final."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "candidato", pos: "N", isContentWord: true }
+              - { id: 3, text: "se", pos: "PROPESS", isContentWord: false, highlightTag: "pos-filtered", morphNote: "Pronome reflexivo (PROPESS): filtrado por ignore_pos=False!" }
+              - { id: 4, text: "inscreve", pos: "V", isContentWord: true }
+              - { id: 5, text: "no", pos: "PREP", isContentWord: false }
+              - { id: 6, text: "portal", pos: "N", isContentWord: true }
+              - { id: 7, text: "digital", pos: "ADJ", isContentWord: true }
+              - { id: 8, text: "envia", pos: "V", isContentWord: true }
+              - { id: 9, text: "o", pos: "ART", isContentWord: false }
+              - { id: 10, text: "histórico", pos: "N", isContentWord: true }
+              - { id: 11, text: "escolar", pos: "ADJ", isContentWord: true }
+              - { id: 12, text: "e", pos: "KC", isContentWord: false, highlightTag: "logic-op", morphNote: "Operador lógico E ('e', 'KC')" }
+              - { id: 13, text: "aguarda", pos: "V", isContentWord: true }
+              - { id: 14, text: "o", pos: "ART", isContentWord: false }
+              - { id: 15, text: "resultado", pos: "N", isContentWord: true }
+              - { id: 16, text: "final", pos: "ADJ", isContentWord: true }
+    - id: high
+      labelPt: "Texto B — Regra condicional com bugs reais do tagset (0,211 oficial → 0,316 corrigido)"
+      domainPt: "Cláusula normativa condicional"
+      rawText: "Se o aluno não entregar o relatório ou nem assinar nenhum termo, perde a bolsa, a menos que recorra."
+      deltaNotePt: "Quatro operadores oficiais pontuam ('Se'/KS, 'não'/ADV, 'ou'/KC, 'nem'/KC → 4/19 = 0,2105), enquanto 'nenhum' (typo PROAJD) e 'a menos que' (tags KS) são perdidos no código oficial!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "Se o aluno não entregar o relatório ou nem assinar nenhum termo, perde a bolsa, a menos que recorra."
+            tokens:
+              - { id: 1, text: "Se", pos: "KS", isContentWord: false, highlightTag: "logic-op", morphNote: "Operador condicional SE ('se', 'KS')" }
+              - { id: 2, text: "o", pos: "ART", isContentWord: false }
+              - { id: 3, text: "aluno", pos: "N", isContentWord: true }
+              - { id: 4, text: "não", pos: "ADV", isContentWord: true, highlightTag: "logic-op", morphNote: "Operador de negação NÃO ('não', 'ADV')" }
+              - { id: 5, text: "entregar", pos: "V", isContentWord: true }
+              - { id: 6, text: "o", pos: "ART", isContentWord: false }
+              - { id: 7, text: "relatório", pos: "N", isContentWord: true }
+              - { id: 8, text: "ou", pos: "KC", isContentWord: false, highlightTag: "logic-op", morphNote: "Operador disjuntivo OU ('ou', 'KC')" }
+              - { id: 9, text: "nem", pos: "KC", isContentWord: false, highlightTag: "logic-op", morphNote: "Operador negativo NEM ('nem', 'KC')" }
+              - { id: 10, text: "assinar", pos: "V", isContentWord: true }
+              - { id: 11, text: "nenhum", pos: "PROADJ", isContentWord: false, highlightTag: "logic-op-bug-missed", morphNote: "BUG macmorpho.py:97 — lista espera 'PROAJD' (typo!) em vez de 'PROADJ'" }
+              - { id: 12, text: "termo", pos: "N", isContentWord: true }
+              - { id: 13, text: "perde", pos: "V", isContentWord: true }
+              - { id: 14, text: "a", pos: "ART", isContentWord: false }
+              - { id: 15, text: "bolsa", pos: "N", isContentWord: true }
+              - { id: 16, text: "a", pos: "PREP", isContentWord: false, highlightTag: "logic-op-bug-missed", morphNote: "BUG macmorpho.py:106 — exige ('a','KS'),('menos','KS'),('que','KS'), jamais emitido pelo nlpnet" }
+              - { id: 17, text: "menos", pos: "ADV", isContentWord: true, morphNote: "Parte da locução condicional 'a menos que' não casada" }
+              - { id: 18, text: "que", pos: "KS", isContentWord: false, morphNote: "Parte da locução condicional 'a menos que' não casada" }
+              - { id: 19, text: "recorra", pos: "V", isContentWord: true }
+
+benchmarkIds:
+  - menino_colou
+  - trump_saipov
+  - pau_brasil
+  - alienista_enredo
+  - nobel_circadiano
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: logic-operators-pos-bugs
+  controls:
+    - id: ignorePosSim
+      labelPt: "Simular ignore_pos=True (como faz conn_ratio)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto A, observe o pronome reflexivo 'se' virar falso positivo ao desligar o filtro POS."
+    - id: fixTagsetBugs
+      labelPt: "Corrigir bugs de macmorpho.py ('PROAJD' e locuções KS)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto B, veja 'nenhum' e 'a menos que' passarem a pontuar ao corrigir os bugs auditados."
+  guidedExperimentPt: >-
+    No Texto A, ligue **"Simular `ignore_pos=True`"** para ver o pronome reflexivo `"se"` virar falso positivo (como ocorre em `conn_ratio`). Depois vá ao Texto B e ative **"Corrigir bugs de `macmorpho.py`"** para ver o impacto numérico do typo `'PROAJD'` em `"nenhum"` e das etiquetas `KS` em `"a menos que"`.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar carga condicional e negativa em editais, contratos, questões de prova e redações argumentativas."
+    - "Complementar `lsa_adj_mean` e `lsa_givenness_mean`, que são estruturalmente cegos à presença de negações (`não`, `nem`, `nunca`)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Bugs reais em `macmorpho.py:91-115` reduzem a revocação"
+      explanationMarkdownPt: >-
+        O typo `('nenhum', ('PROAJD', 'PROSUB'))` (`macmorpho.py:97`), a exigência irreal de etiqueta `KS` em todos os tokens de locuções (`a menos que`, `uma vez que`, `a não ser que`, `sem que`) e o placeholder `('fosse...fosse', '??')` fazem `logic_operators` ignorar sistematicamente boa parte das condicionais multipalavra do português.
+    - kind: surface-illusion
+      titlePt: "O operador 'e' (KC) domina a contagem em textos meramente enumerativos"
+      explanationMarkdownPt: >-
+        Uma lista infantil simples (*"maçã, banana, pera e uva"*) conta `'e'/KC` exatamente com o mesmo peso de uma negação complexa ou condicional contrafactual. Para isolar negação pura, consulte `negation_ratio` ou `if_ratio` em `logic_ops.py`.
+    - kind: genre-sensitivity
+      titlePt: "Alta incidência em diálogos curtos (ex.: `dialogo_travessao` = 0,077)"
+      explanationMarkdownPt: >-
+        Diálogos cotidianos contêm muitas respostas negativas (*"Ainda não sei"*) e coordenações breves (*"acenou e foi"*), atingindo valores mais altos que textos científicos densos sem implicar sofisticação lógica formal.
+  whenNotToUsePt: >-
+    Não interprete `logic_operators` como medida direta de "rigor lógico-argumentativo" sem inspecionar separadamente `and_ratio`, `if_ratio` e `negation_ratio` — pois `'e'` enumerativo costuma dominar a soma.
+
+relations:
+  - targetMetricId: conn_ratio
+    type: contrasts-with
+    rationalePt: "Contraste de engenharia de PLN: `conn_ratio` usa `ignore_pos=True` (alta revocação, falsos positivos); `logic_operators` usa `ignore_pos=False` (precisão alta em tokens simples, mas sujeito aos bugs de `macmorpho.py`)."
+  - targetMetricId: tmp_pos_conn_ratio
+    type: complements
+    rationalePt: "Separa conectivos de organização temporal da carga condicional e negativa do discurso."
+  - targetMetricId: lsa_adj_mean
+    type: contrasts-with
+    rationalePt: "Captura justamente as palavras de negação (`não`, `nem`, `nunca`) às quais os vetores *bag-of-words* do LSA são cegos."

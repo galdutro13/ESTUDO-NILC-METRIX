@@ -1,0 +1,197 @@
+id: dep_distance
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - complexidade-sintatica
+  - parser-dependencia
+  - sensivel-a-erros-de-parser
+  - sensivel-ao-tamanho-do-texto
+  - memoria-operacional
+
+audit:
+  officialSlug: dep_distance
+  officialNameEn: Dependency Distance
+  officialNamePt: Distância de Dependência Sintática
+  officialCategoryId: complexidade-sintatica
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/syntax.py
+    symbolName: DependencyDistance
+    lineRange: [194, 256]
+  paperCitation: Liu (2008); Gibson (2000 — DLT); Cunha (2015); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - dependency-parser
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Detalhe algorítmico essencial verificado em `syntax.py:243-255`: o NILC-Metrix calcula a **média por sentença da SOMA total** de `|address - head|` (excluindo relações `'TOP'`, `'ROOT'`, `'p'`, `'root'`, `'punct'` e `None`), e NÃO a distância média por arco (MDD — Mean Dependency Distance). Por isso, valores oficiais em sentenças longas chegam facilmente a 40–70! O parser original é o MaltParser; parsers modernos (UDPipe/spaCy) podem divergir especialmente em anexos preposicionais e coordenações.
+  codeHighlightPt: >-
+    Em `syntax.py:247-248`, para cada nó não-raiz e não-pontuação da árvore do MaltParser, acumula-se `dep_distance += abs(dep['address'] - dep['head'])` e retorna-se a média dessa soma entre todas as sentenças do texto.
+
+intuition:
+  oneLinerPt: >-
+    Mede o somatório médio por sentença das distâncias lineares (em número de palavras) que separam cada palavra dependente de seu núcleo sintático (*head*) na árvore de dependências.
+  bodyMarkdownPt: >-
+    Quando lemos uma frase, precisamos manter cada palavra ativa na memória operacional até encontrar o núcleo gramatical ao qual ela se liga. Em *"O médico examinou o paciente"*, sujeito, verbo e objeto estão lado a lado (arcos curtos de distância 1 ou 2). Já em *"O médico que a equipe do hospital municipal indicou ontem examinou o paciente"*, o sujeito **médico** fica separado de seu verbo **examinou** por 8 palavras intercaladas!
+
+    Quanto maior a distância linear entre dependentes e núcleos, maior o custo de integração cognitiva (*Dependency Locality Theory*, Gibson, 2000). **Atenção crítica à fórmula do NILC-Metrix**: como o código soma todas as distâncias dentro de cada sentença (sem dividir pelo número de arcos da frase), `dep_distance` cresce quadraticamente quando frases longas também contêm encaixamentos profundos.
+  cognitiveMechanismPt: >-
+    Segundo a Teoria da Localidade de Dependência (DLT), recuperar um referente ou núcleo distante na memória de trabalho sofre decaimento e interferência de elementos intervenientes, aumentando o tempo de leitura e a chance de releitura.
+  interpretationBands:
+    - rangeLabel: "< 18"
+      meaningPt: "Sentenças curtas com dependências locais (diálogos e frases diretas SVO)"
+      tone: low
+    - rangeLabel: "18 – 45"
+      meaningPt: "Complexidade sintática moderada (jornalismo padrão e divulgação)"
+      tone: mid
+    - rangeLabel: "> 45"
+      meaningPt: "Alta carga sintática acumulada (períodos extensos com orações intercaladas e encaixamentos)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{dep\\_distance} = \\frac{1}{|S|} \\sum_{s \\in S} \\sum_{\\substack{w \\in s \\\\ \\text{rel}(w) \\notin \\{\\text{ROOT},\\,\\text{punct}\\}}} \\left|\\,\\text{pos}(w) - \\text{head}(w)\\,\\right|"
+  variables:
+    - symbolLatex: "S"
+      namePt: "Conjunto de sentenças analisadas"
+      descriptionPt: "Árvores de dependência retornadas por `rp.dep_trees(t)` (MaltParser no NILC-Metrix)."
+    - symbolLatex: "\\text{pos}(w)"
+      namePt: "Posição linear do dependente"
+      descriptionPt: "Índice 1-based (`dep['address']`) da palavra na sentença."
+    - symbolLatex: "\\text{head}(w)"
+      namePt: "Posição linear do núcleo sintático"
+      descriptionPt: "Índice 1-based (`dep['head']`) do núcleo ao qual a palavra se subordina."
+    - symbolLatex: "\\text{rel}(w)"
+      namePt: "Rótulo da relação de dependência"
+      descriptionPt: "Relações `TOP`, `ROOT`, `p`, `root`, `punct` e `None` são ignoradas no somatório."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Construir a árvore de dependências da sentença"
+      detailPt: "O parser liga cada palavra ao seu núcleo sintático (head) com um rótulo gramatical (nsubj, obj, nmod, acl...)."
+      highlightSelector: tree
+    - stepNumber: 2
+      titlePt: "Ignorar raiz (ROOT) e pontuação (punct)"
+      detailPt: "Apenas arcos sintáticos entre palavras reais entram na soma."
+      highlightSelector: filter
+    - stepNumber: 3
+      titlePt: "Calcular |pos(w) - head(w)| para cada arco e somar na sentença"
+      detailPt: "Arcos adjacentes contribuem com 1; arcos longos de sujeito separado do verbo podem contribuir com 6, 8 ou mais."
+      highlightSelector: arcs
+    - stepNumber: 4
+      titlePt: "Fazer a média das somas entre todas as sentenças"
+      detailPt: "Divide a soma das distâncias totais pelo número de sentenças |S|."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Análise de resultados clínicos em pesquisa médica"
+  controlNotePt: >-
+    Ambos os exemplos expressam o mesmo evento científico, mas o Texto A utiliza duas sentenças diretas em ordem canônica SVO (arcos curtos), enquanto o Texto B encaixa uma oração relativa e um adjunto intercalado entre o sujeito e o verbo principal em uma única sentença.
+  samples:
+    - id: low
+      labelPt: "Texto A — Dependências locais (Baixa distância)"
+      domainPt: "Ordem direta SVO"
+      rawText: "A pesquisadora analisou o exame clínico. O resultado confirmou a hipótese inicial."
+      deltaNotePt: "Arcos predominantemente adjacentes (distância 1 ou 2) resultam em soma média baixa por sentença."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A pesquisadora analisou o exame clínico."
+            tokens:
+              - { id: 1, text: "A", pos: "DET", headId: 2, depRel: "det" }
+              - { id: 2, text: "pesquisadora", pos: "NOUN", headId: 3, depRel: "nsubj" }
+              - { id: 3, text: "analisou", pos: "VERB", headId: 0, depRel: "root" }
+              - { id: 4, text: "o", pos: "DET", headId: 5, depRel: "det" }
+              - { id: 5, text: "exame", pos: "NOUN", headId: 3, depRel: "obj" }
+              - { id: 6, text: "clínico", pos: "ADJ", headId: 5, depRel: "amod" }
+          - index: 1
+            text: "O resultado confirmou a hipótese inicial."
+            tokens:
+              - { id: 1, text: "O", pos: "DET", headId: 2, depRel: "det" }
+              - { id: 2, text: "resultado", pos: "NOUN", headId: 3, depRel: "nsubj" }
+              - { id: 3, text: "confirmou", pos: "VERB", headId: 0, depRel: "root" }
+              - { id: 4, text: "a", pos: "DET", headId: 5, depRel: "det" }
+              - { id: 5, text: "hipótese", pos: "NOUN", headId: 3, depRel: "obj" }
+              - { id: 6, text: "inicial", pos: "ADJ", headId: 5, depRel: "amod" }
+    - id: high
+      labelPt: "Texto B — Sujeito distante do verbo por encaixamento (Alta distância)"
+      domainPt: "Oração relativa intercalada"
+      rawText: "A pesquisadora que a comissão do hospital escolheu ontem analisou rapidamente o exame clínico com o sensor."
+      deltaNotePt: "A oração intercalada separa o sujeito 'pesquisadora' (pos. 2) do verbo 'analisou' (pos. 10), gerando um arco longo de distância 8."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A pesquisadora que a comissão do hospital escolheu ontem analisou rapidamente o exame clínico com o sensor."
+            tokens:
+              - { id: 1, text: "A", pos: "DET", headId: 2, depRel: "det" }
+              - { id: 2, text: "pesquisadora", pos: "NOUN", headId: 10, depRel: "nsubj" }
+              - { id: 3, text: "que", pos: "PRON", headId: 8, depRel: "obj" }
+              - { id: 4, text: "a", pos: "DET", headId: 5, depRel: "det" }
+              - { id: 5, text: "comissão", pos: "NOUN", headId: 8, depRel: "nsubj" }
+              - { id: 6, text: "do", pos: "ADP", headId: 7, depRel: "case" }
+              - { id: 7, text: "hospital", pos: "NOUN", headId: 5, depRel: "nmod" }
+              - { id: 8, text: "escolheu", pos: "VERB", headId: 2, depRel: "acl:relcl" }
+              - { id: 9, text: "ontem", pos: "ADV", headId: 8, depRel: "advmod" }
+              - { id: 10, text: "analisou", pos: "VERB", headId: 0, depRel: "root" }
+              - { id: 11, text: "rapidamente", pos: "ADV", headId: 10, depRel: "advmod" }
+              - { id: 12, text: "o", pos: "DET", headId: 13, depRel: "det" }
+              - { id: 13, text: "exame", pos: "NOUN", headId: 10, depRel: "obj" }
+              - { id: 14, text: "clínico", pos: "ADJ", headId: 13, depRel: "amod" }
+              - { id: 15, text: "com", pos: "ADP", headId: 17, depRel: "case" }
+              - { id: 16, text: "o", pos: "DET", headId: 17, depRel: "det" }
+              - { id: 17, text: "sensor", pos: "NOUN", headId: 10, depRel: "obl" }
+
+visualization:
+  primaryFamily: syntax-tree-explorer
+  interactivePreset: dependency-arcs-pp-error
+  controls:
+    - id: parserErrorPP
+      labelPt: "Simular erro de anexo preposicional (PP-attachment)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Alterna o núcleo de 'sensor' (pos. 17) entre o verbo 'analisou' (pos. 10, dist. 7 — instrumental) e o substantivo 'exame' (pos. 13, dist. 4 — adjunto nominal)."
+    - id: showMddComparison
+      labelPt: "Comparar soma NILC-Metrix vs. média por arco (MDD)"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Veja a diferença entre a soma por sentença implementada no NILC-Metrix e a Mean Dependency Distance (MDD) clássica da literatura."
+  guidedExperimentPt: >-
+    No Texto B, ative **"Simular erro de anexo preposicional"**: apenas reanexar *"com o sensor"* de *"analisou"* (distância 7) para *"exame"* (distância 4) altera `dep_distance` em 3 pontos sem alterar uma única letra do texto! Esse tipo de ambiguidade sintática é a fonte nº 1 de erro em parsers do português.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de carga sintática e esforço de processamento em leitura (especialmente em textos jurídicos, legislativos e científicos)."
+    - "Diagnóstico de efeitos de simplificação sintática (quebrar orações relativas intercaladas reduz drasticamente `dep_distance`)."
+    - "Feature discriminativa em estudos de estilometria e aquisição/declínio da linguagem."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Forte confusão com o comprimento da sentença (soma vs. MDD)"
+      explanationMarkdownPt: >-
+        Como o NILC-Metrix calcula a **soma** das distâncias por sentença (e não a média por arco), uma frase longa e perfeitamente linear (com coordenações simples) pode atingir um `dep_distance` enorme apenas por ter muitas palavras. Compare sempre com `words_per_sentence` ou calcule a MDD (`soma / nº arcos`).
+    - kind: parser-limitation
+      titlePt: "Erro em cascata de parsers de dependência em sentenças longas"
+      explanationMarkdownPt: >-
+        A própria docstring oficial (`syntax.py:224-226`) alerta: *quanto mais longa e complexa a sentença, maior a probabilidade de o parser errar justamente nos arcos longos* (anexo preposicional, coordenação e relativas), distorcendo a métrica nos casos em que ela mais importa.
+    - kind: parser-limitation
+      titlePt: "Convenções de anotação diferentes alteram os números (UD vs. MaltParser/Bosque)"
+      explanationMarkdownPt: >-
+        Em Universal Dependencies (UD), preposições dependem do substantivo (`case`), enquanto em esquemas tradicionais (como o MaltParser legado do NILC-Metrix) a preposição frequentemente é o núcleo do sintagma preposicional. Essa diferença estrutural muda a distância de todos os sintagmas com preposição.
+  whenNotToUsePt: >-
+    Não utilize `dep_distance` como medida pura de encaixamento sem controlar o tamanho médio da sentença, nem em textos com transcrição oral sem pontuação confiável (onde o parser cria árvores gigantes e ruidosas).
+
+relations:
+  - targetMetricId: yngve
+    type: contrasts-with
+    rationalePt: "Enquanto `dep_distance` mede distâncias lineares sobre árvores de dependência, `yngve` mede profundidade de ramificação à esquerda sobre árvores de constituintes."
+  - targetMetricId: flesch
+    type: contrasts-with
+    rationalePt: "Flesch vê apenas a contagem bruta de palavras por sentença; dep_distance distingue frases de mesmo tamanho com ordem direta vs. encaixamento."
+
+benchmarkIds:
+  - dialogo_travessao
+  - pau_brasil
+  - nobel_circadiano
+  - trump_saipov

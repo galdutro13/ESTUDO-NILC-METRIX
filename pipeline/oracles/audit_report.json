@@ -1,0 +1,188 @@
+{
+  "commitSha": "5416e430747530e0054a45259329a306d37c8b69",
+  "verifiedCount": 26,
+  "entries": [
+    {
+      "id": "adj_arg_ovl",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "adj_stem_ovl",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "brunet",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "concretude_mean",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "conn_ratio",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "content_density",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "content_words_ambiguity",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "cw_freq_brwac",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "dalechall_adapted",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "dep_distance",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "first_person_pronouns",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "flesch",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "frazier",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "honore",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "idade_aquisicao_mean",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "logic_operators",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "lsa_adj_mean",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "lsa_givenness_mean",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "mean_noun_phrase",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "min_cw_freq_brwac",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "simple_word_ratio",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "tmp_pos_conn_ratio",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "ttr",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "verbal_time_moods_diversity",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "words_per_sentence",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "yngve",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    }
+  ]
+}

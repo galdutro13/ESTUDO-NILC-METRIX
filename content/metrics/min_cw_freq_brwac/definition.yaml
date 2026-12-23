@@ -1,0 +1,215 @@
+id: min_cw_freq_brwac
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - frequencia-lexical
+  - brwac
+  - zipf
+  - gargalo-lexical
+  - oov-zero
+
+audit:
+  officialSlug: min_cw_freq_brwac
+  officialNameEn: Mean Minimum Content Word Frequency in BrWaC (Zipf)
+  officialNamePt: Média da Frequência Mínima de Palavras de Conteúdo no BrWaC
+  officialCategoryId: frequencia-palavras
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/freq.py
+    symbolName: MinimumContentWordsFrequencyBrWaC
+    lineRange: [163, 173]
+  paperCitation: Wagner Filho et al. (2018); van Heuven et al. (2014); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - brwac-frequency-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `freq.py:169-172`, `MinimumContentWordsFrequencyBrWaC` reutiliza diretamente `rp.cw_freq_brwac(t)` (`resource_pool.py:517`), que atribui **`0`** a toda palavra OOV **antes** de calcular `min(f)` em cada sentença! Consequência dramática: basta uma única palavra OOV (nome científico, sigla ou erro de digitação) para que o mínimo da sentença inteira caia para `0,000`.
+  codeHighlightPt: >-
+    Em apenas 4 linhas (`freq.py:169-172`), `min_freqs = [min(f) for f in frequencies if len(f) > 0]` toma o menor valor Zipf de cada sentença (já com `OOV = 0` vindo de `resource_pool.py:517`) e devolve `sum(min_freqs) / len(min_freqs)`.
+
+intuition:
+  oneLinerPt: >-
+    Calcula a média, entre sentenças, da **palavra de conteúdo mais rara** (menor Zipf no BrWaC) em cada frase — detectando "gargalos lexicais" ocultos pela média `cw_freq_brwac`, mas hipersensível a qualquer palavra OOV (= 0).
+  bodyMarkdownPt: >-
+    A média de frequência lexical (`cw_freq_brwac`) sofre de um clássico efeito de mascaramento: se uma sentença de 12 palavras de conteúdo traz 11 termos corriqueiros (`Zipf ≈ 5,0`) e **um único jargão obscuro** (`Zipf = 1,2`), a média aritmética permanece altíssima (`~4,7`) e classifica a frase como fácil. Na leitura humana, porém, **uma única palavra desconhecida por frase já pode bloquear a compreensão**!
+
+    A métrica **`min_cw_freq_brwac`** resolve esse ponto cego mudando o agregador intra-sentencial: em vez da média de todas as palavras de conteúdo, ela extrai **o elo mais fraco (menor Zipf)** de cada sentença e calcula a média desses mínimos ao longo do texto.
+
+    Essa sensibilidade ao gargalo, contudo, cobra um preço severo na implementação oficial do NILC-Metrix (`resource_pool.py:517` + `freq.py:170`): como toda palavra ausente da tabela `word_TAG` do BrWaC recebe **`0`**, **um único nome científico (`Paubrasilia`), estrangeirismo ou erro ortográfico zera o mínimo da sentença inteira**! No golden oficial `pau_brasil`, `cw_freq_brwac` vale `3,817`, mas `min_cw_freq_brwac` desaba para `0,927` justamente por causa da primeira sentença com o nome científico em latim!
+  cognitiveMechanismPt: >-
+    Modela o efeito de gargalo lexical (*lexical bottleneck*): a fluência da leitura é frequentemente limitada pelo termo menos familiar da proposição, que interrompe a integração sintático-semântica mesmo quando o restante da frase é trivial.
+  interpretationBands:
+    - rangeLabel: "min Zipf < 1,5"
+      meaningPt: "Presença recorrente de termos raríssimos, nomes próprios incomuns ou palavras OOV (= 0) em boa parte das sentenças (ex.: `pau_brasil` = 0,927; `alienista_enredo` = 1,114; `nobel_circadiano` = 1,236)."
+      tone: high
+    - rangeLabel: "1,5 – 2,5"
+      meaningPt: "Gargalo lexical moderado, típico de textos jornalísticos e divulgação com terminologia pontual (ex.: `cartomante_enredo` = 1,825; `macacos_rapel` = 2,263)."
+      tone: mid
+    - rangeLabel: "min Zipf > 2,5"
+      meaningPt: "Vocabulário consistentemente familiar em todas as sentenças, sem termos obscuros nem OOV (ex.: `menino_colou` = 2,842; `dialogo_travessao` = 3,006; `pau_brasil_urbano` = 3,010)."
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{min\\_cw\\_freq\\_brwac}(T) = \\frac{1}{|S_{\\text{cw}}|} \\sum_{s \\in S_{\\text{cw}}} \\min_{w \\in C_s} \\text{Zipf}_{\\text{BrWaC}}(w, \\text{TAG})"
+  variables:
+    - symbolLatex: "C_s"
+      namePt: "Palavras de conteúdo da sentença s"
+      descriptionPt: "Conjunto de substantivos, verbos, adjetivos e advérbios da sentença $s$ com suas etiquetas POS (`word_TAG`)."
+    - symbolLatex: "\\text{Zipf}_{\\text{BrWaC}}(w, \\text{TAG})"
+      namePt: "Escala Zipf no BrWaC (0 se OOV)"
+      descriptionPt: "Retorna $\\log_{10}(\\text{pmw}) + 3$ para termos presentes no índice BrWaC e **`0,0`** para qualquer forma/etiqueta ausente (`resource_pool.py:517`)."
+    - symbolLatex: "|S_{\\text{cw}}|"
+      namePt: "Sentenças com ao menos 1 palavra de conteúdo"
+      descriptionPt: "Ignora sentenças vazias (`if len(f) > 0` em `freq.py:170`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Obter a lista de frequências Zipf por sentença"
+      detailPt: "Reaproveita `rp.cw_freq_brwac(t)` — onde cada palavra de conteúdo OOV já entra com valor `0`."
+      highlightSelector: lookup
+    - stepNumber: 2
+      titlePt: "Selecionar o valor mínimo de cada sentença"
+      detailPt: "Calcula `min(f)` para cada sentença com `len(f) > 0`. Se houver qualquer OOV na frase, `min(f)` torna-se imediatamente `0`."
+      highlightSelector: min
+    - stepNumber: 3
+      titlePt: "Tirar a média dos mínimos sentenciais"
+      detailPt: "Soma todos os mínimos e divide pela quantidade de sentenças com palavras de conteúdo."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Mesma média lexical (cw_freq_brwac parecida), mas gargalo raro em cada sentença"
+  controlNotePt: >-
+    Os dois textos descrevem a conservação de árvores nativas em 3 sentenças curtas com vocabulário-base muito parecido. No Texto A, nenhuma palavra cai abaixo de Zipf `3,4` (`min_cw_freq_brwac = 3,733`). No Texto B, apenas **um termo técnico/OOV por sentença** (`Paubrasilia`, `fitogeográfico`, `polinizadores`) é inserido: a média geral `cw_freq_brwac` cai apenas moderadamente, mas `min_cw_freq_brwac` despenca para `0,733`!
+  samples:
+    - id: low
+      labelPt: "Texto A — Sem gargalos lexicais (min_cw_freq_brwac = 3,733)"
+      domainPt: "Divulgação ambiental acessível"
+      rawText: "A árvore cresce bem na floresta úmida. O projeto protege espécies raras na costa. Escolas plantam mudas novas no parque."
+      deltaNotePt: "Os mínimos de cada sentença permanecem altos ('úmida' 3,8; 'espécies' 3,9; 'mudas' 3,5 → média dos mínimos = 3,733), próximos da média geral (4,53)."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A árvore cresce bem na floresta úmida."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false }
+              - { id: 2, text: "árvore", pos: "N", isContentWord: true, lexiconScore: 4.6, rawFreq: 107000 }
+              - { id: 3, text: "cresce", pos: "V", isContentWord: true, lexiconScore: 4.5, rawFreq: 85000 }
+              - { id: 4, text: "bem", pos: "ADV", isContentWord: true, lexiconScore: 5.8, rawFreq: 1700000 }
+              - { id: 5, text: "na", pos: "PREP", isContentWord: false }
+              - { id: 6, text: "floresta", pos: "N", isContentWord: true, lexiconScore: 4.4, rawFreq: 68000 }
+              - { id: 7, text: "úmida", pos: "ADJ", isContentWord: true, lexiconScore: 3.8, rawFreq: 17000 }
+          - index: 1
+            text: "O projeto protege espécies raras na costa."
+            tokens:
+              - { id: 8, text: "O", pos: "ART", isContentWord: false }
+              - { id: 9, text: "projeto", pos: "N", isContentWord: true, lexiconScore: 5.4, rawFreq: 680000 }
+              - { id: 10, text: "protege", pos: "V", isContentWord: true, lexiconScore: 4.2, rawFreq: 42000 }
+              - { id: 11, text: "espécies", pos: "N", isContentWord: true, lexiconScore: 3.9, rawFreq: 21000 }
+              - { id: 12, text: "raras", pos: "ADJ", isContentWord: true, lexiconScore: 4.0, rawFreq: 27000 }
+              - { id: 13, text: "na", pos: "PREP", isContentWord: false }
+              - { id: 14, text: "costa", pos: "N", isContentWord: true, lexiconScore: 4.8, rawFreq: 170000 }
+          - index: 2
+            text: "Escolas plantam mudas novas no parque."
+            tokens:
+              - { id: 15, text: "Escolas", pos: "N", isContentWord: true, lexiconScore: 4.9, rawFreq: 214000 }
+              - { id: 16, text: "plantam", pos: "V", isContentWord: true, lexiconScore: 3.9, rawFreq: 21000 }
+              - { id: 17, text: "mudas", pos: "N", isContentWord: true, lexiconScore: 3.5, rawFreq: 8500 }
+              - { id: 18, text: "novas", pos: "ADJ", isContentWord: true, lexiconScore: 5.2, rawFreq: 426000 }
+              - { id: 19, text: "no", pos: "PREP", isContentWord: false }
+              - { id: 20, text: "parque", pos: "N", isContentWord: true, lexiconScore: 5.0, rawFreq: 269000 }
+    - id: high
+      labelPt: "Texto B — 1 gargalo raro/OOV por sentença (min_cw_freq_brwac = 0,733!)"
+      domainPt: "Divulgação botânica com gargalos técnicos"
+      rawText: "Paubrasilia cresce bem na floresta úmida. O projeto protege táxons raros na costa. Escolas plantam mudas para polinizadores no parque."
+      deltaNotePt: "Apenas 3 palavras mudaram ('Paubrasilia' OOV → 0,0; 'táxons' OOV → 0,0; 'polinizadores' Zipf 2,2): a média cw_freq_brwac ainda fica em 3,76, mas min_cw_freq_brwac despenca para (0 + 0 + 2,2)/3 = 0,733!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "Paubrasilia cresce bem na floresta úmida."
+            tokens:
+              - { id: 1, text: "Paubrasilia", pos: "N", isContentWord: true, lexiconScore: null, rawFreq: 0 }
+              - { id: 2, text: "cresce", pos: "V", isContentWord: true, lexiconScore: 4.5, rawFreq: 85000 }
+              - { id: 3, text: "bem", pos: "ADV", isContentWord: true, lexiconScore: 5.8, rawFreq: 1700000 }
+              - { id: 4, text: "na", pos: "PREP", isContentWord: false }
+              - { id: 5, text: "floresta", pos: "N", isContentWord: true, lexiconScore: 4.4, rawFreq: 68000 }
+              - { id: 6, text: "úmida", pos: "ADJ", isContentWord: true, lexiconScore: 3.8, rawFreq: 17000 }
+          - index: 1
+            text: "O projeto protege táxons raros na costa."
+            tokens:
+              - { id: 7, text: "O", pos: "ART", isContentWord: false }
+              - { id: 8, text: "projeto", pos: "N", isContentWord: true, lexiconScore: 5.4, rawFreq: 680000 }
+              - { id: 9, text: "protege", pos: "V", isContentWord: true, lexiconScore: 4.2, rawFreq: 42000 }
+              - { id: 10, text: "táxons", pos: "N", isContentWord: true, lexiconScore: null, rawFreq: 0 }
+              - { id: 11, text: "raros", pos: "ADJ", isContentWord: true, lexiconScore: 4.0, rawFreq: 27000 }
+              - { id: 12, text: "na", pos: "PREP", isContentWord: false }
+              - { id: 13, text: "costa", pos: "N", isContentWord: true, lexiconScore: 4.8, rawFreq: 170000 }
+          - index: 2
+            text: "Escolas plantam mudas para polinizadores no parque."
+            tokens:
+              - { id: 14, text: "Escolas", pos: "N", isContentWord: true, lexiconScore: 4.9, rawFreq: 214000 }
+              - { id: 15, text: "plantam", pos: "V", isContentWord: true, lexiconScore: 3.9, rawFreq: 21000 }
+              - { id: 16, text: "mudas", pos: "N", isContentWord: true, lexiconScore: 3.5, rawFreq: 8500 }
+              - { id: 17, text: "para", pos: "PREP", isContentWord: false }
+              - { id: 18, text: "polinizadores", pos: "N", isContentWord: true, lexiconScore: 2.2, rawFreq: 420 }
+              - { id: 19, text: "no", pos: "PREP", isContentWord: false }
+              - { id: 20, text: "parque", pos: "N", isContentWord: true, lexiconScore: 5.0, rawFreq: 269000 }
+
+benchmarkIds:
+  - pau_brasil
+  - alienista_enredo
+  - nobel_circadiano
+  - bone_uniforme
+  - pau_brasil_urbano
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: brwac-min-bottleneck
+  controls:
+    - id: excludeOov
+      labelPt: "Excluir OOV antes de calcular min(f) por sentença"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto B, veja min_cw_freq_brwac saltar de 0,733 para 3,333 ao impedir que OOV=0 zere as duas primeiras sentenças!"
+    - id: injectTypoOov
+      labelPt: "Injetar 1 erro ortográfico/OOV na S1 do Texto A"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Observe como um único erro de digitação em uma sentença derruba min_cw_freq_brwac muito mais brutalmente do que cw_freq_brwac."
+  guidedExperimentPt: >-
+    Compare no Texto B a média `cw_freq_brwac` (`3,76`) contra o gargalo `min_cw_freq_brwac` (`0,733`). Depois ative **"Excluir OOV antes de calcular `min(f)`"** e veja a métrica saltar para **`3,333`** — expondo o poder extremo da regra `OOV = 0` sobre o operador `min()`.
+
+practicalImplications:
+  useCasesPt:
+    - "Detectar termos raros pontuais em livros didáticos e notícias de divulgação científica que ficam mascarados pela média `cw_freq_brwac`."
+    - "Priorizar quais palavras de cada sentença precisam de glossário ou substituição lexical em tarefas de simplificação automática."
+  pitfalls:
+    - kind: oov-coverage
+      titlePt: "Amplificação extrema da penalidade OOV = 0 pelo operador mínimo"
+      explanationMarkdownPt: >-
+        Enquanto na média `cw_freq_brwac` um termo OOV é diluído por todas as demais palavras de conteúdo, em `min_cw_freq_brwac` o operador `min(f)` **seleciona obrigatoriamente o `0`** sempre que houver qualquer palavra ausente do BrWaC (inclusive um nome próprio raro, erro de OCR ou falha de etiquetação `word_TAG`).
+    - kind: length-bias
+      titlePt: "Sentenças mais longas têm estatisticamente mínimos menores"
+      explanationMarkdownPt: >-
+        Mesmo retirando palavras da mesma distribuição de frequência, o mínimo de uma amostra de 15 palavras de conteúdo tende a ser sistematicamente menor que o mínimo de uma amostra de 3 palavras — criando correlação negativa espúria com `words_per_sentence`.
+    - kind: parser-limitation
+      titlePt: "Erro de POS tagger em palavra comum pode gerar falso OOV = 0"
+      explanationMarkdownPt: >-
+        Como o dicionário BrWaC do NILC-Metrix é indexado por `palavra_TAG`, basta o `nlpnet` rotular erroneamente uma palavra comum (ex.: substantivo como verbo) para que a chave `palavra_V` falhe na consulta e derrube o mínimo da sentença inteira para `0,00`.
+  whenNotToUsePt: >-
+    Não utilize `min_cw_freq_brwac` em textos com erros ortográficos (redações de aprendizes, OCR ou redes sociais) nem em textos repletos de nomes próprios estrangeiros sem inspecionar a taxa de OOV.
+
+relations:
+  - targetMetricId: cw_freq_brwac
+    type: complements
+    rationalePt: "Enquanto `cw_freq_brwac` resume a frequência média de todas as palavras de conteúdo, `min_cw_freq_brwac` isola o gargalo mais raro de cada sentença (e amplifica o efeito `OOV = 0`)."
+  - targetMetricId: simple_word_ratio
+    type: contrasts-with
+    rationalePt: "Revela o quão rara é a palavra mais difícil de cada frase numa escala contínua Zipf, em vez de um corte binário na lista de Biderman."
+  - targetMetricId: idade_aquisicao_mean
+    type: complements
+    rationalePt: "Cruza raridade distribucional no BrWaC (com OOV = 0) com idade de aquisição cognitiva (com OOV excluído)."

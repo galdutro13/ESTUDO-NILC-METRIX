@@ -1,0 +1,168 @@
+id: honore
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - diversidade-lexical
+  - hapax-legomena
+  - singularidade-matematica
+  - invariancia-comprimento
+
+audit:
+  officialSlug: honore
+  officialNameEn: Honoré's Statistic (R)
+  officialNamePt: Estatística de Honoré (R)
+  officialCategoryId: indices-leiturabilidade
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/tokens.py
+    symbolName: HoroneStatistic
+    lineRange: [250, 307]
+  paperCitation: Honoré (1979); Thomas et al. (2005); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Nota taxonômica e de código: em `metrixdoc.html`, o NILC-Metrix lista `honore` (assim como `brunet`) na categoria "Índices de Leiturabilidade", embora viva em `tokens.py` (com o nome de classe grafado `HoroneStatistic`). A fórmula oficial usa `log(N, 10)` (logaritmo na base 10) e impõe `if divisor == 0: divisor = 0.1` (`tokens.py:300-304`), criando um salto não-monotônico quando $V_1 = V$.
+  codeHighlightPt: >-
+    Em `tokens.py:300-304`, a classe `HoroneStatistic` calcula `divisor = 1 - len(one_time_tokens) / len(types)` e substitui `0` por `0.1` antes de avaliar `100 * log(len(tokens), 10) / divisor`. Assim, um texto curto onde 100% das palavras são *hapax* ($V_1 = V$) recebe um valor **menor** do que um texto do mesmo tamanho com uma única repetição!
+
+intuition:
+  oneLinerPt: >-
+    Mede a riqueza vocabular pela fração de *hapax legomena* ($V_1$, palavras usadas uma única vez): quanto maior a proporção de palavras inéditas não repetidas, maior tende a ser $R$ — até bater na singularidade em $V_1 = V$.
+  bodyMarkdownPt: >-
+    Enquanto a TTR olha apenas para a razão $V / N$ e o Índice de Brunet ajusta uma potência entre $N$ e $V$, a **Estatística de Honoré ($R$)** introduz uma terceira grandeza crucial da linguística quantitativa: **$V_1$**, o número de **hapax legomena** (palavras que ocorrem exatamente uma única vez no texto).
+
+    A intuição psicolinguística, amplamente usada em estudos de estilometria e avaliação cognitiva (como detecção de declínio lexical em demência, Thomas et al., 2005), é que autores com vocabulário amplo introduzem continuamente palavras específicas que não precisam ser recicladas a todo momento. Quando $V_1 / V$ se aproxima de $1$, o denominador $1 - V_1 / V$ tende a zero e $R$ cresce rapidamente.
+
+    Contudo, essa mesma assíntota cria uma **armadilha algorítmica severa** em textos curtos: se nenhuma palavra se repetir ($V_1 = V$), a fórmula matemática pura explode para $+\infty$. Para evitar erro de divisão por zero, o código oficial do NILC-Metrix (`tokens.py:301-302`) força `divisor = 0.1`, gerando uma queda abrupta não-monotônica exatamente no extremo de máxima diversidade!
+  cognitiveMechanismPt: >-
+    A produção de *hapax legomena* exige acesso lexical amplo e preciso na memória semântica de longo prazo, em contraste com a reciclagem frequente de um núcleo restrito de palavras genéricas.
+  interpretationBands:
+    - rangeLabel: "R < 900"
+      meaningPt: "Vocabulário altamente repetitivo (fração baixa de hapax legomena em relação aos types)."
+      tone: low
+    - rangeLabel: "900 – 1400"
+      meaningPt: "Riqueza lexical moderada a típica em resumos literários e prosa informativa (ex.: *O Alienista* = 992,7; *Memórias Póstumas* = 1226,6)."
+      tone: mid
+    - rangeLabel: "R > 1500"
+      meaningPt: "Altíssima concentração de hapax legomena — ou proximidade da assíntota $V_1 / V \\to 1$ em textos curtos."
+      tone: high
+
+formalDefinition:
+  latexFormula: "R = \\frac{100 \\cdot \\log_{10}(N)}{1 - \\frac{V_1}{V}} \\quad \\text{(com } 1 - \\tfrac{V_1}{V} \\leftarrow 0{,}1 \\text{ se } V_1 = V\\text{)}"
+  variables:
+    - symbolLatex: "N"
+      namePt: "Total de tokens (palavras)"
+      descriptionPt: "Número total de ocorrências de palavras em minúsculas (`len(rp.all_words(t))`)."
+    - symbolLatex: "V"
+      namePt: "Total de types (vocabulário único)"
+      descriptionPt: "Cardinalidade do conjunto de formas distintas (`len(rp.token_types(t))`)."
+    - symbolLatex: "V_1"
+      namePt: "Hapax legomena"
+      descriptionPt: "Quantidade de palavras com frequência exatamente igual a 1 no texto (`count == 1`)."
+    - symbolLatex: "\\log_{10}(N)"
+      namePt: "Logaritmo decimal do tamanho"
+      descriptionPt: "O código oficial usa base 10 (`log(len(tokens), 10)` em `tokens.py:304`), diferente de implementações que adotam $\\ln(N)$."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Normalizar tokens para minúsculas"
+      detailPt: "Extrai todas as palavras (`rp.all_words(t)`) convertidas com `.lower()`."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Contar frequências e isolar hapax legomena (V_1)"
+      detailPt: "Usa `Counter(tokens)` para contar quantas formas aparecem exatamente uma vez (`count == 1`)."
+      highlightSelector: hapax
+    - stepNumber: 3
+      titlePt: "Avaliar o divisor com guarda contra divisão por zero"
+      detailPt: "Calcula `divisor = 1 - V_1 / V`. Se `divisor == 0` (todas as palavras são únicas), substitui arbitrariamente por `0.1`."
+      highlightSelector: divisor
+    - stepNumber: 4
+      titlePt: "Calcular 100 · log10(N) / divisor"
+      detailPt: "Diferentemente de `brunet` (escala invertida), em `honore` valores maiores indicam maior riqueza lexical — exceto na descontinuidade em $V_1 = V$."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Análise de textos em PLN: repetição controlada vs. pico de hapax legomena"
+  controlNotePt: >-
+    Ambos os trechos têm tamanho quase idêntico ($N = 19$ vs. $N = 20$ palavras), isolando o papel de $V_1 / V$. No Texto A, a repetição deliberada de poucos vocábulos mantém o divisor estável ($0{,}25$); no Texto B, apenas uma palavra se repete ($V_1 = 18, V = 19$), empurrando o divisor para $1/19 \\approx 0{,}0526$ e disparando $R$ para `2471,96`!
+  samples:
+    - id: low
+      labelPt: "Texto A — Repetição lexical controlada (Baixo Honoré)"
+      domainPt: "Comentário didático repetitivo"
+      rawText: "O aluno leu o livro e o aluno gostou do livro porque o livro explica o tema com clareza."
+      deltaNotePt: "Com N = 19, V = 12 e V_1 = 9, o divisor vale 1 - 9/12 = 0,25, mantendo R moderado em 511,50."
+      annotations:
+        sentences: []
+    - id: high
+      labelPt: "Texto B — Quase 100% de hapax legomena (Pico próximo à assíntota)"
+      domainPt: "Síntese técnica sem reciclagem vocabular"
+      rawText: "Pesquisadores brasileiros avaliaram textos clínicos usando fórmulas clássicas, árvores sintáticas modernas, léxicos frequentes, métricas coesivas e índices cognitivos e estatísticos."
+      deltaNotePt: "Com N = 20, V = 19 e V_1 = 18 (apenas 'e' repetido), o divisor cai para 0,0526 e R dispara para ~2472 — mas se removermos esse último 'e' repetido, a guarda divisor=0,1 derruba R bruscamente!"
+      annotations:
+        sentences: []
+
+benchmarkIds:
+  - menino_colou
+  - alienista_enredo
+  - memorias_postumas_cap1
+  - bone_uniforme
+  - trump_saipov
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: honore-hapax-singularity
+  controls:
+    - id: nTokens
+      labelPt: "Total de palavras (N)"
+      kind: slider
+      min: 10
+      max: 800
+      step: 10
+      defaultValue: 100
+      pedagogicalPromptPt: "Observe o crescimento logarítmico suave de log10(N) quando N aumenta."
+    - id: hapaxRatio
+      labelPt: "Proporção de hapax legomena (V_1 / V)"
+      kind: slider
+      min: 0.2
+      max: 1.0
+      step: 0.01
+      defaultValue: 0.85
+      pedagogicalPromptPt: "Arraste V_1 / V até 0,98 e depois até exatamente 1,00 para ver o salto não-monotônico causado por `divisor = 0.1` no código oficial!"
+  guidedExperimentPt: >-
+    Arraste a razão $V_1 / V$ lentamente de `0,80` até `0,99` e acompanhe a explosão hiperbólica de $R$. Depois avance para `1,00` (como ocorre no golden oficial `menino_colou`) e observe $R$ despencar subitamente devido à guarda `divisor = 0.1` em `tokens.py:301-302`.
+
+practicalImplications:
+  useCasesPt:
+    - "Estudos de estilometria, autoria e avaliação clínica de empobrecimento lexical em narrativas longas ($N \\ge 150$ palavras)."
+    - "Complemento direto a `brunet` e `ttr` para distinguir textos que reciclam o mesmo vocabulário daqueles ricos em termos raros usados uma única vez."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Salto descontínuo e não-monotônico quando V_1 = V"
+      explanationMarkdownPt: >-
+        Em `tokens.py:301-302`, quando todas as palavras são únicas ($V_1 = V$), o código troca `divisor = 0` por `0.1`. Isso equivale a tratar $V_1 / V = 1{,}00$ como se fosse $0{,}90$! No golden oficial `menino_colou` ($N=12, V=12, V_1=12$), `honore` retorna `1079,18` — menos do que retornaria se o autor repetisse uma palavra (`1295,02`)!
+    - kind: length-bias
+      titlePt: "Instabilidade severa em textos curtos (N < 100)"
+      explanationMarkdownPt: >-
+        Em textos curtos, alterar uma única palavra repetida move $V_1 / V$ em dezenas de pontos percentuais perto da assíntota $1 / (1 - V_1/V)$, produzindo variações de centenas de pontos em $R$ sem mudança real de sofisticação textual.
+    - kind: parser-limitation
+      titlePt: "Ausência de lematização inflaciona V_1 no português"
+      explanationMarkdownPt: >-
+        Por operar sobre formas superficiais (`all_words`), flexões como *analisou*, *analisaram* e *analisando* contam como três *hapax* distintos em português, elevando artificialmente $V_1 / V$ em comparação ao inglês.
+  whenNotToUsePt: >-
+    Não utilize `honore` em frases isoladas, respostas curtas ou microtextos ($N < 100$), onde $V_1 / V$ oscila próximo à assíntota e a guarda `divisor = 0.1` inverte a ordenação de riqueza lexical.
+
+relations:
+  - targetMetricId: brunet
+    type: contrasts-with
+    rationalePt: "Enquanto `brunet` usa apenas $N$ e $V$ (sem singularidade e com escala invertida), `honore` incorpora os *hapax legomena* $V_1$ e cresce com a riqueza lexical."
+  - targetMetricId: ttr
+    type: corrects-bias-of
+    rationalePt: "Assim como `brunet`, `honore` tenta mitigar a queda da TTR clássica com o crescimento de $N$, mas introduz sensibilidade extrema quando $V_1 \\to V$."
+  - targetMetricId: cw_freq_brwac
+    type: complements
+    rationalePt: "Um *hapax* no texto não é necessariamente uma palavra rara na língua: cruzar `honore` com `cw_freq_brwac` separa criatividade tópica de vocabulário raro no BrWaC."

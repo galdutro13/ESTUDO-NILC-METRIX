@@ -1,0 +1,226 @@
+id: tmp_pos_conn_ratio
+status: published
+difficulty: introductory
+scaleDirection: contextual
+tags:
+  - lexico-temporal
+  - conectivos
+  - sensivel-a-polissemia
+  - lista-lexical
+
+audit:
+  officialSlug: tmp_pos_conn_ratio
+  officialNameEn: Ratio of Temporal Positive Connectives
+  officialNamePt: Proporção de Conectivos Temporais Positivos
+  officialCategoryId: lexico-temporal
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/connectives.py
+    symbolName: TmpPosConnectivesRatio
+    lineRange: [267, 315]
+  paperCitation: Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - connective-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `metrixdoc.html` (`#151`), `tmp_pos_conn_ratio` integra oficialmente a categoria **Léxico Temporal** (junto às métricas de tempos verbais de `guten_palavras.py`), mas seu código reside em `connectives.py:267-315` e utiliza busca por lista com `ignore_pos=True`. Por não depender do parser proprietário PALAVRAS, ela é uma das poucas métricas de Léxico Temporal presentes nos 12 *golden snapshots* open-source!
+  codeHighlightPt: >-
+    Em `connectives.py:307-314`, `TmpPosConnectivesRatio` consulta a tabela `temporal_pos` no banco de conectivos (ex.: `enquanto`, `finalmente`, `imediatamente`, `assim`, `outra vez`) com `ignore_pos=True` e divide por `len(rp.all_words(t))`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a proporção de conectivos temporais positivos (marcadores que dão continuidade ou progressão cronológica a eventos, como *enquanto, imediatamente, finalmente, outra vez*) sobre o total de palavras do texto.
+  bodyMarkdownPt: >-
+    A coerência temporal ajuda o leitor a situar eventos em uma linha do tempo mental (*modelo situacional*). Na taxonomia herdada do Coh-Metrix, os conectivos temporais dividem-se em **positivos** — que estendem ou encadeiam eventos (*enquanto, imediatamente, finalmente, assim, outra vez*) — e **negativos** — que interrompem ou encerram um estado (no banco do NILC-Metrix há apenas um item temporal negativo: *"até que"*, ver `connectives.py:326-327`!).
+
+    No NILC-Metrix, a categoria **Léxico Temporal** combina dois mundos arquiteturais bem distintos: esta métrica open-source baseada em lista lexical (`tmp_pos_conn_ratio`, presente nos 12 *golden snapshots*) e as métricas morfossintáticas de conjugação verbal (`verbal_time_moods_diversity`, dependentes do parser proprietário PALAVRAS).
+  cognitiveMechanismPt: >-
+    Sinaliza explicitamente simultaneidade, sucessão e encerramento de etapas em narrativas e instruções procedimentais, reduzindo o custo de ordenação temporal implícita.
+  interpretationBands:
+    - rangeLabel: "0,000"
+      meaningPt: "Ausência de marcadores temporais da lista (comum em descrições estáticas — 6 dos 12 goldens marcam 0,0!)"
+      tone: mid
+    - rangeLabel: "0,005 – 0,030"
+      meaningPt: "Progressão temporal moderada (enredos narrativos e notícias com linha do tempo)"
+      tone: mid
+    - rangeLabel: "> 0,030"
+      meaningPt: "Alta sinalização cronológica explícita (instruções passo a passo, relatos sequenciais — ou falsos positivos de 'assim')"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{tmp\\_pos\\_conn\\_ratio} = \\frac{\\sum_{s \\in S} \\text{count}_{\\text{lista}}(s,\\, \\mathcal{C}_{\\text{tmp}+})}{W}"
+  variables:
+    - symbolLatex: "\\mathcal{C}_{\\text{tmp}+}"
+      namePt: "Lista de conectivos temporais positivos"
+      descriptionPt: "Subconjunto `temporal_pos` da tabela oficial de conectivos (ex.: *enquanto, finalmente, imediatamente, assim, outra vez*)."
+    - symbolLatex: "\\text{count}_{\\text{lista}}"
+      namePt: "Casamento lexical (`ignore_pos=True`)"
+      descriptionPt: "Identifica formas uni e multipalavra na sentença sem desambiguação sintática ou discursiva."
+    - symbolLatex: "W"
+      namePt: "Total de palavras do texto"
+      descriptionPt: "Número de tokens não-pontuação (`len(rp.all_words(t))`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Carregar lista `temporal_pos` do banco de conectivos"
+      detailPt: "Inclui tanto tokens simples ('enquanto', 'assim') quanto expressões ('outra vez')."
+      highlightSelector: lexicon
+    - stepNumber: 2
+      titlePt: "Varrer sentenças com `ignore_pos=True`"
+      detailPt: "Soma todas as ocorrências casadas independentemente do papel discursivo real."
+      highlightSelector: connectives
+    - stepNumber: 3
+      titlePt: "Dividir pelo total de palavras W"
+      detailPt: "Produz a taxa global no intervalo [0, 1]."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Fermentação e preparo artesanal de pão"
+  controlNotePt: >-
+    Os dois textos descrevem a mesma receita de panificação em ~34 palavras: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).
+  samples:
+    - id: low
+      labelPt: "Texto A — Descrição estática sem conectivos temporais (0,000)"
+      domainPt: "Ficha técnica descritiva"
+      rawText: "A massa artesanal combina farinha orgânica, água filtrada, sal marinho e fermento natural. O forno aquecido assegura casca dourada, miolo aerado, aroma intenso e conservação prolongada dos pães caseiros."
+      deltaNotePt: "Nenhuma ocorrência da lista temporal positiva → 0/29 = 0,000."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A massa artesanal combina farinha orgânica, água filtrada, sal marinho e fermento natural."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", highlightTag: "other" }
+              - { id: 2, text: "massa", pos: "N", highlightTag: "other" }
+              - { id: 3, text: "artesanal", pos: "ADJ", highlightTag: "other" }
+              - { id: 4, text: "combina", pos: "V", highlightTag: "other" }
+              - { id: 5, text: "farinha", pos: "N", highlightTag: "other" }
+              - { id: 6, text: "orgânica", pos: "ADJ", highlightTag: "other" }
+              - { id: 7, text: "água", pos: "N", highlightTag: "other" }
+              - { id: 8, text: "filtrada", pos: "PCP", highlightTag: "other" }
+              - { id: 9, text: "sal", pos: "N", highlightTag: "other" }
+              - { id: 10, text: "marinho", pos: "ADJ", highlightTag: "other" }
+              - { id: 11, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 12, text: "fermento", pos: "N", highlightTag: "other" }
+              - { id: 13, text: "natural", pos: "ADJ", highlightTag: "other" }
+          - index: 1
+            text: "O forno aquecido assegura casca dourada, miolo aerado, aroma intenso e conservação prolongada dos pães caseiros."
+            tokens:
+              - { id: 14, text: "O", pos: "ART", highlightTag: "other" }
+              - { id: 15, text: "forno", pos: "N", highlightTag: "other" }
+              - { id: 16, text: "aquecido", pos: "PCP", highlightTag: "other" }
+              - { id: 17, text: "assegura", pos: "V", highlightTag: "other" }
+              - { id: 18, text: "casca", pos: "N", highlightTag: "other" }
+              - { id: 19, text: "dourada", pos: "ADJ", highlightTag: "other" }
+              - { id: 20, text: "miolo", pos: "N", highlightTag: "other" }
+              - { id: 21, text: "aerado", pos: "ADJ", highlightTag: "other" }
+              - { id: 22, text: "aroma", pos: "N", highlightTag: "other" }
+              - { id: 23, text: "intenso", pos: "ADJ", highlightTag: "other" }
+              - { id: 24, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 25, text: "conservação", pos: "N", highlightTag: "other" }
+              - { id: 26, text: "prolongada", pos: "ADJ", highlightTag: "other" }
+              - { id: 27, text: "dos", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 28, text: "pães", pos: "N", highlightTag: "other" }
+              - { id: 29, text: "caseiros", pos: "ADJ", highlightTag: "other" }
+    - id: high
+      labelPt: "Texto B — Sequência cronológica explícita (0,167)"
+      domainPt: "Guia procedimental passo a passo"
+      rawText: "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa. Deixe descansar e dobre outra vez antes de assar. Assim o miolo cresce e finalmente surge a casca dourada."
+      deltaNotePt: "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 30 palavras."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa."
+            tokens:
+              - { id: 1, text: "Enquanto", pos: "KS", highlightTag: "conn-tmp", morphNote: "simultaneidade" }
+              - { id: 2, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 3, text: "forno", pos: "N", highlightTag: "other" }
+              - { id: 4, text: "aquece", pos: "V", highlightTag: "other" }
+              - { id: 5, text: "misture", pos: "V", highlightTag: "other" }
+              - { id: 6, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 7, text: "farinha", pos: "N", highlightTag: "other" }
+              - { id: 8, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 9, text: "sove", pos: "V", highlightTag: "other" }
+              - { id: 10, text: "imediatamente", pos: "ADV", highlightTag: "conn-tmp", morphNote: "sucessão imediata" }
+              - { id: 11, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 12, text: "massa", pos: "N", highlightTag: "other" }
+          - index: 1
+            text: "Deixe descansar e dobre outra vez antes de assar."
+            tokens:
+              - { id: 13, text: "Deixe", pos: "V", highlightTag: "other" }
+              - { id: 14, text: "descansar", pos: "V", highlightTag: "other" }
+              - { id: 15, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 16, text: "dobre", pos: "V", highlightTag: "other" }
+              - { id: 17, text: "outra vez", pos: "LOC-ADV", highlightTag: "conn-tmp", morphNote: "reiteração temporal" }
+              - { id: 18, text: "antes", pos: "ADV", highlightTag: "other" }
+              - { id: 19, text: "de", pos: "PREP", highlightTag: "other" }
+              - { id: 20, text: "assar", pos: "V", highlightTag: "other" }
+          - index: 2
+            text: "Assim o miolo cresce e finalmente surge a casca dourada."
+            tokens:
+              - { id: 21, text: "Assim", pos: "ADV", highlightTag: "conn-tmp", morphNote: "presente na lista temporal_pos!" }
+              - { id: 22, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 23, text: "miolo", pos: "N", highlightTag: "other" }
+              - { id: 24, text: "cresce", pos: "V", highlightTag: "other" }
+              - { id: 25, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 26, text: "finalmente", pos: "ADV", highlightTag: "conn-tmp", morphNote: "fechamento temporal" }
+              - { id: 27, text: "surge", pos: "V", highlightTag: "other" }
+              - { id: 28, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 29, text: "casca", pos: "N", highlightTag: "other" }
+              - { id: 30, text: "dourada", pos: "ADJ", highlightTag: "other" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: temporal-connectives
+  controls:
+    - id: playback
+      labelPt: "Percorrer marcadores temporais"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Observe cada marcador temporal positivo identificado pela lista do NILC-Metrix."
+    - id: assimTrap
+      labelPt: "Testar polissemia discursiva de 'assim' (conclusivo/modal vs. temporal)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Na lista oficial (`connectives.py:277`), 'assim' está cadastrado como temporal positivo — inflando textos argumentativos como pau_brasil_urbano ('Assim, dizemos que...')!"
+  guidedExperimentPt: >-
+    Ative **"Testar polissemia discursiva de `assim`"** e observe por que nos *golden snapshots* oficiais o texto expositivo `pau_brasil_urbano` (que não é uma narrativa cronológica!) atinge o maior `tmp_pos_conn_ratio` (`0,038`): ele usa **"Assim, dizemos..."** e **"Mesmo assim..."** com sentido conclusivo/concessivo, mas a lista estática os conta como conectivos temporais!
+
+practicalImplications:
+  useCasesPt:
+    - "Detecção de estruturação cronológica em narrativas, notícias e textos instrucionais (quando auditada para falsos positivos de *assim*)."
+    - "Única janela open-source sobre a categoria Léxico Temporal nos ambientes sem o parser proprietário PALAVRAS."
+    - "Complemento discursivo a `verbal_time_moods_diversity` (que observa a temporalidade na morfologia verbal, e não nos conectivos)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Falsos positivos de 'assim' (conclusivo/modal) na lista `temporal_pos`"
+      explanationMarkdownPt: >-
+        Como `connectives.py:277` inclui *"assim"* na tabela `temporal_pos` com `ignore_pos=True`, ocorrências puramente conclusivas (*"Assim, conclui-se..."*) ou concessivas (*"Mesmo assim..."*) inflam a métrica em textos argumentativos.
+    - kind: genre-sensitivity
+      titlePt: "Alta esparsidade (muitos zeros) em textos curtos ou descritivos"
+      explanationMarkdownPt: >-
+        Metade dos 12 *golden snapshots* oficiais retorna exatamente `0,000` — o que torna a métrica ruidosa em textos breves se analisada isoladamente.
+    - kind: surface-illusion
+      titlePt: "Não captura datas, expressões temporais nem tempos verbais"
+      explanationMarkdownPt: >-
+        Um texto cheio de datas (*em 1869, ontem, na sexta-feira*) e variações de pretérito/futuro pode obter `tmp_pos_conn_ratio = 0,0` se não empregar os conectivos específicos da tabela.
+  whenNotToUsePt: >-
+    Não utilize `tmp_pos_conn_ratio` sozinha para caracterizar a riqueza temporal de um texto; inspecione sempre se as ocorrências vêm de *"assim"* não-temporal e combine com análise de tempos verbais (`verbal_time_moods_diversity`).
+
+relations:
+  - targetMetricId: verbal_time_moods_diversity
+    type: complements
+    rationalePt: "Ambas pertencem à categoria oficial Léxico Temporal: tmp_pos_conn_ratio olha para conectivos explícitos (open-source), enquanto verbal_time_moods_diversity olha para a morfologia verbal (via parser PALAVRAS)."
+  - targetMetricId: conn_ratio
+    type: uses-as-input
+    rationalePt: "Todos os conectivos contados em tmp_pos_conn_ratio também compõem o numerador agregado de conn_ratio."
+
+benchmarkIds:
+  - bone_uniforme
+  - memorias_postumas_cap1
+  - cartomante_enredo
+  - trump_saipov
+  - pau_brasil_urbano

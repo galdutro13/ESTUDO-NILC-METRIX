@@ -1,0 +1,249 @@
+id: concretude_mean
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - psicolinguistica
+  - cobertura-oov
+  - escala-invertida-complexidade
+  - normas-lexicais
+
+audit:
+  officialSlug: concretude_mean
+  officialNameEn: Mean Concreteness
+  officialNamePt: Concretude Média das Palavras de Conteúdo
+  officialCategoryId: medidas-psicolinguisticas
+  axisId: cognition-psycholinguistics
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: ConcretudeMean
+    lineRange: [47, 93]
+  paperCitation: Santos et al. (2017); Hartmann et al. (2018); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - lemmatizer
+    - psycholinguistic-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `guten.py:81-92`, o NILC-Metrix filtra palavras de conteúdo (`nlpnet`), lematiza via DELAF (`stemmer.get_lemma(word, pos)`) e consulta o repositório psicolinguístico do NILC (26.874 palavras, escala 1–7). Palavras ausentes do léxico (OOV) são **silenciosamente excluídas do denominador**! Os escores lexicais ilustrados nos exemplos abaixo seguem a escala oficial 1–7 das normas do português brasileiro (Santos et al., 2017 / `guten.py`).
+  codeHighlightPt: >-
+    Em `guten.py:85-92`, o laço acumula `values.append(rp.psicolinguistico()[word]['concretude'])` apenas se `word in rp.psicolinguistico()` e retorna `np.mean(values)` — sem penalizar nem reportar quantas palavras de conteúdo ficaram fora do léxico.
+
+intuition:
+  oneLinerPt: >-
+    Mede o quão tangíveis e perceptíveis pelos sentidos (escala de 1 a 7) são, em média, as palavras de conteúdo de um texto — palavras mais concretas facilitam a formação de imagens mentais e a compreensão.
+  bodyMarkdownPt: >-
+    Compare ler *"árvore, folha, chuva, rio, pedra"* com ler *"paradigma, legitimidade, pressuposto, abstração, contingência"*. Ambos os conjuntos podem ter exatamente o mesmo número de letras e sílabas (e portanto o mesmo Índice de Flesch!), mas o cérebro processa muito mais depressa palavras concretas que evocam referentes sensoriais diretos (*Teoria da Codificação Dual* de Paivio).
+
+    No NILC-Metrix, cada palavra de conteúdo lematizada recebe um escore de **1 (muito abstrato)** a **7 (muito concreto)** consultado no banco psicolinguístico brasileiro de 26.874 palavras (construído a partir de avaliações humanas de falantes nativos e expandido computacionalmente). **Quanto maior a concretude média, menor tende a ser a complexidade cognitiva do texto**.
+  cognitiveMechanismPt: >-
+    Segundo a Teoria da Codificação Dual (Paivio), palavras concretas ativam simultaneamente representações verbais e sensório-motoras/visuais, acelerando o acesso lexical e a retenção na memória episódica em comparação a conceitos puramente abstratos.
+  interpretationBands:
+    - rangeLabel: "1,0 – 3,5"
+      meaningPt: "Vocabulário altamente abstrato (filosofia, teoria jurídica, ensaios conceituais)"
+      tone: high
+    - rangeLabel: "3,5 – 4,5"
+      meaningPt: "Concretude intermediária (jornalismo, divulgação científica e narrativa geral)"
+      tone: mid
+    - rangeLabel: "4,5 – 7,0"
+      meaningPt: "Vocabulário concreto e sensorial (descrições físicas, instruções cotidianas, textos infantis)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{concretude\\_mean} = \\frac{1}{|C_{\\text{cobertas}}|} \\sum_{w \\in C_{\\text{cobertas}}} \\text{conc}\\!\\left(\\text{lema}(w)\\right), \\qquad \\text{cobertura} = \\frac{|C_{\\text{cobertas}}|}{|C_{\\text{total}}|}"
+  variables:
+    - symbolLatex: "C_{\\text{total}}"
+      namePt: "Total de palavras de conteúdo"
+      descriptionPt: "Substantivos, verbos, adjetivos e advérbios filtrados via `pos_tagger.tagset.is_content_word`."
+    - symbolLatex: "C_{\\text{cobertas}}"
+      namePt: "Palavras de conteúdo presentes no léxico"
+      descriptionPt: "Subconjunto cujos lemas (via DELAF) existem no repositório psicolinguístico de 26.874 entradas."
+    - symbolLatex: "\\text{conc}(\\cdot) \\in [1, 7]"
+      namePt: "Escore de concretude"
+      descriptionPt: "1 = extremamente abstrato; 7 = extremamente concreto/tangível."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Filtrar palavras de conteúdo (POS tagger nlpnet)"
+      detailPt: "Descarta palavras funcionais (artigos, preposições, pronomes, conjunções)."
+      highlightSelector: content
+    - stepNumber: 2
+      titlePt: "Lematizar cada palavra com DELAF"
+      detailPt: "Converte flexões ('árvores' → 'árvore', 'frustrou' → 'frustrar') para buscar a forma canônica."
+      highlightSelector: lemma
+    - stepNumber: 3
+      titlePt: "Consultar o repositório psicolinguístico (26.874 palavras)"
+      detailPt: "Recupera o escore [1, 7] de cada lema coberto e marca termos ausentes como OOV (sem valor)."
+      highlightSelector: lookup
+    - stepNumber: 4
+      titlePt: "Calcular a média apenas sobre os termos cobertos"
+      detailPt: "Divide a soma dos escores pelo número de palavras encontradas (ignorando OOV)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Mudanças climáticas e seus impactos"
+  controlNotePt: >-
+    Os dois trechos discutem o aquecimento global em extensão semelhante, mas o Texto A descreve efeitos físicos tangíveis (sol, gelo, mar, chuva, árvore, casa), enquanto o Texto B analisa o fenômeno em nível institucional-conceitual (governança, paradigma, mitigação, sustentabilidade), incluindo termos especializados fora do repositório (OOV) para expor o viés de cobertura.
+  samples:
+    - id: low
+      labelPt: "Texto A — Descrição concreta e sensorial (Alta concretude / Menor complexidade)"
+      domainPt: "Cartilha educativa climática"
+      rawText: "O sol forte derrete o gelo branco nas montanhas. A água fria desce pelo rio até o mar azul. A chuva pesada alaga ruas de terra, derruba árvores altas e molha o telhado das casas."
+      deltaNotePt: "Alta cobertura lexical e maioria das palavras de conteúdo acima de 5,2 elevam a média próxima de 5,9."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O sol forte derrete o gelo branco nas montanhas."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "sol", lemma: "sol", pos: "N", isContentWord: true, lexiconScore: 6.45 }
+              - { id: 3, text: "forte", lemma: "forte", pos: "ADJ", isContentWord: true, lexiconScore: 4.35 }
+              - { id: 4, text: "derrete", lemma: "derreter", pos: "V", isContentWord: true, lexiconScore: 5.10 }
+              - { id: 5, text: "o", pos: "ART", isContentWord: false }
+              - { id: 6, text: "gelo", lemma: "gelo", pos: "N", isContentWord: true, lexiconScore: 6.62 }
+              - { id: 7, text: "branco", lemma: "branco", pos: "ADJ", isContentWord: true, lexiconScore: 5.75 }
+              - { id: 8, text: "nas", pos: "PREP+ART", isContentWord: false }
+              - { id: 9, text: "montanhas", lemma: "montanha", pos: "N", isContentWord: true, lexiconScore: 6.50 }
+          - index: 1
+            text: "A água fria desce pelo rio até o mar azul."
+            tokens:
+              - { id: 10, text: "A", pos: "ART", isContentWord: false }
+              - { id: 11, text: "água", lemma: "água", pos: "N", isContentWord: true, lexiconScore: 6.58 }
+              - { id: 12, text: "fria", lemma: "frio", pos: "ADJ", isContentWord: true, lexiconScore: 5.42 }
+              - { id: 13, text: "desce", lemma: "descer", pos: "V", isContentWord: true, lexiconScore: 4.78 }
+              - { id: 14, text: "pelo", pos: "PREP+ART", isContentWord: false }
+              - { id: 15, text: "rio", lemma: "rio", pos: "N", isContentWord: true, lexiconScore: 6.48 }
+              - { id: 16, text: "até", pos: "PREP", isContentWord: false }
+              - { id: 17, text: "o", pos: "ART", isContentWord: false }
+              - { id: 18, text: "mar", lemma: "mar", pos: "N", isContentWord: true, lexiconScore: 6.52 }
+              - { id: 19, text: "azul", lemma: "azul", pos: "ADJ", isContentWord: true, lexiconScore: 5.80 }
+          - index: 2
+            text: "A chuva pesada alaga ruas de terra, derruba árvores altas e molha o telhado das casas."
+            tokens:
+              - { id: 20, text: "A", pos: "ART", isContentWord: false }
+              - { id: 21, text: "chuva", lemma: "chuva", pos: "N", isContentWord: true, lexiconScore: 6.40 }
+              - { id: 22, text: "pesada", lemma: "pesado", pos: "ADJ", isContentWord: true, lexiconScore: 4.95 }
+              - { id: 23, text: "alaga", lemma: "alagar", pos: "V", isContentWord: true, lexiconScore: 5.20 }
+              - { id: 24, text: "ruas", lemma: "rua", pos: "N", isContentWord: true, lexiconScore: 6.28 }
+              - { id: 25, text: "de", pos: "PREP", isContentWord: false }
+              - { id: 26, text: "terra", lemma: "terra", pos: "N", isContentWord: true, lexiconScore: 6.35 }
+              - { id: 27, text: "derruba", lemma: "derrubar", pos: "V", isContentWord: true, lexiconScore: 4.88 }
+              - { id: 28, text: "árvores", lemma: "árvore", pos: "N", isContentWord: true, lexiconScore: 6.65 }
+              - { id: 29, text: "altas", lemma: "alto", pos: "ADJ", isContentWord: true, lexiconScore: 4.90 }
+              - { id: 30, text: "e", pos: "KC", isContentWord: false }
+              - { id: 31, text: "molha", lemma: "molhar", pos: "V", isContentWord: true, lexiconScore: 5.30 }
+              - { id: 32, text: "o", pos: "ART", isContentWord: false }
+              - { id: 33, text: "telhado", lemma: "telhado", pos: "N", isContentWord: true, lexiconScore: 6.32 }
+              - { id: 34, text: "das", pos: "PREP+ART", isContentWord: false }
+              - { id: 35, text: "casas", lemma: "casa", pos: "N", isContentWord: true, lexiconScore: 6.55 }
+    - id: high
+      labelPt: "Texto B — Discurso abstrato com termos OOV (Baixa concretude / Alta complexidade)"
+      domainPt: "Política climática e governança"
+      rawText: "A governança climática exige consensos institucionais para rever estratégias e frustrar expectativas imediatistas. A descarbonização estrutural depende de legitimidade jurídica, accountability fiscal e metas verificáveis de resiliência socioambiental."
+      deltaNotePt: "Vocabulário conceitual (2,4–3,9) rebaixa a média; além disso, 4 termos técnicos ('governança', 'descarbonização', 'accountability', 'socioambiental') ficam fora do repositório (OOV)!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "A governança climática exige consensos institucionais para rever estratégias e frustrar expectativas imediatistas."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false }
+              - { id: 2, text: "governança", lemma: "governança", pos: "N", isContentWord: true, lexiconScore: null }
+              - { id: 3, text: "climática", lemma: "climático", pos: "ADJ", isContentWord: true, lexiconScore: 3.40 }
+              - { id: 4, text: "exige", lemma: "exigir", pos: "V", isContentWord: true, lexiconScore: 2.95 }
+              - { id: 5, text: "consensos", lemma: "consenso", pos: "N", isContentWord: true, lexiconScore: 2.38 }
+              - { id: 6, text: "institucionais", lemma: "institucional", pos: "ADJ", isContentWord: true, lexiconScore: 2.65 }
+              - { id: 7, text: "para", pos: "PREP", isContentWord: false }
+              - { id: 8, text: "rever", lemma: "rever", pos: "V", isContentWord: true, lexiconScore: 3.09 }
+              - { id: 9, text: "estratégias", lemma: "estratégia", pos: "N", isContentWord: true, lexiconScore: 3.86 }
+              - { id: 10, text: "e", pos: "KC", isContentWord: false }
+              - { id: 11, text: "frustrar", lemma: "frustrar", pos: "V", isContentWord: true, lexiconScore: 2.50 }
+              - { id: 12, text: "expectativas", lemma: "expectativa", pos: "N", isContentWord: true, lexiconScore: 2.82 }
+              - { id: 13, text: "imediatistas", lemma: "imediatista", pos: "ADJ", isContentWord: true, lexiconScore: 2.30 }
+          - index: 1
+            text: "A descarbonização estrutural depende de legitimidade jurídica, accountability fiscal e metas verificáveis de resiliência socioambiental."
+            tokens:
+              - { id: 14, text: "A", pos: "ART", isContentWord: false }
+              - { id: 15, text: "descarbonização", lemma: "descarbonização", pos: "N", isContentWord: true, lexiconScore: null }
+              - { id: 16, text: "estrutural", lemma: "estrutural", pos: "ADJ", isContentWord: true, lexiconScore: 3.12 }
+              - { id: 17, text: "depende", lemma: "depender", pos: "V", isContentWord: true, lexiconScore: 2.68 }
+              - { id: 18, text: "de", pos: "PREP", isContentWord: false }
+              - { id: 19, text: "legitimidade", lemma: "legitimidade", pos: "N", isContentWord: true, lexiconScore: 2.24 }
+              - { id: 20, text: "jurídica", lemma: "jurídico", pos: "ADJ", isContentWord: true, lexiconScore: 3.18 }
+              - { id: 21, text: "accountability", lemma: "accountability", pos: "N", isContentWord: true, lexiconScore: null }
+              - { id: 22, text: "fiscal", lemma: "fiscal", pos: "ADJ", isContentWord: true, lexiconScore: 3.55 }
+              - { id: 23, text: "e", pos: "KC", isContentWord: false }
+              - { id: 24, text: "metas", lemma: "meta", pos: "N", isContentWord: true, lexiconScore: 3.25 }
+              - { id: 25, text: "verificáveis", lemma: "verificável", pos: "ADJ", isContentWord: true, lexiconScore: 2.74 }
+              - { id: 26, text: "de", pos: "PREP", isContentWord: false }
+              - { id: 27, text: "resiliência", lemma: "resiliência", pos: "N", isContentWord: true, lexiconScore: 2.46 }
+              - { id: 28, text: "socioambiental", lemma: "socioambiental", pos: "ADJ", isContentWord: true, lexiconScore: null }
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: concreteness-oov-coverage
+  controls:
+    - id: highlightOov
+      labelPt: "Destacar palavras OOV (ausentes do léxico de 26.874 palavras)"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Palavras em tracejado cinza não existem no repositório e são ignoradas silenciosamente pela média do NILC-Metrix."
+    - id: imputeOovScore
+      labelPt: "Simular imputação para palavras OOV (se fossem avaliadas como abstratas)"
+      kind: slider
+      min: 1.0
+      max: 7.0
+      step: 0.5
+      defaultValue: 2.0
+      pedagogicalPromptPt: "Veja como atribuir um valor realista de abstração (ex.: 2,0) aos termos técnicos OOV reduz ainda mais a média do Texto B!"
+    - id: applyOovImputation
+      labelPt: "Incluir OOV imputadas no denominador"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Compare a média oficial do NILC-Metrix (OOV excluídas) com a média corrigida pela cobertura real."
+  guidedExperimentPt: >-
+    No Texto B, observe as 4 palavras técnicas marcadas como **OOV** (`governança`, `descarbonização`, `accountability`, `socioambiental`): em textos especializados, justamente os termos **mais abstratos e difíceis** tendem a faltar no léxico! Ative **"Incluir OOV imputadas"** com valor `2,0` para mensurar o viés de seleção causado pela exclusão silenciosa de OOV.
+
+practicalImplications:
+  useCasesPt:
+    - "Predição de complexidade textual e nível escolar — medidas psicolinguísticas estão entre os melhores preditores do NILC-Metrix em tarefas educacionais (Leal et al., 2023)."
+    - "Complemento indispensável ao Flesch: diferencia palavras curtas concretas (*sol, mar, pão*) de palavras curtas abstratas (*lei, bem, dor, paz*)."
+    - "Perfilamento em faixas (`concretude_1_25_ratio`, `concretude_25_4_ratio`, `concretude_4_55_ratio`, `concretude_55_7_ratio`) quando a média sozinha esconde bimodalidade."
+  pitfalls:
+    - kind: oov-coverage
+      titlePt: "Viés de seleção por palavras OOV (repositório limitado a 26.874 lemas)"
+      explanationMarkdownPt: >-
+        Se um artigo científico contém 35% de termos técnicos ausentes do repositório, `concretude_mean` é calculada apenas sobre os 65% mais comuns — o que pode **superestimar artificialmente** a concretude e a facilidade do texto!
+    - kind: parser-limitation
+      titlePt: "Propagação de vieses de expansão automática e polissemia"
+      explanationMarkdownPt: >-
+        A própria docstring oficial (`guten.py:67-70`) alerta que o banco de 26.874 palavras foi expandido automaticamente a partir de sementes menores avaliadas por humanos, introduzindo ruído estatístico. Além disso, o léxico não distingue sentidos concretos vs. metafóricos (*"peso da caixa"* vs. *"peso da decisão"*).
+    - kind: parser-limitation
+      titlePt: "Falhas na lematização (DELAF) derrubam a cobertura"
+      explanationMarkdownPt: >-
+        Se o `nlpnet` erra a etiqueta POS ou o DELAF não encontra o lema de um neologismo/flexão, a palavra vira OOV mesmo que sua raiz conceitual exista na língua.
+  whenNotToUsePt: >-
+    Desconfie de `concretude_mean` sempre que a taxa de cobertura lexical cair abaixo de ~70% (textos altamente técnicos, biomédicos, jurídicos ou repletos de anglicismos) e avalie sempre junto com `concretude_std` e as proporções por faixa.
+
+relations:
+  - targetMetricId: idade_aquisicao_mean
+    type: contrasts-with
+    rationalePt: "Par psicolinguístico de dupla dissociação no mesmo léxico de 26.874 palavras: conceitos abstratos podem ser infantis (*fada, amor*) e objetos concretos podem ser tardios (*bisturi, pipeta*)."
+  - targetMetricId: cw_freq_brwac
+    type: contrasts-with
+    rationalePt: "Enquanto concretude_mean exclui palavras OOV do denominador, cw_freq_brwac atribui 0 e mantém OOV na média!"
+  - targetMetricId: flesch
+    type: complements
+    rationalePt: "Captura a dimensão cognitivo-semântica (concreto vs. abstrato) completamente invisível às fórmulas de superfície como Flesch."
+  - targetMetricId: content_density
+    type: uses-as-input
+    rationalePt: "Ambas dependem da mesma etapa inicial de filtragem de palavras de conteúdo via `nlpnet`."
+
+benchmarkIds:
+  - dialogo_travessao
+  - alienista_enredo
+  - nobel_circadiano
+  - pau_brasil
+  - menino_colou

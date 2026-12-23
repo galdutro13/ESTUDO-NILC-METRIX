@@ -1,0 +1,306 @@
+import { BookOpen, Code2, Database, Layers, ShieldCheck } from 'lucide-react';
+import { catalog } from '../content/catalog';
+import { formatPtNumber } from '../engine/formatters';
+
+export function MethodologyPage() {
+  return (
+    <div className="space-y-10">
+      <header className="space-y-3 border-b border-[#E4DEC9] pb-6">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFBF1] px-3 py-1 text-xs font-semibold text-[#0F766E]">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Protocolo de Fidelidade Técnica &amp; Reprodutibilidade
+        </div>
+        <h1 className="font-editorial text-3xl font-bold text-[#181A1F] sm:text-4xl">
+          Metodologia, Auditoria de Código e Escalabilidade
+        </h1>
+        <p className="max-w-3xl text-sm leading-relaxed text-[#4E5460]">
+          Este site foi arquitetado para impedir definições improvisadas: todas as fórmulas,
+          constantes, slugs oficiais e peculiaridades de implementação foram auditados diretamente
+          no repositório <code className="font-code">{catalog.generatedFrom.repository}</code>{' '}
+          (commit pinado{' '}
+          <code className="font-code">{catalog.generatedFrom.commitSha.slice(0, 12)}</code>).
+        </p>
+      </header>
+
+      {/* Arquitetura em 2 estágios */}
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
+          <div className="flex items-center gap-2 text-[#0F766E]">
+            <Database className="h-5 w-5" />
+            <h2 className="font-editorial text-xl font-bold text-[#181A1F]">
+              Estágio 1 — Pipeline Offline em Python
+            </h2>
+          </div>
+          <p className="text-sm leading-relaxed text-[#343944]">
+            Os scripts em <code className="font-code">pipeline/scripts/</code> extraem o manifesto
+            completo das <strong>200 métricas</strong> de{' '}
+            <code className="font-code">templates/metrixdoc.html</code>, verificam a existência de
+            cada classe Python referenciada em <code className="font-code">repoRef</code>,
+            congelam os <strong>12 golden snapshots oficiais</strong> de{' '}
+            <code className="font-code">tests/goldens/</code> e compilam o pacote tipado{' '}
+            <code className="font-code">src/content/generated/catalog.json</code> usando o próprio
+            divisor silábico <code className="font-code">{catalog.generatedFrom.syllabifierUsed}</code>.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
+          <div className="flex items-center gap-2 text-[#1D4ED8]">
+            <Layers className="h-5 w-5" />
+            <h2 className="font-editorial text-xl font-bold text-[#181A1F]">
+              Estágio 2 — SPA Estática + Motor Didático TS
+            </h2>
+          </div>
+          <p className="text-sm leading-relaxed text-[#343944]">
+            A interface React + TypeScript valida o catálogo contra um schema{' '}
+            <code className="font-code">Zod</code> estrito em build/testes e executa cálculos
+            interativos em tempo real no navegador via <code className="font-code">src/engine/</code>{' '}
+            (validados por testes unitários Vitest contra os valores oficiais), permitindo
+            hospedagem estática gratuita em GitHub Pages ou Vercel.
+          </p>
+        </div>
+      </section>
+
+      {/* Achados críticos da auditoria do código-fonte */}
+      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <Code2 className="h-5 w-5 text-[#BE123C]" />
+          <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+            Achados reais revelados pela auditoria do código-fonte
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[
+            {
+              title: 'ttr implementa MATTR (w = 100), não V / N puro',
+              ref: 'text_metrics/metrics/tokens.py:187-195 · resource_pool.py:567-602',
+              detail:
+                'Embora a docstring e metrixdoc.html ainda descrevam types / tokens, o código ativo chama rp.mattr(tokens, w=100). Para textos ≤ 100 palavras coincide com V/N; acima disso, aplica janela deslizante.',
+            },
+            {
+              title: 'dep_distance calcula média da SOMA por sentença (não MDD)',
+              ref: 'text_metrics/metrics/syntax.py:240-255',
+              detail:
+                'O código soma |address - head| de todos os arcos não-raiz/não-pontuação em cada sentença e tira a média entre sentenças — por isso textos longos superam 50 pontos.',
+            },
+            {
+              title: 'conn_ratio realiza busca lexical com ignore_pos=True',
+              ref: 'text_metrics/metrics/connectives.py:152-159',
+              detail:
+                'A busca por lista ignora classes gramaticais, causando falsos positivos em palavras polissêmicas como "como" (verbo) e "se" (pronome reflexivo).',
+            },
+            {
+              title: 'adj_arg_ovl compara forma minúscula exata sem lematização',
+              ref: 'text_metrics/metrics/coref.py:48-75, 100-108',
+              detail:
+                'Compara w1.lower() == w2.lower() em substantivos/pronomes e conta todos os pares coincidentes (podendo superar 1,0). "criança" e "crianças" não casam.',
+            },
+            {
+              title: 'content_density divide conteúdo por funcionais (C / F)',
+              ref: 'text_metrics/metrics/sem.py:81-94',
+              detail:
+                'Não é proporção sobre o total (essa é content_words), mas sim razão C/F sobre tokens do nlpnet sem descontração de preposição+artigo.',
+            },
+            {
+              title: 'concretude_mean exclui OOV — mas cw_freq_brwac atribui 0,0 no denominador!',
+              ref: 'text_metrics/metrics/guten.py:81-92 vs. resource_pool.py:517',
+              detail:
+                'Duas políticas opostas de OOV no mesmo toolkit: concretude_mean ignora termos ausentes do léxico, enquanto cw_freq_brwac penaliza OOV (ou erros de POS em palavra_TAG) com 0,0 na média Zipf.',
+            },
+            {
+              title: 'content_words_ambiguity apresenta paradoxo inverso da polissemia',
+              ref: 'text_metrics/metrics/guten.py:3517-3586',
+              detail:
+                'Pela Lei de Zipf do significado, palavras cotidianas e verbos leves (ser=12, pegar=17) têm dezenas de synsets no TeP 2.0, enquanto termos científicos raros são monossêmicos (nobel_circadiano: 2,27 vs. macacos_rapel: 5,28).',
+            },
+            {
+              title: 'first_person_pronouns é cego a sujeito nulo (pro-drop) e "a gente"',
+              ref: 'text_metrics/metrics/aic.py:82-173',
+              detail:
+                'Busca apenas os tokens literais "eu" e "nós" sobre os 10 pronomes pessoais retos, devolvendo 0,0 mesmo em relatos cheios de verbos na 1ª pessoa sem pronome explícito.',
+            },
+            {
+              title: 'Fronteira de reprodutibilidade: 154 métricas open-source vs. 46 dependentes do PALAVRAS',
+              ref: 'text_metrics/metrics/guten_palavras.py:3318-3405 (verbal_time_moods_diversity)',
+              detail:
+                'Métricas de guten_palavras.py e aic_palavras.py exigem o parser proprietário PALAVRAS e ficam ausentes dos 12 golden snapshots open-source — além de contar tempos-modos de forma binária (0..10), ignorando tempos compostos do PT-BR. Nota sobre goldens: há um 13º JSON em tests/goldens/ (juridico_abstrato.json), mas sem texto-fonte correspondente em tests/inputs/; por reprodutibilidade, o atlas congela apenas os 12 pares texto+golden completos.',
+            },
+            {
+              title: 'honore (HoroneStatistic) usa log10(N) e salto não-monotônico divisor = 0,1 em V1 = V',
+              ref: 'text_metrics/metrics/tokens.py:250-307',
+              detail:
+                'Quando 100% das palavras são hapax (V1 == V), o código troca divisor = 0 por 0.1 para evitar divisão por zero, derrubando R para o patamar de V1/V = 0,90 (em menino_colou: 1079,18 vs. 1295,02 com 1 repetição!).',
+            },
+            {
+              title: 'frazier implementa agregação max-trigram (Roark et al., 2007), não média por palavra',
+              ref: 'text_metrics/metrics/syntax.py:102-192 · lxparser.py:117',
+              detail:
+                'Cada folha sobe enquanto for filho 0 (+1,5 para nós S, +1 nos demais) e o escore da sentença é a maior soma de 3 palavras consecutivas (trigrama pico), não a média global da sentença.',
+            },
+            {
+              title: 'adj_stem_ovl chama lematizador DELAF sem POS (não radicalizador) e divide por S − 1',
+              ref: 'text_metrics/metrics/coref.py:213-267 · resource_pool.py:403-427',
+              detail:
+                'Apesar da docstring mencionar radicais e divisão por S, o código invoca stemmer.get_lemma(token[0]) sem etiqueta gramatical sobre palavras de conteúdo e divide pelo número de pares adjacentes (S − 1).',
+            },
+            {
+              title: 'lsa_givenness_mean concatena tokens anteriores em vez de projeção ortogonal SVD',
+              ref: 'text_metrics/metrics/lsa.py:259-302',
+              detail:
+                'Difere da formulação clássica de Hempelmann et al. (2005): junta tokens[:i] num único vetor acumulado e mede o cosseno com S_i, amplificando a convergência em textos longos.',
+            },
+            {
+              title: 'logic_operators usa ignore_pos=False, mas possui 3 bugs reais em macmorpho.py',
+              ref: 'text_metrics/metrics/logic_ops.py:24-67 · tools/tag/macmorpho.py:91-115',
+              detail:
+                'Filtra bem falsos positivos como "se" reflexivo, mas perde "nenhum"/PROADJ pelo typo "PROAJD" (L97), falha em locuções multipalavra marcadas todas como KS ("a menos que", L106) e contém placeholder inativo "fosse...fosse"/"??" (L112).',
+            },
+            {
+              title: 'min_cw_freq_brwac amplifica a penalidade OOV = 0 no operador mínimo',
+              ref: 'text_metrics/metrics/freq.py:163-173 · resource_pool.py:517',
+              detail:
+                'Como OOV entra como 0,0 antes de min(f), um único nome científico (Paubrasilia), sigla ou erro de digitação zera o mínimo da sentença inteira (pau_brasil: 0,927 vs. média 3,817).',
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-[#EFEAE0] bg-[#FAF8F4] p-4 space-y-1.5"
+            >
+              <h3 className="text-sm font-bold text-[#181A1F]">{item.title}</h3>
+              <div className="font-code text-[11px] text-[#0F766E]">{item.ref}</div>
+              <p className="text-xs leading-relaxed text-[#4E5460]">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Como expandir das 26 para as 200 métricas sem tocar em React */}
+      <section className="rounded-2xl border border-[#E4DEC9] bg-[#181A1F] p-6 text-white space-y-3">
+        <h2 className="font-editorial text-2xl font-bold">
+          Como adicionar novas métricas (expansão declarativa — zero código de interface)
+        </h2>
+        <p className="text-sm text-stone-300">
+          Para cadastrar qualquer uma das outras {catalog.generatedFrom.totalDocumentedMetrics - catalog.metrics.length}{' '}
+          métricas oficiais (ex.:{' '}
+          <code className="font-code text-teal-300">cross_entropy</code>,{' '}
+          <code className="font-code text-teal-300">gunning_fox</code>,{' '}
+          <code className="font-code text-teal-300">anaphoric_refs</code>):
+        </p>
+        <pre className="overflow-x-auto rounded-xl bg-black/40 p-4 font-code text-xs text-teal-200">
+{`# 1. Gera definition.yaml pré-preenchido a partir do manifesto oficial de 200 métricas
+python3 pipeline/scripts/scaffold_metric.py cross_entropy
+
+# 2. Edita o contrato pedagógico de 5 blocos em content/metrics/cross_entropy/definition.yaml
+# 3. Recompila o catálogo validando código-fonte e schema Zod
+npm run pipeline:build && npm run test`}
+        </pre>
+      </section>
+
+      {/* Tabela completa dos 12 Golden Snapshots */}
+      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-4">
+        <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+          Os 12 Golden Snapshots Oficiais do NILC-Metrix
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#E4DEC9] text-[#4E5460]">
+                <th className="py-2 pr-3 font-semibold">Fixture</th>
+                <th className="py-2 pr-3 font-semibold text-right">W</th>
+                <th className="py-2 pr-3 font-semibold text-right">flesch</th>
+                <th className="py-2 pr-3 font-semibold text-right">ttr</th>
+                <th className="py-2 pr-3 font-semibold text-right">brunet</th>
+                <th className="py-2 pr-3 font-semibold text-right">dep_dist</th>
+                <th className="py-2 pr-3 font-semibold text-right">yngve</th>
+                <th className="py-2 pr-3 font-semibold text-right">lsa_adj</th>
+                <th className="py-2 font-semibold text-right">concret.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {catalog.goldenSnapshots.map((s) => (
+                <tr key={s.id} className="border-b border-[#F3EFE7] last:border-0">
+                  <td className="py-2 pr-3 font-medium text-[#181A1F]">
+                    {s.titlePt}{' '}
+                    <span className="font-code text-[10px] text-[#4E5460]">({s.id})</span>
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">{s.wordCount}</td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.flesch, 1)}
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.ttr, 3)}
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.brunet, 2)}
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.dep_distance, 1)}
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.yngve, 2)}
+                  </td>
+                  <td className="py-2 pr-3 text-right font-code">
+                    {formatPtNumber(s.metrics.lsa_adj_mean, 3)}
+                  </td>
+                  <td className="py-2 text-right font-code">
+                    {formatPtNumber(s.metrics.concretude_mean, 2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Referências Bibliográficas */}
+      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-5 w-5 text-[#0F766E]" />
+          <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+            Referências Fundamentais
+          </h2>
+        </div>
+        <ul className="space-y-2 text-xs leading-relaxed text-[#343944]">
+          <li>
+            <strong>Leal, S. E., Duran, M. S., Scarton, C. E., Hartmann, N. S., &amp; Aluísio, S. M. (2023).</strong>{' '}
+            NILC-Metrix: assessing the complexity of written and spoken language in Brazilian
+            Portuguese. <em>Language Resources and Evaluation</em>, 57, 1375–1412.
+          </li>
+          <li>
+            <strong>Martins, T. B. F., Ghiraldelo, C. M., Nunes, M. G. V., &amp; Oliveira Jr., O. N. (1996).</strong>{' '}
+            Readability formulas applied to textbooks in Brazilian Portuguese. <em>Notas do ICMSC-USP</em>,
+            nº 28.
+          </li>
+          <li>
+            <strong>Scarton, C. E., &amp; Aluísio, S. M. (2010).</strong> Análise da inteligibilidade
+            de textos via ferramentas de Processamento de Língua Natural: adaptando as métricas do
+            Coh-Metrix para o Português. <em>Linguamática</em>, 2(1), 45–61.
+          </li>
+          <li>
+            <strong>Cunha, A. L. V. da (2015).</strong> <em>Coh-Metrix-Dementia: análise automática
+            de distúrbios de linguagem nas demências utilizando processamento de línguas naturais</em>.
+            Dissertação de Mestrado, ICMC-USP.
+          </li>
+          <li>
+            <strong>Santos, L. B. dos, Duran, M. S., Hartmann, N. S., Candido Jr., A., Paetzold, G. H., &amp; Aluísio, S. M. (2017).</strong>{' '}
+            A lightweight regression method to infer psycholinguistic properties for Brazilian
+            Portuguese. <em>TSD 2017</em>, Springer.
+          </li>
+          <li>
+            <strong>Gibson, E. (2000).</strong> The Dependency Locality Theory: A distance-based
+            theory of linguistic complexity. <em>Image, Language, Brain</em>, MIT Press.
+          </li>
+          <li>
+            <strong>Yngve, V. H. (1960).</strong> A model and an hypothesis for language structure.{' '}
+            <em>Proceedings of the American Philosophical Society</em>, 104(5), 444–466.
+          </li>
+          <li>
+            <strong>Covington, M. A., &amp; McFall, J. D. (2010).</strong> Cutting the Gordian knot:
+            The moving-average type-token ratio (MATTR). <em>Journal of Quantitative Linguistics</em>,
+            17(2), 94–100.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-serif: "Newsreader", "Georgia", "Cambria", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #FAF8F4;
+  --color-paper-card: #FFFFFF;
+  --color-paper-muted: #F3EFE7;
+  --color-ink: #181A1F;
+  --color-ink-muted: #4E5460;
+  --color-rule: #E4DEC9;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-code {
+    font-family: var(--font-mono);
+  }
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+/* Scrollbar discreta para árvores sintáticas em mobile */
+.scroll-lab::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.scroll-lab::-webkit-scrollbar-track {
+  background: #F3EFE7;
+  border-radius: 9999px;
+}
+.scroll-lab::-webkit-scrollbar-thumb {
+  background: #C7BFA9;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

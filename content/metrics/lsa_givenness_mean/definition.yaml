@@ -1,0 +1,189 @@
+id: lsa_givenness_mean
+status: published
+difficulty: advanced
+scaleDirection: higher-easier
+tags:
+  - coesao-semantica
+  - lsa
+  - givenness
+  - tema-dado-tema-novo
+  - vetor-acumulado
+
+audit:
+  officialSlug: lsa_givenness_mean
+  officialNameEn: LSA Givenness Mean
+  officialNamePt: Média de Givenness (Informação Dada) via LSA
+  officialCategoryId: coesao-semantica
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/lsa.py
+    symbolName: LsaGivennessMean
+    lineRange: [259, 302]
+  paperCitation: Hempelmann et al. (2005); McNamara et al. (2014); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - lsa-embeddings
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Achado crucial de auditoria: no Coh-Metrix original (Hempelmann et al., 2005), *LSA givenness* projeta ortogonalmente o vetor de $S_i$ sobre o subespaço gerado por $S_1 \dots S_{i-1}$ via SVD/Gram-Schmidt. Já no NILC-Metrix (`lsa.py:259-270`), `LsaGivennessBase` simplesmente **concatena todos os tokens das sentenças anteriores** (`past_tokens = chain.from_iterable(tokens[:i])`) e mede o cosseno simples entre $S_i$ e o vetor acumulado de todo o texto precedente!
+  codeHighlightPt: >-
+    Em `lsa.py:265-269`, para cada $i \ge 1$, o código junta todas as palavras anteriores em uma única lista `past_tokens = list(chain.from_iterable(tokens[:i]))` e delega à classe-mãe `LsaBase`, que computa o cosseno no espaço LSA entre $S_i$ e o bloco acumulado $S_1 \cup \dots \cup S_{i-1}$.
+
+intuition:
+  oneLinerPt: >-
+    Mede quanto da informação semântica de cada nova sentença $S_i$ já estava "dada" em **todo o texto anterior** ($S_1 \dots S_{i-1}$), capturando progressão temática cumulativa além da mera vizinhança imediata de `lsa_adj_mean`.
+  bodyMarkdownPt: >-
+    Um texto pode parecer descontínuo se olharmos apenas para pares estritamente vizinhos (`lsa_adj_mean`): imagine uma sentença $S_3$ que retoma o tema principal introduzido em $S_1$ após um breve exemplo ou digressão em $S_2$. A similaridade adjacente $(S_2, S_3)$ cai, mas para o leitor humano o texto continua perfeitamente ancorado na memória global do discurso!
+
+    É exatamente essa dimensão que **`lsa_givenness_mean`** busca capturar: a proporção de **informação dada (*given*)** versus **informação nova (*new*)** a cada passo da leitura. A partir da segunda sentença, compara-se o vetor semântico da sentença atual $S_i$ não só com $S_{i-1}$, mas com o **histórico acumulado** de todas as sentenças que a precederam ($S_1 \dots S_{i-1}$).
+
+    A auditoria do código-fonte (`lsa.py:259-302`) revela uma simplificação matemática importante: em vez de uma projeção vetorial ortogonal sobre o subespaço linear de $S_1 \dots S_{i-1}$ (como no Coh-Metrix clássico), o NILC-Metrix concatena todos os tokens anteriores num único "superdocumento precedente" e calcula um cosseno direto — o que torna `lsa_givenness_mean` sistematicamente mais alto que `lsa_adj_mean` em textos longos, mas também vulnerável à **diluição de tópicos** quando o texto acumula muitos assuntos.
+  cognitiveMechanismPt: >-
+    Relaciona-se à estrutura informacional tema–rema (*given–new contract*, Haviland & Clark): sentenças ancoradas no contexto prévio exigem menos inferências de ponte (*bridging inferences*) do que sentenças que introduzem blocos inteiros de conteúdo inédito.
+  interpretationBands:
+    - rangeLabel: "0,00 – 0,65"
+      meaningPt: "Alta taxa de informação nova ou digressões abruptas sem ancoragem no histórico prévio (ex.: `nobel_circadiano` = 0,639)."
+      tone: high
+    - rangeLabel: "0,65 – 0,83"
+      meaningPt: "Equilíbrio saudável entre ancoragem temática e progressão de informação nova (ex.: `bone_uniforme` = 0,750; `pau_brasil` = 0,818)."
+      tone: mid
+    - rangeLabel: "> 0,83"
+      meaningPt: "Forte redundância ou permanência intensa no mesmo domínio semântico acumulado (ex.: `cartomante_enredo` = 0,896; `alienista_enredo` = 0,908)."
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{lsa\\_givenness\\_mean}(T) = \\frac{1}{|S| - 1} \\sum_{i=2}^{|S|} \\cos\\!\\left(\\vec{v}(S_i),\\; \\vec{v}\\!\\left(\\bigcup_{k=1}^{i-1} S_k\\right)\\right)"
+  variables:
+    - symbolLatex: "\\vec{v}(S_i)"
+      namePt: "Vetor LSA da sentença atual"
+      descriptionPt: "Soma/projeção dos tokens em minúsculas da sentença $S_i$ no modelo LSA do NILC."
+    - symbolLatex: "\\vec{v}\\!\\left(\\bigcup_{k=1}^{i-1} S_k\\right)"
+      namePt: "Vetor LSA acumulado do texto anterior"
+      descriptionPt: "Projeção da concatenação `list(chain.from_iterable(tokens[:i]))` (`lsa.py:267`), representando toda a memória lexical prévia."
+    - symbolLatex: "|S| - 1"
+      namePt: "Número de sentenças a partir da segunda"
+      descriptionPt: "Retorna `0,0` quando o texto contém apenas uma sentença (`lsa.py:277`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Tokenizar todas as sentenças em minúsculas"
+      detailPt: "Produz a sequência de listas de tokens `tokens[0..S-1]`."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Concatenar todo o passado S_1..S_{i-1}"
+      detailPt: "Para cada $i = 1 \\dots S-1$, concatena `tokens[:i]` em uma única lista plana `past_tokens`."
+      highlightSelector: cumulative
+    - stepNumber: 3
+      titlePt: "Medir o cosseno entre S_i e o vetor acumulado"
+      detailPt: "Calcula $\\cos(\\vec{v}(S_i), \\vec{v}(\\text{past\\_tokens}))$ no espaço semântico LSA."
+      highlightSelector: cosine
+    - stepNumber: 4
+      titlePt: "Tirar a média de givenness sobre S_2..S_n"
+      detailPt: "Média aritmética dos valores de *givenness* obtidos a partir da segunda sentença."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Retomada temática após digressão vs. ruptura progressiva sem ancoragem"
+  controlNotePt: >-
+    Os dois textos têm 4 sentenças. No Texto A, S2 faz uma breve ponte estatística (derrubando um pouco a vizinhança imediata), mas S3 e S4 retomam fortemente o tema acumulado de clima e oceanos, mantendo `lsa_givenness_mean` elevado. No Texto B, cada nova sentença rompe com todo o histórico acumulado, derrubando tanto a vizinhança quanto o *givenness* cumulativo.
+  samples:
+    - id: low
+      labelPt: "Texto A — Progressão ancorada no tema acumulado (Alto Givenness)"
+      domainPt: "Divulgação climática com retomada global"
+      rawText: "As correntes oceânicas regulam o calor transportado entre os trópicos e os polos. Séries históricas de boias autônomas registraram anomalias térmicas nas últimas décadas. Esse aquecimento das águas profundas altera a circulação marinha e o regime de chuvas. Modelos climáticos integram temperatura oceânica e ventos para projetar secas regionais."
+      deltaNotePt: "Mesmo quando S2 muda o foco para medições históricas, o vetor acumulado S1∪S2 preserva o campo 'oceano/clima', elevando o givenness de S3 e S4 acima da média meramente adjacente."
+      annotations:
+        sentences:
+          - { index: 0, text: "As correntes oceânicas regulam o calor transportado entre os trópicos e os polos.", tokens: [] }
+          - { index: 1, text: "Séries históricas de boias autônomas registraram anomalias térmicas nas últimas décadas.", tokens: [] }
+          - { index: 2, text: "Esse aquecimento das águas profundas altera a circulação marinha e o regime de chuvas.", tokens: [] }
+          - { index: 3, text: "Modelos climáticos integram temperatura oceânica e ventos para projetar secas regionais.", tokens: [] }
+        semanticMatrix:
+          topicVectors:
+            - [0.92, 0.30, 0.16, 0.10]
+            - [0.58, 0.74, 0.28, 0.14]
+            - [0.89, 0.34, 0.22, 0.14]
+            - [0.84, 0.46, 0.24, 0.15]
+          projected2D:
+            - { sentenceIndex: 0, x: 0.94, y: 0.34 }
+            - { sentenceIndex: 1, x: 0.56, y: 0.83 }
+            - { sentenceIndex: 2, x: 0.91, y: 0.41 }
+            - { sentenceIndex: 3, x: 0.84, y: 0.54 }
+    - id: high
+      labelPt: "Texto B — Descontinuidade cumulativa (Baixo Givenness)"
+      domainPt: "Sentenças de domínios ortogonais"
+      rawText: "As correntes oceânicas regulam o calor transportado entre os trópicos e os polos. O contrato de locação comercial exige fiança bancária e vistoria autenticada. A sinfonia romântica alterna cordas graves com solos delicados de oboé. A fermentação lenta da massa artesanal desenvolve aromas ácidos complexos."
+      deltaNotePt: "Cada sentença entra em uma direção quase ortogonal ao vetor acumulado de tudo que veio antes, produzindo givenness próximo de 0,25."
+      annotations:
+        sentences:
+          - { index: 0, text: "As correntes oceânicas regulam o calor transportado entre os trópicos e os polos.", tokens: [] }
+          - { index: 1, text: "O contrato de locação comercial exige fiança bancária e vistoria autenticada.", tokens: [] }
+          - { index: 2, text: "A sinfonia romântica alterna cordas graves com solos delicados de oboé.", tokens: [] }
+          - { index: 3, text: "A fermentação lenta da massa artesanal desenvolve aromas ácidos complexos.", tokens: [] }
+        semanticMatrix:
+          topicVectors:
+            - [0.95, 0.10, 0.08, 0.06]
+            - [0.09, 0.96, 0.06, 0.07]
+            - [0.08, 0.07, 0.96, 0.08]
+            - [0.07, 0.08, 0.09, 0.96]
+          projected2D:
+            - { sentenceIndex: 0, x: 0.95, y: 0.31 }
+            - { sentenceIndex: 1, x: -0.25, y: 0.97 }
+            - { sentenceIndex: 2, x: -0.94, y: -0.34 }
+            - { sentenceIndex: 3, x: 0.32, y: -0.95 }
+
+benchmarkIds:
+  - nobel_circadiano
+  - dialogo_travessao
+  - bone_uniforme
+  - pau_brasil
+  - alienista_enredo
+
+visualization:
+  primaryFamily: semantic-space-explorer
+  interactivePreset: lsa-givenness-cumulative
+  controls:
+    - id: stepSentence
+      labelPt: "Sentença inspecionada (S2 → S4)"
+      kind: step-player
+      min: 1
+      max: 3
+      step: 1
+      defaultValue: 2
+      pedagogicalPromptPt: "Avance de S2 até S4 e veja o vetor tracejado do histórico acumulado (S1..S_{i-1}) se deslocar e alterar o cosseno de givenness."
+  guidedExperimentPt: >-
+    Percorra passo a passo $S_2$, $S_3$ e $S_4$ no Texto A e observe no círculo unitário 2D como o vetor tracejado **acumulado** ($S_1 \cup \dots \cup S_{i-1}$) mantém $S_3$ fortemente ancorada ao discurso (`givenness` maior que `lsa_adj_mean`) mesmo após o desvio parcial de $S_2$.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar progressão temática global em textos expositivos e acadêmicos onde exemplos intermediários reduzem `lsa_adj_mean` sem quebrar a coerência."
+    - "Estudar o equilíbrio entre informação dada e novidade (`1 - givenness`): textos excessivamente redundantes têm givenness próximo de 1, enquanto textos herméticos ou fragmentados caem drasticamente."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Concatenação cumulativa difere da projeção ortogonal SVD clássica"
+      explanationMarkdownPt: >-
+        No código do NILC-Metrix (`lsa.py:265-270`), o vetor de passado é uma soma simples de todos os tokens anteriores (`tokens[:i]`). Se o texto abordar dois tópicos distintos em $S_1$ e $S_2$, o centroide acumulado cai **no meio dos dois** — o que difere da projeção sobre o subespaço linear $\\text{span}(S_1, S_2)$ definida por Hempelmann et al. (2005).
+    - kind: length-bias
+      titlePt: "Tendência de saturação em textos longos"
+      explanationMarkdownPt: >-
+        Quanto mais sentenças se acumulam em `tokens[:i]`, mais o vetor de passado se aproxima do "vetor médio do documento inteiro". Por isso, em resumos extensos como `alienista_enredo` (33 sentenças), `lsa_givenness_mean` (`0,908`) supera claramente `lsa_adj_mean` (`0,844`).
+    - kind: parser-limitation
+      titlePt: "Herda a cegueira do LSA à negação e à ordem das palavras"
+      explanationMarkdownPt: >-
+        Uma sentença que contradiz frontalmente todo o parágrafo anterior usando o mesmo vocabulário continua recebendo *givenness* artificialmente alto por ser um modelo *bag-of-words*.
+  whenNotToUsePt: >-
+    Não interprete *givenness* altíssimo (`> 0,90`) como garantia automática de boa escrita: textos tautológicos ou circulares maximizam `lsa_givenness_mean` justamente por não apresentarem informação nova.
+
+relations:
+  - targetMetricId: lsa_adj_mean
+    type: complements
+    rationalePt: "Enquanto `lsa_adj_mean` mede apenas transições locais $(S_{i-1}, S_i)$, `lsa_givenness_mean` mede a ancoragem de $S_i$ frente a todo o contexto acumulado $S_1 \\dots S_{i-1}$."
+  - targetMetricId: adj_stem_ovl
+    type: contrasts-with
+    rationalePt: "`adj_stem_ovl` exige coincidência morfológica local de lemas; `lsa_givenness_mean` capta continuidade semântica distribuída mesmo sem repetir nenhum lema."
+  - targetMetricId: logic_operators
+    type: contrasts-with
+    rationalePt: "Vetores LSA ignoram negações e condicionais (`não`, `se`, `nenhum`), que são explicitamente contabilizados em `logic_operators`."

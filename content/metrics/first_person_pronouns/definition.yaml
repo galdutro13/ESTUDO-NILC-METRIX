@@ -1,0 +1,224 @@
+id: first_person_pronouns
+status: published
+difficulty: intermediate
+scaleDirection: contextual
+tags:
+  - morfossintaxe
+  - pronomes
+  - pro-drop-portugues
+  - a-gente
+
+audit:
+  officialSlug: first_person_pronouns
+  officialNameEn: Ratio of First Person Pronouns
+  officialNamePt: Proporção de Pronomes de Primeira Pessoa
+  officialCategoryId: informacoes-morfossintaticas
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/aic.py
+    symbolName: FirstPersonPronouns
+    lineRange: [82, 173]
+  paperCitation: Hartmann (2015 — AIC); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `aic.py:150-172`, a métrica NÃO usa POS tagger nem lematização: conta literalmente as ocorrências em minúsculas de `eu` e `nós` e divide pela soma das ocorrências dos 10 pronomes pessoais do caso reto (`eu, tu, você, vocês, ele, ela, nós, vós, eles, elas`), retornando `0` se não houver nenhum pronome pessoal.
+  codeHighlightPt: >-
+    Em `aic.py:153-172`, o código soma `words.count('eu') + words.count('nós')` sobre o total dos 10 pronomes retos — crítica destacada pelos próprios autores em `aic.py:102-110` sobre sujeito oculto e *"a gente"*.
+
+intuition:
+  oneLinerPt: >-
+    Mede qual fração dos pronomes pessoais explícitos do texto corresponde à primeira pessoa (`eu` e `nós`), servindo como marcador de pessoalidade e envolvimento narrativo — mas sujeito a fortes peculiaridades gramaticais do português.
+  bodyMarkdownPt: >-
+    Textos científicos, jornalísticos e enciclopédicos costumam adotar impessoalidade ou terceira pessoa (*ele, ela, eles*), enquanto relatos pessoais, crônicas, cartas e transcrições de entrevistas usam primeira pessoa (*eu, nós*). A métrica `first_person_pronouns` tenta capturar essa dimensão estilística calculando a participação de `eu` e `nós` dentro do conjunto de pronomes pessoais do caso reto.
+
+    Porém, **o português brasileiro expõe um limite clássico de métricas importadas do inglês**: diferente do inglês (que exige sujeito explícito *"I went / We saw"*), o português é uma língua de **sujeito nulo (*pro-drop*)** onde a desinência verbal já marca a primeira pessoa (*"Cheguei cedo, fiz a coleta e voltamos"* → **0 pronomes explícitos, escore 0,0!**). Além disso, na oralidade brasileira, **"a gente"** substitui amplamente **"nós"** com verbo na 3ª pessoa do singular, passando completamente despercebido pela contagem literal!
+  cognitiveMechanismPt: >-
+    Sinaliza perspectiva discursiva e proximidade enunciativa (narrativa subjetiva vs. exposição distanciada), auxiliando na discriminação de gêneros textuais e na avaliação de envolvimento pessoal do autor.
+  interpretationBands:
+    - rangeLabel: "0,00"
+      meaningPt: "Ausência de 'eu'/'nós' explícitos (3ª pessoa, texto impessoal — ou 1ª pessoa com sujeito oculto!)"
+      tone: mid
+    - rangeLabel: "0,01 – 0,50"
+      meaningPt: "Presença parcial de 1ª pessoa misturada a 2ª/3ª pessoa (diálogos, entrevistas, crônicas)"
+      tone: mid
+    - rangeLabel: "> 0,50"
+      meaningPt: "Predomínio explícito de 'eu'/'nós' entre os pronomes pessoais (relato autobiográfico, memórias)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{first\\_person\\_pronouns} = \\frac{\\text{count}(\\text{eu}) + \\text{count}(\\text{nós})}{\\sum_{p \\in \\mathcal{P}_{\\text{reto}}} \\text{count}(p)}"
+  variables:
+    - symbolLatex: "\\text{count}(\\text{eu}),\\, \\text{count}(\\text{nós})"
+      namePt: "Ocorrências explícitas de 1ª pessoa"
+      descriptionPt: "Contagem exata (em minúsculas) apenas de `eu` e `nós`. Não inclui possessivos (`meu/nosso`), oblíquos (`me/nos`), verbos flexionados nem `a gente`."
+    - symbolLatex: "\\mathcal{P}_{\\text{reto}}"
+      namePt: "Conjunto dos 10 pronomes pessoais retos"
+      descriptionPt: "`{eu, tu, você, vocês, ele, ela, nós, vós, eles, elas}`. Se a soma for 0, retorna `0` (`ZeroDivisionError`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Extrair todas as palavras em minúsculas"
+      detailPt: "Tokeniza sem pontuação (`[w.lower() for w in rp.all_words(t)]`)."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Contar 'eu' e 'nós' (numerador)"
+      detailPt: "Ignora pronomes possessivos, oblíquos, flexões verbais de 1ª pessoa e 'a gente'."
+      highlightSelector: first-person
+    - stepNumber: 3
+      titlePt: "Contar todos os 10 pronomes pessoais retos (denominador)"
+      detailPt: "Atenção: o denominador NÃO é o total de palavras W, mas apenas o total de pronomes pessoais."
+      highlightSelector: all-pronouns
+    - stepNumber: 4
+      titlePt: "Calcular a razão (ou 0 se denominador = 0)"
+      detailPt: "Mesmo um único 'eu' em um texto de 1.000 palavras sem outros pronomes gera 1,00!"
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Relato de expedição de pesquisa de campo"
+  controlNotePt: >-
+    Os dois relatos descrevem a mesma coleta de campo em 28 palavras: o Texto A narra em 3ª pessoa explícita (*eles, ela, ele*), enquanto o Texto B usa 1ª pessoa explícita (*eu, nós*) alternada com um pronome de 3ª pessoa (*eles*), gerando contraste nítido (`0,00` vs. `0,75`). No laboratório, testaremos também o relato real em 1ª pessoa com sujeito oculto (*pro-drop*) e *"a gente"*!
+  samples:
+    - id: low
+      labelPt: "Texto A — Narrativa em 3ª pessoa explícita (0,00)"
+      domainPt: "Relatório institucional impessoal"
+      rawText: "Eles montaram as armadilhas antes do amanhecer. Ela anotou os dados climáticos enquanto ele fotografava as amostras. Depois, eles enviaram todo o material ao laboratório."
+      deltaNotePt: "Quatro pronomes pessoais de 3ª pessoa ('eles', 'ela', 'ele', 'eles') e zero ocorrências de 'eu'/'nós' → 0/4 = 0,00."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Eles montaram as armadilhas antes do amanhecer."
+            tokens:
+              - { id: 1, text: "Eles", pos: "PROPESS", highlightTag: "other-pronoun", morphNote: "3ª pessoa plural" }
+              - { id: 2, text: "montaram", pos: "V", highlightTag: "other" }
+              - { id: 3, text: "as", pos: "ART", highlightTag: "other" }
+              - { id: 4, text: "armadilhas", pos: "N", highlightTag: "other" }
+              - { id: 5, text: "antes", pos: "ADV", highlightTag: "other" }
+              - { id: 6, text: "do", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 7, text: "amanhecer", pos: "N", highlightTag: "other" }
+          - index: 1
+            text: "Ela anotou os dados climáticos enquanto ele fotografava as amostras."
+            tokens:
+              - { id: 8, text: "Ela", pos: "PROPESS", highlightTag: "other-pronoun", morphNote: "3ª pessoa singular" }
+              - { id: 9, text: "anotou", pos: "V", highlightTag: "other" }
+              - { id: 10, text: "os", pos: "ART", highlightTag: "other" }
+              - { id: 11, text: "dados", pos: "N", highlightTag: "other" }
+              - { id: 12, text: "climáticos", pos: "ADJ", highlightTag: "other" }
+              - { id: 13, text: "enquanto", pos: "KS", highlightTag: "other" }
+              - { id: 14, text: "ele", pos: "PROPESS", highlightTag: "other-pronoun", morphNote: "3ª pessoa singular" }
+              - { id: 15, text: "fotografava", pos: "V", highlightTag: "other" }
+              - { id: 16, text: "as", pos: "ART", highlightTag: "other" }
+              - { id: 17, text: "amostras", pos: "N", highlightTag: "other" }
+          - index: 2
+            text: "Depois, eles enviaram todo o material ao laboratório."
+            tokens:
+              - { id: 18, text: "Depois", pos: "ADV", highlightTag: "other" }
+              - { id: 19, text: "eles", pos: "PROPESS", highlightTag: "other-pronoun", morphNote: "3ª pessoa plural" }
+              - { id: 20, text: "enviaram", pos: "V", highlightTag: "other" }
+              - { id: 21, text: "todo", pos: "PROADJ", highlightTag: "other" }
+              - { id: 22, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 23, text: "material", pos: "N", highlightTag: "other" }
+              - { id: 24, text: "ao", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 25, text: "laboratório", pos: "N", highlightTag: "other" }
+    - id: high
+      labelPt: "Texto B — Narrativa em 1ª pessoa explícita (0,75)"
+      domainPt: "Diário de campo pessoal"
+      rawText: "Nós montamos as armadilhas antes do amanhecer. Eu anotei os dados climáticos enquanto eles fotografavam as amostras. Depois, nós enviamos todo o material ao laboratório."
+      deltaNotePt: "Três pronomes de 1ª pessoa ('nós', 'eu', 'nós') em 4 pronomes pessoais totais → 3/4 = 0,75."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Nós montamos as armadilhas antes do amanhecer."
+            tokens:
+              - { id: 1, text: "Nós", pos: "PROPESS", highlightTag: "first-person", morphNote: "1ª pessoa plural" }
+              - { id: 2, text: "montamos", pos: "V", highlightTag: "other" }
+              - { id: 3, text: "as", pos: "ART", highlightTag: "other" }
+              - { id: 4, text: "armadilhas", pos: "N", highlightTag: "other" }
+              - { id: 5, text: "antes", pos: "ADV", highlightTag: "other" }
+              - { id: 6, text: "do", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 7, text: "amanhecer", pos: "N", highlightTag: "other" }
+          - index: 1
+            text: "Eu anotei os dados climáticos enquanto eles fotografavam as amostras."
+            tokens:
+              - { id: 8, text: "Eu", pos: "PROPESS", highlightTag: "first-person", morphNote: "1ª pessoa singular" }
+              - { id: 9, text: "anotei", pos: "V", highlightTag: "other" }
+              - { id: 10, text: "os", pos: "ART", highlightTag: "other" }
+              - { id: 11, text: "dados", pos: "N", highlightTag: "other" }
+              - { id: 12, text: "climáticos", pos: "ADJ", highlightTag: "other" }
+              - { id: 13, text: "enquanto", pos: "KS", highlightTag: "other" }
+              - { id: 14, text: "eles", pos: "PROPESS", highlightTag: "other-pronoun", morphNote: "3ª pessoa plural" }
+              - { id: 15, text: "fotografavam", pos: "V", highlightTag: "other" }
+              - { id: 16, text: "as", pos: "ART", highlightTag: "other" }
+              - { id: 17, text: "amostras", pos: "N", highlightTag: "other" }
+          - index: 2
+            text: "Depois, nós enviamos todo o material ao laboratório."
+            tokens:
+              - { id: 18, text: "Depois", pos: "ADV", highlightTag: "other" }
+              - { id: 19, text: "nós", pos: "PROPESS", highlightTag: "first-person", morphNote: "1ª pessoa plural" }
+              - { id: 20, text: "enviamos", pos: "V", highlightTag: "other" }
+              - { id: 21, text: "todo", pos: "PROADJ", highlightTag: "other" }
+              - { id: 22, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 23, text: "material", pos: "N", highlightTag: "other" }
+              - { id: 24, text: "ao", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 25, text: "laboratório", pos: "N", highlightTag: "other" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: first-person-prodrop
+  controls:
+    - id: playback
+      labelPt: "Percorrer pronomes do texto"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Observe quais pronomes entram no numerador ('eu', 'nós') e quais entram apenas no denominador."
+    - id: proDropDemo
+      labelPt: "Testar relato em 1ª pessoa com sujeito oculto (pro-drop) e 'a gente'"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Carrega um relato 100% em 1ª pessoa onde a métrica oficial do NILC-Metrix retorna 0,000!"
+    - id: countAGenteAndProDrop
+      labelPt: "Contabilizar 'a gente' e verbos flexionados na 1ª pessoa"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Veja a métrica saltar de 0,000 para 0,857 ao corrigir o ponto cego do português brasileiro!"
+  guidedExperimentPt: >-
+    Ative **"Testar relato em 1ª pessoa com sujeito oculto e 'a gente'"**: o trecho *"Cheguei cedo ao acampamento, anotei os dados e a gente enviou tudo enquanto eles dormiam"* está claramente em 1ª pessoa, mas `first_person_pronouns` devolve **`0,000`** (`0/1`)! Em seguida, ative a correção morfológica para ver quantos marcadores de 1ª pessoa o algoritmo deixou passar.
+
+practicalImplications:
+  useCasesPt:
+    - "Classificação de gêneros (memórias, blogs, relatos clínicos vs. notícias e artigos científicos) — note `memorias_postumas_cap1`: `0,60` frente a `0,00` nos textos jornalísticos."
+    - "Análise estilométrica de autoria e grau de personalização do discurso."
+    - "Estudo comparativo com `second_person_pronouns` (diálogo com o leitor) e `third_person_pronouns`."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Cegueira total ao sujeito nulo (*pro-drop*) do português"
+      explanationMarkdownPt: >-
+        No próprio Teste 1 da docstring oficial (`aic.py:114-132`), um relato pessoal com **9 verbos na 1ª pessoa** (*estou, somos, viajamos, temos, evitamos, fazemos*) e **3 possessivos** (*meu, minha, nosso*) obteve `0,0` por omitir o pronome sujeito!
+    - kind: genre-sensitivity
+      titlePt: "Invisibilidade de 'a gente' na fala brasileira"
+      explanationMarkdownPt: >-
+        Em transcrições de fala espontânea e redes sociais brasileiras, *"a gente"* domina sobre *"nós"*. Como a contagem busca apenas tokens isolados `'eu'` e `'nós'`, entrevistas orais brasileiras têm a 1ª pessoa sistematicamente subestimada.
+    - kind: length-bias
+      titlePt: "Denominador pequeno gera saltos extremos (0,00 vs. 1,00)"
+      explanationMarkdownPt: >-
+        Como o denominador é apenas o total de pronomes pessoais (e não o total de palavras), um texto técnico de 800 palavras com apenas um único *"nós"* na conclusão recebe `1,00` — idêntico a um diário íntimo!
+  whenNotToUsePt: >-
+    Não utilize `first_person_pronouns` isoladamente para medir subjetividade ou pessoalidade em português brasileiro sem inspecionar a taxa de pronomes pessoais totais (`personal_pronouns`), verbos flexionados na 1ª pessoa e ocorrências de *"a gente"*.
+
+relations:
+  - targetMetricId: content_density
+    type: complements
+    rationalePt: "Pronomes pessoais entram na classe funcional; textos com alta densidade pronominal tendem a apresentar menor content_density."
+  - targetMetricId: adj_arg_ovl
+    type: shares-parser-risk
+    rationalePt: "Ambas sofrem com o sujeito nulo (pro-drop) do português, que omite pronomes anafóricos e sujeitos de 1ª pessoa."
+
+benchmarkIds:
+  - memorias_postumas_cap1
+  - dialogo_travessao
+  - bone_uniforme
+  - pau_brasil

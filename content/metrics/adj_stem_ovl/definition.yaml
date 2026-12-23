@@ -1,0 +1,216 @@
+id: adj_stem_ovl
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - coesao-referencial
+  - lematizacao
+  - morfologia-portugues
+  - delaf
+
+audit:
+  officialSlug: adj_stem_ovl
+  officialNameEn: Adjacent Stem Overlap
+  officialNamePt: Sobreposição de Radicais Adjacentes
+  officialCategoryId: coesao-referencial
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/coref.py
+    symbolName: AdjacentStemOverlap
+    lineRange: [213, 267]
+  paperCitation: McNamara et al. (2014); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+    - lemmatizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Duas discrepâncias importantes entre a docstring e o código real: (1) a docstring afirma usar "radicais" (`menin` de `menino/menina`) e dividir pela "quantidade de sentenças", mas `resource_pool.py:422` chama `stemmer.get_lemma(token[0])` (lematizador DELAF **sem passar a etiqueta POS**!) e `coref.py:68-74` divide pelo número de **pares adjacentes** ($S - 1$); (2) além de substantivos/pronomes, inclui verbos, adjetivos e advérbios (todas as palavras de conteúdo).
+  codeHighlightPt: >-
+    Em `coref.py:265-266` + `resource_pool.py:419-424`, `AdjacentStemOverlap` seleciona palavras de conteúdo (`is_content_word`), reduz cada uma via `stemmer.get_lemma(token[0])` (com o comentário `# TODO: add 'tag' to stemmer.get_lemma call`) e herda `AdjacentOverlapBase`, dividindo o total de coincidências em pares vizinhos por $S - 1$.
+
+intuition:
+  oneLinerPt: >-
+    Estende a sobreposição referencial de `adj_arg_ovl` para lemas de todas as palavras de conteúdo em sentenças adjacentes — recuperando conexões flexionadas do português (*médica/médicos*, *exames/exame*), mas ainda cego a sinônimos.
+  bodyMarkdownPt: >-
+    No português brasileiro — uma língua morfologicamente rica em gênero, número e dezenas de flexões verbais —, a métrica `adj_arg_ovl` sofre de cegueira severa: se a sentença 1 diz *"A médica avaliou o paciente"* e a sentença 2 continua *"Os médicos trataram pacientes"*, `adj_arg_ovl` enxerga **zero** sobreposição porque nenhuma string coincide letra por letra!
+
+    A métrica **`adj_stem_ovl`** tenta curar essa cegueira de duas maneiras simultâneas: amplia o escopo de referentes (substantivos/pronomes) para **todas as palavras de conteúdo** (substantivos, verbos, adjetivos e advérbios) e normaliza cada palavra antes da comparação. Assim, *médica* e *médicos* convergem para o lema `médico`, e *paciente* e *pacientes* convergem para `paciente`, restaurando os arcos de continuidade coesiva.
+
+    A auditoria do código-fonte revela, porém, duas sutilezas metodológicas essenciais: apesar do nome histórico *stem overlap*, o NILC-Metrix executa um **lematizador DELAF sem desambiguação de POS** (`resource_pool.py:422`), o que pode fundir homógrafos de classes diferentes ou falhar em derivações (*tratar* vs. *tratamento* continuam separados); além disso, a métrica continua **100% cega a sinônimos** (*médica* vs. *doutora*).
+  cognitiveMechanismPt: >-
+    A reativação morfológica de um mesmo lexema em frases consecutivas reduz o custo de integração referencial na memória de trabalho, mesmo quando há variação de número, gênero ou tempo verbal.
+  interpretationBands:
+    - rangeLabel: "0,0 – 0,3"
+      meaningPt: "Baixa continuidade lexical/morfológica entre frases vizinhas (diálogos breves ou alta substituição por sinônimos)."
+      tone: high
+    - rangeLabel: "0,3 – 0,8"
+      meaningPt: "Coesão morfológica moderada em jornalismo e textos científicos (ex.: `nobel_circadiano` = 0,33; `pau_brasil` = 0,75)."
+      tone: mid
+    - rangeLabel: "> 0,8"
+      meaningPt: "Forte encadeamento lexical por repetição de lemas entre frases adjacentes (ex.: `cartomante_enredo` = 0,92; `macacos_rapel` = 1,00)."
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{adj\\_stem\\_ovl}(T) = \\frac{1}{|S| - 1} \\sum_{i=1}^{|S|-1} \\sum_{u \\in L_i} \\sum_{v \\in L_{i+1}} \\mathbb{I}(u = v)"
+  variables:
+    - symbolLatex: "L_i"
+      namePt: "Lista de lemas das palavras de conteúdo de S_i"
+      descriptionPt: "Para cada palavra de conteúdo de $S_i$, aplica `get_lemma(token[0]).lower()` (com fallback para a própria forma se não houver lema no DELAF)."
+    - symbolLatex: "|S| - 1"
+      namePt: "Número de pares de sentenças adjacentes"
+      descriptionPt: "Retorna `0` se o texto possuir apenas uma sentença (`coref.py:63-64`)."
+    - symbolLatex: "\\mathbb{I}(u = v)"
+      namePt: "Coincidência exata entre lemas"
+      descriptionPt: "Conta cada par $(u, v)$ coincidente no produto cartesiano $L_i \\times L_{i+1}$ (repetições dentro da mesma frase multiplicam as contagens)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Filtrar palavras de conteúdo por sentença"
+      detailPt: "Retém substantivos, verbos, adjetivos e advérbios usando `tagset.is_content_word`."
+      highlightSelector: content-words
+    - stepNumber: 2
+      titlePt: "Lematizar cada palavra sem informar a POS"
+      detailPt: "Chama `stemmer.get_lemma(token[0])` (`resource_pool.py:422`); se ausente no DELAF, mantém a forma original."
+      highlightSelector: lemmas
+    - stepNumber: 3
+      titlePt: "Contar coincidências entre pares adjacentes (S_i, S_{i+1})"
+      detailPt: "Para cada transição vizinha, soma 1 para cada par `(u, v)` com o mesmo lema em minúsculas."
+      highlightSelector: arcs
+    - stepNumber: 4
+      titlePt: "Dividir pelo total de pares adjacentes (S − 1)"
+      detailPt: "Calcula a média de coincidências de lemas por transição entre sentenças."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Flexão morfológica (recuperada por lemas) vs. sinonímia (invisível até a lemas)"
+  controlNotePt: >-
+    Os dois textos descrevem o mesmo atendimento clínico em 3 sentenças. No Texto A, nenhuma palavra se repete na forma exata entre frases vizinhas (`médica/médicos`, `paciente/pacientes`, `exames/exame`), mas `adj_stem_ovl` recupera 3 arcos morfológicos (`1,500`). No Texto B, a substituição por sinônimos (`doutora/especialistas`, `enfermo/cidadão`, `triagem/biópsia`) zera até a sobreposição de lemas (`0,000`).
+  samples:
+    - id: low
+      labelPt: "Texto A — Continuidade via flexões morfológicas (adj_stem_ovl = 1,500)"
+      domainPt: "Relato clínico flexionado"
+      rawText: "A médica avaliou o paciente na clínica. Os médicos trataram pacientes com novos exames. Um exame complementar confirmou o diagnóstico."
+      deltaNotePt: "Por forma exata (sem lematização), o escore seria 0,000! Com lematização DELAF, 'médica/médicos' (médico), 'paciente/pacientes' (paciente) e 'exames/exame' (exame) geram 3 arcos em 2 pares = 1,500."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A médica avaliou o paciente na clínica."
+            tokens:
+              - { id: 1, text: "A", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 2, text: "médica", lemma: "médico", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 3, text: "avaliou", lemma: "avaliar", pos: "V", isContentWord: true }
+              - { id: 4, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 5, text: "paciente", lemma: "paciente", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 6, text: "na", lemma: "em", pos: "PREP", isContentWord: false }
+              - { id: 7, text: "clínica", lemma: "clínica", pos: "N", isContentWord: true, highlightTag: "arg" }
+          - index: 1
+            text: "Os médicos trataram pacientes com novos exames."
+            tokens:
+              - { id: 8, text: "Os", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 9, text: "médicos", lemma: "médico", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 10, text: "trataram", lemma: "tratar", pos: "V", isContentWord: true }
+              - { id: 11, text: "pacientes", lemma: "paciente", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 12, text: "com", lemma: "com", pos: "PREP", isContentWord: false }
+              - { id: 13, text: "novos", lemma: "novo", pos: "ADJ", isContentWord: true }
+              - { id: 14, text: "exames", lemma: "exame", pos: "N", isContentWord: true, highlightTag: "arg" }
+          - index: 2
+            text: "Um exame complementar confirmou o diagnóstico."
+            tokens:
+              - { id: 15, text: "Um", lemma: "um", pos: "ART", isContentWord: false }
+              - { id: 16, text: "exame", lemma: "exame", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 17, text: "complementar", lemma: "complementar", pos: "ADJ", isContentWord: true }
+              - { id: 18, text: "confirmou", lemma: "confirmar", pos: "V", isContentWord: true }
+              - { id: 19, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 20, text: "diagnóstico", lemma: "diagnóstico", pos: "N", isContentWord: true, highlightTag: "arg" }
+    - id: high
+      labelPt: "Texto B — Coesão via sinônimos sem lemas repetidos (adj_stem_ovl = 0,000)"
+      domainPt: "Relato clínico parafraseado"
+      rawText: "A doutora avaliou o enfermo no ambulatório. Os especialistas medicaram o cidadão após a triagem. A biópsia laboratorial confirmou o laudo final."
+      deltaNotePt: "Mesmo usando lematização, nenhum par adjacente compartilha o mesmo lema (0 / 2 = 0,000), exigindo coesão semântica vetorial (`lsa_adj_mean`) para detectar continuidade."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A doutora avaliou o enfermo no ambulatório."
+            tokens:
+              - { id: 1, text: "A", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 2, text: "doutora", lemma: "doutor", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 3, text: "avaliou", lemma: "avaliar", pos: "V", isContentWord: true }
+              - { id: 4, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 5, text: "enfermo", lemma: "enfermo", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 6, text: "no", lemma: "em", pos: "PREP", isContentWord: false }
+              - { id: 7, text: "ambulatório", lemma: "ambulatório", pos: "N", isContentWord: true, highlightTag: "arg" }
+          - index: 1
+            text: "Os especialistas medicaram o cidadão após a triagem."
+            tokens:
+              - { id: 8, text: "Os", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 9, text: "especialistas", lemma: "especialista", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 10, text: "medicaram", lemma: "medicar", pos: "V", isContentWord: true }
+              - { id: 11, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 12, text: "cidadão", lemma: "cidadão", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 13, text: "após", lemma: "após", pos: "PREP", isContentWord: false }
+              - { id: 14, text: "a", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 15, text: "triagem", lemma: "triagem", pos: "N", isContentWord: true, highlightTag: "arg" }
+          - index: 2
+            text: "A biópsia laboratorial confirmou o laudo final."
+            tokens:
+              - { id: 16, text: "A", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 17, text: "biópsia", lemma: "biópsia", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 18, text: "laboratorial", lemma: "laboratorial", pos: "ADJ", isContentWord: true }
+              - { id: 19, text: "confirmou", lemma: "confirmar", pos: "V", isContentWord: true }
+              - { id: 20, text: "o", lemma: "o", pos: "ART", isContentWord: false }
+              - { id: 21, text: "laudo", lemma: "laudo", pos: "N", isContentWord: true, highlightTag: "arg" }
+              - { id: 22, text: "final", lemma: "final", pos: "ADJ", isContentWord: true }
+
+benchmarkIds:
+  - dialogo_travessao
+  - nobel_circadiano
+  - pau_brasil
+  - cartomante_enredo
+  - macacos_rapel
+
+visualization:
+  primaryFamily: cohesion-arc-viewer
+  interactivePreset: stem-lemma-overlap
+  controls:
+    - id: matchMode
+      labelPt: "Alternar Lema DELAF (adj_stem_ovl) vs. Forma exata (sem lematização)"
+      kind: variant-switch
+      defaultValue: lemma
+      pedagogicalPromptPt: "Compare quantos arcos coesivos reaparecem no Texto A ao ativar a normalização morfológica por lema."
+  guidedExperimentPt: >-
+    No Texto A, alterne o seletor de **"Forma exata"** (`0,000` arcos!) para **"Lema DELAF (`adj_stem_ovl`)"** e veja os 3 arcos morfológicos (`médico`, `paciente`, `exame`) se acenderem instantaneamente. Em seguida, passe ao Texto B para comprovar o limite da lematização frente a sinônimos.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar coesão referencial local em textos em português sem penalizar a variação normal de gênero, número e conjugação verbal."
+    - "Diagnóstico conjunto com `adj_arg_ovl`: quando `adj_stem_ovl >> adj_arg_ovl`, o texto mantém continuidade tópica via variação morfológica (e não repetição mecânica literal)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Nome histórico 'stem' mas implementação por lematizador DELAF sem POS"
+      explanationMarkdownPt: >-
+        Apesar de se chamar *stem overlap*, o NILC-Metrix usa `stemmer.get_lemma(token[0])` sem passar a etiqueta gramatical (`resource_pool.py:420-422`). Isso evita *over-stemming* grosseiro de radicalizadores, mas falha em famílias derivacionais (*tratar* vs. *tratamento*) e pode colidir homógrafos entre classes diferentes.
+    - kind: surface-illusion
+      titlePt: "Cegueira total a sinônimos, hiperônimos e anáforas conceituais"
+      explanationMarkdownPt: >-
+        Textos bem redigidos evitam repetir até o mesmo lema (*médica → especialista → profissional*), zerando `adj_stem_ovl` apesar de alta coerência percebida pelo leitor.
+    - kind: length-bias
+      titlePt: "Contagem de produto cartesiano sem deduplicação na frase"
+      explanationMarkdownPt: >-
+        Como herda `CoreferenceBase` (`coref.py:48-50`), se um mesmo lema aparece 2 vezes em $S_i$ e 3 vezes em $S_{i+1}$, a métrica soma $2 \\times 3 = 6$ coincidências para um único referente.
+  whenNotToUsePt: >-
+    Não use `adj_stem_ovl` como único indicador de coerência em textos jornalísticos ou literários que empregam paráfrase e variação lexical elegante; contraste sempre com `lsa_adj_mean` e `lsa_givenness_mean`.
+
+relations:
+  - targetMetricId: adj_arg_ovl
+    type: corrects-bias-of
+    rationalePt: "Corrige a cegueira de `adj_arg_ovl` às flexões de gênero, número e verbo do português ao comparar lemas de palavras de conteúdo."
+  - targetMetricId: lsa_adj_mean
+    type: contrasts-with
+    rationalePt: "Mesmo com lematização, `adj_stem_ovl` zera diante de sinônimos; `lsa_adj_mean` captura proximidade semântica entre lemas diferentes."
+  - targetMetricId: simple_word_ratio
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem do mesmo `stemmer.get_lemma(word)` sem POS do repositório DELAF (`resource_pool.py`)."

@@ -1,0 +1,207 @@
+id: mean_noun_phrase
+status: published
+difficulty: intermediate
+scaleDirection: higher-more-complex
+tags:
+  - padroes-sintaticos
+  - parser-constituencia
+  - sintagma-nominal
+  - sensivel-a-erros-de-parser
+
+audit:
+  officialSlug: mean_noun_phrase
+  officialNameEn: Mean Noun Phrase Length
+  officialNamePt: Tamanho Médio dos Sintagmas Nominais (NPs)
+  officialCategoryId: densidade-padroes-sintaticos
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: MeanNounPhrase
+    lineRange: [5403, 5474]
+  paperCitation: Hartmann et al. (2018 — GUTEN); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - constituency-parser
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Dois detalhes cruciais auditados em `guten.py:5469-5472` e `resource_pool.py:666-702`: (1) o código extrai apenas **NPs de alto nível** (`toplevel_nps`, isto é, que não estão dentro de outro NP), excluindo folhas de pontuação (`label != 'PNT'`); (2) o escore final é a **média das médias por sentença** (e NÃO a média ponderada global de todos os NPs!), atribuindo `0` a sentenças sem NP.
+  codeHighlightPt: >-
+    Em `guten.py:5470-5472`, `mean_sizes = [np.mean([len(toplevel) for toplevel in sent] if sent else 0) for sent in all_leaves]` calcula primeiro a média dentro de cada frase e depois `np.mean(mean_sizes)` entre frases.
+
+intuition:
+  oneLinerPt: >-
+    Mede quantas palavras, em média, compõem os sintagmas nominais de alto nível (NPs) em cada sentença, capturando o grau de expansão nominal e empacotamento de modificadores.
+  bodyMarkdownPt: >-
+    Compare *"O remédio funcionou"* (sintagma nominal de 2 palavras: `[O remédio]`) com *"O novo composto farmacêutico desenvolvido pela equipe universitária para doenças autoimunes raras funcionou"* (um único sintagma nominal de **13 palavras** ocupando o sujeito!). A expansão pesada de sintagmas nominais — empilhando adjetivos, sintagmas preposicionais, apostos e orações relativas dentro de um único bloco nominal — é uma marca clássica da prosa científica, jornalística e administrativa.
+
+    Diferente de métricas antigas que contavam NPs aninhados em duplicidade (como a comentada `np_ratio` em `constituents.py`), `mean_noun_phrase` no NILC-Metrix extrai **apenas os NPs de topo (*top-level NPs*)** da árvore de constituintes do `LX-Parser`, evita contar sub-sintagmas internos duas vezes e calcula a média por sentença.
+  cognitiveMechanismPt: >-
+    Sintagmas nominais muito longos concentram múltiplos atributos e relações semânticas antes ou depois do verbo, aumentando a densidade proposicional e a carga de manutenção de referentes complexos na memória de trabalho.
+  interpretationBands:
+    - rangeLabel: "< 3,0 palavras"
+      meaningPt: "Sintagmas nominais curtos e diretos (diálogos, frases simples, narrativa leve)"
+      tone: low
+    - rangeLabel: "3,0 – 5,5 palavras"
+      meaningPt: "Expansão nominal moderada (jornalismo geral e divulgação científica)"
+      tone: mid
+    - rangeLabel: "> 5,5 palavras"
+      meaningPt: "Forte nominalização e modificadores encaixados (noticiário analítico, ciência e direito)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{mean\\_noun\\_phrase} = \\frac{1}{|S|} \\sum_{s \\in S} \\left( \\frac{1}{|\\text{NP}_{\\text{topo}}(s)|} \\sum_{p \\in \\text{NP}_{\\text{topo}}(s)} |p|_{\\text{sem pont.}} \\right)"
+  variables:
+    - symbolLatex: "\\text{NP}_{\\text{topo}}(s)"
+      namePt: "NPs de alto nível na sentença s"
+      descriptionPt: "Subárvores rotuladas `NP` no `LX-Parser` que não são descendentes de nenhum outro `NP` (`resource_pool.py:675-685`)."
+    - symbolLatex: "|p|_{\\text{sem pont.}}"
+      namePt: "Extensão do NP em palavras"
+      descriptionPt: "Folhas terminais com `label != 'PNT'` dentro do sintagma nominal de topo."
+    - symbolLatex: "|S|"
+      namePt: "Total de sentenças"
+      descriptionPt: "Note que a média externa pondera todas as sentenças igualmente — sentenças sem NP contribuem com `0`."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Gerar árvores de constituintes via LX-Parser"
+      detailPt: "Analisa cada sentença em constituintes hierárquicos (`S`, `NP`, `VP`, `PP`)."
+      highlightSelector: tree
+    - stepNumber: 2
+      titlePt: "Extrair apenas NPs de alto nível (sem duplicar sub-NPs)"
+      detailPt: "Ao encontrar um nó `NP`, interrompe a descida para não recontar NPs internos."
+      highlightSelector: nps
+    - stepNumber: 3
+      titlePt: "Calcular o tamanho médio dos NPs em cada sentença"
+      detailPt: "Conta as palavras não-pontuação de cada NP e faz a média dentro da sentença."
+      highlightSelector: sent-mean
+    - stepNumber: 4
+      titlePt: "Fazer a média das médias entre todas as sentenças"
+      detailPt: "Retorna a média aritmética sobre as sentenças (acompanhada por `max_noun_phrase` e `std_noun_phrase`)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Descoberta e aprovação de novos medicamentos"
+  controlNotePt: >-
+    Os dois trechos tratam da mesma aprovação farmacêutica em 2 sentenças: o Texto A emprega sintagmas nominais breves de 1 a 2 palavras, enquanto o Texto B empacota modificadores preposicionais, adjetivos e relativas dentro de longos NPs de topo (até 11 palavras).
+  samples:
+    - id: low
+      labelPt: "Texto A — Sintagmas nominais breves (Média 2,00)"
+      domainPt: "Nota informativa simples"
+      rawText: "A equipe testou o remédio. O estudo provou a eficácia."
+      deltaNotePt: "Quatro NPs curtos de exatamente 2 palavras cada ([A equipe], [o remédio], [O estudo], [a eficácia]) → média 2,00."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A equipe testou o remédio."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", npGroupId: 1 }
+              - { id: 2, text: "equipe", pos: "N", npGroupId: 1 }
+              - { id: 3, text: "testou", pos: "V" }
+              - { id: 4, text: "o", pos: "ART", npGroupId: 2 }
+              - { id: 5, text: "remédio", pos: "N", npGroupId: 2 }
+          - index: 1
+            text: "O estudo provou a eficácia."
+            tokens:
+              - { id: 6, text: "O", pos: "ART", npGroupId: 3 }
+              - { id: 7, text: "estudo", pos: "N", npGroupId: 3 }
+              - { id: 8, text: "provou", pos: "V" }
+              - { id: 9, text: "a", pos: "ART", npGroupId: 4 }
+              - { id: 10, text: "eficácia", pos: "N", npGroupId: 4 }
+    - id: high
+      labelPt: "Texto B — Sintagmas nominais longos e encaixados (Média 6,00)"
+      domainPt: "Comunicado científico-regulatório"
+      rawText: "O consórcio internacional de pesquisadores universitários validou o novo composto antiviral de ação prolongada contra infecções respiratórias graves. A agência sanitária aprovou o protocolo clínico definitivo."
+      deltaNotePt: "Na S1, dois NPs gigantes (6 e 11 palavras → média 8,5); na S2, dois NPs moderados (3 e 4 → média 3,5). A média das médias resulta em 6,00!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O consórcio internacional de pesquisadores universitários validou o novo composto antiviral de ação prolongada contra infecções respiratórias graves."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", npGroupId: 1 }
+              - { id: 2, text: "consórcio", pos: "N", npGroupId: 1 }
+              - { id: 3, text: "internacional", pos: "ADJ", npGroupId: 1 }
+              - { id: 4, text: "de", pos: "PREP", npGroupId: 1 }
+              - { id: 5, text: "pesquisadores", pos: "N", npGroupId: 1 }
+              - { id: 6, text: "universitários", pos: "ADJ", npGroupId: 1 }
+              - { id: 7, text: "validou", pos: "V" }
+              - { id: 8, text: "o", pos: "ART", npGroupId: 2 }
+              - { id: 9, text: "novo", pos: "ADJ", npGroupId: 2 }
+              - { id: 10, text: "composto", pos: "N", npGroupId: 2 }
+              - { id: 11, text: "antiviral", pos: "ADJ", npGroupId: 2 }
+              - { id: 12, text: "de", pos: "PREP", npGroupId: 2 }
+              - { id: 13, text: "ação", pos: "N", npGroupId: 2 }
+              - { id: 14, text: "prolongada", pos: "ADJ", npGroupId: 2 }
+              - { id: 15, text: "contra", pos: "PREP", npGroupId: 2 }
+              - { id: 16, text: "infecções", pos: "N", npGroupId: 2 }
+              - { id: 17, text: "respiratórias", pos: "ADJ", npGroupId: 2 }
+              - { id: 18, text: "graves", pos: "ADJ", npGroupId: 2 }
+          - index: 1
+            text: "A agência sanitária aprovou o protocolo clínico definitivo."
+            tokens:
+              - { id: 19, text: "A", pos: "ART", npGroupId: 3 }
+              - { id: 20, text: "agência", pos: "N", npGroupId: 3 }
+              - { id: 21, text: "sanitária", pos: "ADJ", npGroupId: 3 }
+              - { id: 22, text: "aprovou", pos: "V" }
+              - { id: 23, text: "o", pos: "ART", npGroupId: 4 }
+              - { id: 24, text: "protocolo", pos: "N", npGroupId: 4 }
+              - { id: 25, text: "clínico", pos: "ADJ", npGroupId: 4 }
+              - { id: 26, text: "definitivo", pos: "ADJ", npGroupId: 4 }
+
+visualization:
+  primaryFamily: syntax-tree-explorer
+  interactivePreset: mean-noun-phrase-toplevel
+  controls:
+    - id: simulateParserSplit
+      labelPt: "Simular erro real do LX-Parser (caso 'Jeffrey C. Hall' de guten.py)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Na própria docstring oficial (`nobel_circadiano`), quebrar a abreviação 'C.' e rotular 'Ao' como NP derrubou mean_noun_phrase de 10,80 para 7,39!"
+    - id: showGlobalMeanDiff
+      labelPt: "Destacar diferença: Média das médias por sentença vs. Média global"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Mostra como sentenças com poucos NPs pesam tanto quanto sentenças com muitos NPs."
+  guidedExperimentPt: >-
+    Compare os blocos `[NP]` do Texto A e do Texto B e depois ative **"Simular erro real do LX-Parser (caso `Jeffrey C. Hall`)"**: observe exatamente o bug documentado pelos autores em `guten.py:5425-5462`, onde uma falsa quebra de sentença em uma inicial de nome derrubou o valor obtido em mais de 3 pontos!
+
+practicalImplications:
+  useCasesPt:
+    - "Detecção de estilo nominal pesado em textos científicos, relatórios governamentais e cláusulas jurídicas."
+    - "Diagnóstico de sucesso em tarefas de simplificação sintática (desdobrar um NP de 15 palavras em duas orações curtas derruba `mean_noun_phrase`)."
+    - "Complemento estrutural a `yngve` e `dep_distance`, especificando *onde* está concentrada a carga sintática."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Erros de anexo do LX-Parser fundem ou fragmentam NPs de topo"
+      explanationMarkdownPt: >-
+        Se o `LX-Parser` acopla erroneamente um sintagma preposicional ou uma oração relativa inteira dentro de um NP, um único erro cria um NP artificial de 25–34 palavras (veja `nobel_circadiano` nos *goldens*: `max_noun_phrase = 34`!). Inversamente, quebras falsas de abreviações reduzem o escore de `10,80` para `7,39`.
+    - kind: length-bias
+      titlePt: "Média das médias por sentença diverge da média global"
+      explanationMarkdownPt: >-
+        Como `guten.py:5471` tira a média por sentença e depois a média das sentenças, uma sentença curta com um único NP de 1 palavra (`"Ele falou."`) tem o mesmo peso estatístico que uma sentença complexa com 5 NPs de 8 palavras.
+    - kind: surface-illusion
+      titlePt: "Pronomes isolados ('ele', 'isso') contam como NPs de tamanho 1"
+      explanationMarkdownPt: >-
+        Textos com muitos pronomes sujeito de 1 palavra diluem a média de tamanho dos sintagmas nominais mesmo quando há substantivos fortemente modificados na mesma frase.
+  whenNotToUsePt: >-
+    Não confie em `mean_noun_phrase` sem checar `max_noun_phrase` e `std_noun_phrase`, especialmente em textos com nomes abreviados, listas com vírgulas ou citações onde o `LX-Parser` costuma errar fronteiras de constituintes.
+
+relations:
+  - targetMetricId: yngve
+    type: complements
+    rationalePt: "Ambas operam sobre as árvores de constituintes do LX-Parser: mean_noun_phrase mede a largura dos NPs de topo e yngve mede a profundidade de ramificação à esquerda."
+  - targetMetricId: words_per_sentence
+    type: complements
+    rationalePt: "Mostra quanto da extensão de uma sentença vem de sintagmas nominais longos vs. múltiplas orações."
+  - targetMetricId: dep_distance
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem criticamente de decisões de anexo preposicional e orações relativas do parser sintático."
+
+benchmarkIds:
+  - menino_colou
+  - dialogo_travessao
+  - pau_brasil
+  - bone_uniforme
+  - nobel_circadiano

@@ -1,0 +1,217 @@
+id: frazier
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - sintaxe
+  - constituintes
+  - bottom-up
+  - max-trigram
+  - memoria-operacional
+
+audit:
+  officialSlug: frazier
+  officialNameEn: Frazier Syntactic Complexity
+  officialNamePt: Complexidade Sintática de Frazier
+  officialCategoryId: complexidade-sintatica
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/syntax.py
+    symbolName: FrazierComplexity
+    lineRange: [102, 192]
+  paperCitation: Frazier (1985); Roark et al. (2007); Leal et al. (2023)
+  nlpDependencies:
+    - constituency-parser
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Achado fundamental de auditoria: o NILC-Metrix (`syntax.py:179-188`) NÃO retorna a média das pontuações de Frazier por palavra (como faz `yngve`), mas sim a média por sentença da **maior soma de trigrama consecutivo** (`max(sum(trigram))`, seguindo Roark et al., 2007)! Além disso, nós sentenciais (`sentence_node_labels = ['S']` em `lxparser.py:117`) valem `+1,5` e demais nós valem `+1,0`.
+  codeHighlightPt: >-
+    Em `syntax.py:167-188`, para cada palavra o laço sobe na árvore **enquanto o índice do filho for `0`** (`ref_vector[j] == 0`), somando `+1.5` para nós `S` e `+1` para os demais; em seguida, encontra o **trigrama contíguo de maior soma** (`max_trigrams`) na sentença e calcula a média entre sentenças.
+
+intuition:
+  oneLinerPt: >-
+    Mede a carga sintática *bottom-up* contando quantos nós sintagmáticos novos cada palavra inaugura (com peso extra `+1,5` para orações `S`) e localizando o pico de carga em janelas de 3 palavras consecutivas.
+  bodyMarkdownPt: >-
+    **Yngve** e **Frazier** formam o par dialético mais clássico da psicolinguística computacional sobre árvores de constituintes. Enquanto **Yngve** modela a produção *top-down* (quantos constituintes ainda faltam fechar na pilha da memória), **Frazier (1985)** modela a compreensão *bottom-up*: ao ler cada nova palavra da esquerda para a direita, quantas "caixas sintáticas" o leitor precisa abrir de uma só vez até conectar aquela palavra a um nó já aberto?
+
+    Na regra de Frazier, se uma palavra é o **filho mais à esquerda** de seu pai, ela inaugura aquele sintagma (`+1` ponto; ou `+1,5` se o nó for uma nova oração `S`, pelo custo extra de abrir uma cláusula). Subimos na árvore somando pontos enquanto continuarmos sendo o filho mais à esquerda; assim que atingimos um nó que é o segundo filho (ou posterior) de seu pai, paramos — porque o pai já havia sido aberto por uma palavra anterior!
+
+    Um detalhe surpreendente descoberto na auditoria do NILC-Metrix (`syntax.py:179-188`): em vez de diluir um pico local de encaixamento na média de todas as palavras da frase, o código adota a agregação de **Roark et al. (2007)** — extrai o **maior trigrama consecutivo** (`max(f_k + f_{k+1} + f_{k+2})`) de cada sentença, capturando o momento de maior estrangulamento sintático local!
+  cognitiveMechanismPt: >-
+    Reflete o esforço instantâneo de abertura de novos constituintes e orações encaixadas (*left-corner / bottom-up parsing*) durante a compreensão em tempo real, com penalização acentuada (`+1,5`) quando sujeitos ou adjuntos abrem cláusulas subordinadas antes do verbo principal.
+  interpretationBands:
+    - rangeLabel: "Frazier ≤ 5,5"
+      meaningPt: "Sintaxe plana sem encaixamentos clausais profundos no início da sentença (ex.: `menino_colou` = 5,00)."
+      tone: low
+    - rangeLabel: "5,5 – 7,5"
+      meaningPt: "Complexidade sintática moderada, comum em crônicas, resumos literários e divulgação científica (ex.: `nobel_circadiano` = 7,00; `cartomante_enredo` = 7,11)."
+      tone: mid
+    - rangeLabel: "Frazier > 7,5"
+      meaningPt: "Picos locais fortes de abertura sintática e subordinação encaixada (ex.: `alienista_enredo` = 7,92; `trump_guantanamo` = 8,13; `bone_uniforme` = 8,63)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{Frazier}(T) = \\frac{1}{|S|} \\sum_{s \\in S} \\max_{1 \\le k \\le |s|-2} \\left( f(w_k) + f(w_{k+1}) + f(w_{k+2}) \\right)"
+  variables:
+    - symbolLatex: "f(w_i)"
+      namePt: "Pontuação de Frazier da folha w_i"
+      descriptionPt: "Soma `+1,5` para cada nó ancestral `S` e `+1,0` para demais nós percorridos subindo da folha enquanto o filho estiver na posição `0` (mais à esquerda)."
+    - symbolLatex: "\\max_{k} (f_k + f_{k+1} + f_{k+2})"
+      namePt: "Pico de trigrama na sentença"
+      descriptionPt: "Maior soma sobre 3 palavras consecutivas (ou $\\sum f(w_i)$ se a sentença tiver menos de 3 folhas, `syntax.py:179-186`)."
+    - symbolLatex: "|S|"
+      namePt: "Número de sentenças"
+      descriptionPt: "A métrica do texto é a média aritmética dos picos de trigrama de todas as sentenças analisadas."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Obter a árvore de constituintes via LX-Parser"
+      detailPt: "Remove o nó envoltório `ROOT` se presente (`syntax.py:158-159`)."
+      highlightSelector: tree
+    - stepNumber: 2
+      titlePt: "Subir a partir de cada folha enquanto for filho 0"
+      detailPt: "Começa no pai imediato do rótulo POS e sobe apenas enquanto o nó atual for o primeiro filho (`ref_vector[j] == 0`)."
+      highlightSelector: ascent
+    - stepNumber: 3
+      titlePt: "Somar +1,5 para nós S e +1,0 para os demais"
+      detailPt: "Nós clausais (`is_sentence_node`, `label == 'S'`) recebem bônus cognitivo de 0,5 ponto."
+      highlightSelector: weights
+    - stepNumber: 4
+      titlePt: "Localizar o maior trigrama consecutivo e tirar a média"
+      detailPt: "Desliza uma janela de 3 folhas sobre `word_indices`, guarda o máximo por sentença e faz a média sobre o texto."
+      highlightSelector: trigram
+
+contrastingExamples:
+  themePt: "Mesma árvore, dois olhares: estrutura canônica vs. oração sujeito encaixada"
+  controlNotePt: >-
+    O Texto A reaproveita a sentença canônica ramificada à direita usada em `yngve` (`Ana viu livros de ciência básica.`), gerando pico de trigrama modesto (`4,5`). O Texto B abre a sentença com uma oração encaixada na posição de sujeito (`Quem estuda textos difíceis percebe nuances sutis.`), empilhando dois nós `S` e dois `NP` sobre o primeiro token e elevando o pico de trigrama para `7,0`!
+  samples:
+    - id: low
+      labelPt: "Texto A — Estrutura canônica sem encaixamento clausal (Frazier = 4,50)"
+      domainPt: "Sentença simples ramificada à direita"
+      rawText: "Ana viu livros de ciência básica."
+      deltaNotePt: "A primeira palavra ('Ana') abre NP (+1) e S (+1,5) = 2,5; as seguintes abrem no máximo 1 nó cada, gerando trigrama máximo [2,5 + 1,0 + 1,0] = 4,50."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Ana viu livros de ciência básica."
+            tokens:
+              - { id: 1, text: "Ana", pos: "NPROP" }
+              - { id: 2, text: "viu", pos: "V" }
+              - { id: 3, text: "livros", pos: "N" }
+              - { id: 4, text: "de", pos: "PREP" }
+              - { id: 5, text: "ciência", pos: "N" }
+              - { id: 6, text: "básica", pos: "ADJ" }
+            constituencyTree:
+              label: "S"
+              children:
+                - label: "NP"
+                  children:
+                    - { label: "NPROP", word: "Ana" }
+                - label: "VP"
+                  children:
+                    - { label: "V", word: "viu" }
+                    - label: "NP"
+                      children:
+                        - { label: "N", word: "livros" }
+                        - label: "PP"
+                          children:
+                            - { label: "PREP", word: "de" }
+                            - label: "NP"
+                              children:
+                                - { label: "N", word: "ciência" }
+                                - { label: "ADJ", word: "básica" }
+    - id: high
+      labelPt: "Texto B — Oração encaixada na posição de sujeito (Frazier = 7,00)"
+      domainPt: "Encaixamento clausal profundo à esquerda"
+      rawText: "Quem estuda textos difíceis percebe nuances sutis."
+      deltaNotePt: "O pronome inicial 'Quem' inaugura quatro constituintes simultâneos (NP → S → NP → S = 1 + 1,5 + 1 + 1,5 = 5,0!), disparando o trigrama inicial [5,0 + 1,0 + 1,0] para 7,00."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Quem estuda textos difíceis percebe nuances sutis."
+            tokens:
+              - { id: 1, text: "Quem", pos: "PRO" }
+              - { id: 2, text: "estuda", pos: "V" }
+              - { id: 3, text: "textos", pos: "N" }
+              - { id: 4, text: "difíceis", pos: "ADJ" }
+              - { id: 5, text: "percebe", pos: "V" }
+              - { id: 6, text: "nuances", pos: "N" }
+              - { id: 7, text: "sutis", pos: "ADJ" }
+            constituencyTree:
+              label: "S"
+              children:
+                - label: "NP"
+                  children:
+                    - label: "S"
+                      children:
+                        - label: "NP"
+                          children:
+                            - { label: "PRO", word: "Quem" }
+                        - label: "VP"
+                          children:
+                            - { label: "V", word: "estuda" }
+                            - label: "NP"
+                              children:
+                                - { label: "N", word: "textos" }
+                                - { label: "ADJ", word: "difíceis" }
+                - label: "VP"
+                  children:
+                    - { label: "V", word: "percebe" }
+                    - label: "NP"
+                      children:
+                        - { label: "N", word: "nuances" }
+                        - { label: "ADJ", word: "sutis" }
+
+benchmarkIds:
+  - menino_colou
+  - dialogo_travessao
+  - nobel_circadiano
+  - alienista_enredo
+  - bone_uniforme
+
+visualization:
+  primaryFamily: syntax-tree-explorer
+  interactivePreset: frazier-vs-yngve-tree
+  controls:
+    - id: scoringMode
+      labelPt: "Alternar Frazier (bottom-up max-trigram) vs. Yngve (top-down)"
+      kind: variant-switch
+      defaultValue: frazier
+      pedagogicalPromptPt: "Alterne os pesos sobre a mesma árvore de constituintes para ver onde Frazier (+1/+1,5 nos filhos à esquerda) diverge de Yngve (contagem da direita para a esquerda)."
+  guidedExperimentPt: >-
+    No Texto B, clique em **"Quem"** para acompanhar a subida pelos 4 nós abertos simultaneamente (`NP → S → NP → S = 5,0`) e observe a faixa roxa destacando o trigrama máximo `[Quem, estuda, textos] = 7,0`. Depois alterne para o modo **Yngve** sobre a mesma árvore e compare qual palavra concentra o pico em cada teoria!
+
+practicalImplications:
+  useCasesPt:
+    - "Detectar gargalos locais de encaixamento clausal que passam despercebidos na média global de `yngve` em sentenças muito longas."
+    - "Estudos comparativos de processamento sintático (*top-down* vs. *bottom-up*) e avaliação de simplificação sintática em português."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Hipersensibilidade à profundidade de nós unários do LX-Parser"
+      explanationMarkdownPt: >-
+        Se o parser de constituintes insere camadas unárias extras (como `NP → DP → NP`), cada nó unário onde a palavra é filho `0` soma `+1,0` gratuito ao escore de Frazier, mesmo sem aumentar a complexidade psicolinguística real.
+    - kind: surface-illusion
+      titlePt: "O máximo de trigrama ignora o restante da sentença"
+      explanationMarkdownPt: >-
+        Por reter apenas o maior trigrama de cada sentença (`syntax.py:182-186`), uma frase com 1 encaixamento inicial seguida de 30 palavras simples recebe exatamente a mesma pontuação de Frazier que uma frase inteira cheia de subordinação moderada.
+    - kind: genre-sensitivity
+      titlePt: "Insensível a ordens livres que não criam filhos à esquerda"
+      explanationMarkdownPt: >-
+        Cadeias longas de adjuntos encadeados à direita (`NP → PP → NP → PP...`) mantêm cada palavra com escore baixo (`0` ou `1`), fazendo `frazier` subestimar frases longas altamente modificadas à direita (onde `dep_distance` e `mean_noun_phrase` disparam).
+  whenNotToUsePt: >-
+    Não utilize `frazier` isoladamente para julgar complexidade de períodos longos com modificação à direita (como manchetes e relatórios técnicos); combine-o com `yngve`, `dep_distance` e `mean_noun_phrase`.
+
+relations:
+  - targetMetricId: yngve
+    type: contrasts-with
+    rationalePt: "Par dialético canônico sobre a mesma árvore de constituintes: `yngve` mede memória *top-down* média por palavra, enquanto `frazier` mede abertura *bottom-up* no maior trigrama."
+  - targetMetricId: dep_distance
+    type: complements
+    rationalePt: "`dep_distance` captura cadeias longas à direita onde `frazier` permanece baixo por não abrir filhos profundos à esquerda."
+  - targetMetricId: mean_noun_phrase
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem das mesmas árvores de constituintes do LX-Parser e sofrem com erros de segmentação e anexação de sintagmas."

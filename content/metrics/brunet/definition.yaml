@@ -1,0 +1,160 @@
+id: brunet
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - diversidade-lexical
+  - escala-invertida-complexidade
+  - invariancia-comprimento
+  - transformacao-nao-linear
+
+audit:
+  officialSlug: brunet
+  officialNameEn: Brunet's Index (W)
+  officialNamePt: Índice de Brunet (W)
+  officialCategoryId: indices-leiturabilidade
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/tokens.py
+    symbolName: BrunetIndex
+    lineRange: [198, 248]
+  paperCitation: Brunet (1978); Thomas et al. (2005); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Nota taxonômica real: em `metrixdoc.html`, o NILC-Metrix classifica `brunet` (e `honore`) na categoria "Índices de Leiturabilidade", embora seu módulo de código seja `tokens.py` e seu fundamento teórico seja riqueza lexical. A fórmula `len(tokens) ** len(types) ** -0.165` é determinística e bate exatamente com o oráculo oficial quando N e V coincidem.
+  codeHighlightPt: >-
+    Em `tokens.py:245`, o Python avalia `len(tokens) ** len(types) ** -0.165` da direita para a esquerda (`**` é associativo à direita), implementando exatamente $W = N^{V^{-0,165}}$ (com $a = 0{,}165$ seguindo Thomas et al., 2005).
+
+intuition:
+  oneLinerPt: >-
+    Transforma não-linearmente tokens ($N$) e types ($V$) para estimar riqueza vocabular com menor sensibilidade ao comprimento do texto — atenção à escala invertida: **quanto menor $W$, mais rico o vocabulário**.
+  bodyMarkdownPt: >-
+    O Índice de Brunet ($W$) nasceu para enfrentar o principal defeito da razão Type-Token clássica: o fato de $V$ crescer mais devagar que $N$. A ideia matemática é elegante: se elevarmos $N$ a um expoente positivo pequeno dado por $V^{-a}$ ($a = 0{,}165$), o crescimento de $V$ no expoente **compensa** o crescimento da base $N$.
+
+    Um detalhe que derruba muitos analistas iniciantes é a **orientação invertida da escala**: quando o autor usa um vocabulário mais variado, $V$ aumenta, logo $V^{-0,165}$ fica *menor*, o que torna $W = N^{V^{-0,165}}$ **menor**. Em textos naturais típicos, $W$ costuma ficar entre 8 e 20 (valores menores indicam vocabulário mais rico e complexo).
+  cognitiveMechanismPt: >-
+    Captura a amplitude do repertório lexical ativo de um falante ou autor, sendo amplamente usado em estudos de estilometria e de avaliação clínica da linguagem (ex.: monitoramento longitudinal de perda lexical).
+  interpretationBands:
+    - rangeLabel: "< 10"
+      meaningPt: "Vocabulário muito variado (ou texto curto com baixa repetição)"
+      tone: high
+    - rangeLabel: "10 – 15"
+      meaningPt: "Faixa típica de textos informativos e literários moderados"
+      tone: mid
+    - rangeLabel: "> 15"
+      meaningPt: "Vocabulário mais restrito/repetitivo (ou textos muito extensos)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "W = N^{\\,V^{-a}}, \\qquad a = 0{,}165"
+  variables:
+    - symbolLatex: "N"
+      namePt: "Total de tokens"
+      descriptionPt: "Número total de palavras (sem pontuação) do texto: `len(rp.all_words(t))`."
+    - symbolLatex: "V"
+      namePt: "Total de types"
+      descriptionPt: "Número de formas distintas em minúsculas: `len(rp.token_types(t))`."
+    - symbolLatex: "a"
+      namePt: "Constante empírica de calibração"
+      descriptionPt: "Fixada em `0,165` no NILC-Metrix (seguindo Thomas et al., 2005; Brunet original propôs 0,172 para corpora franceses)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Contar tokens (N) e types (V)"
+      detailPt: "Calcula N = total de palavras sem pontuação e V = tamanho do conjunto de palavras em minúsculas."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Calcular o expoente inverso V^(-0,165)"
+      detailPt: "Quanto maior o vocabulário V, menor o expoente positivo V^(-0,165)."
+      highlightSelector: exponent
+    - stepNumber: 3
+      titlePt: "Elevar N ao expoente encontrado"
+      detailPt: "Computa W = N^(V^(-0,165)). Atenção à precedência: NÃO é (N^V)^(-0,165)."
+      highlightSelector: formula
+    - stepNumber: 4
+      titlePt: "Interpretar na escala invertida"
+      detailPt: "Valores menores de W apontam maior diversidade lexical; valores maiores indicam maior repetição."
+      highlightSelector: scale
+
+contrastingExamples:
+  themePt: "Energia solar em residências"
+  controlNotePt: >-
+    Os dois textos abordam exatamente o mesmo tema (energia solar residencial) com extensão próxima (62 vs. 50 tokens), isolando o contraste entre alta repetição (V = 31) e vocabulário totalmente variado (V = 50).
+  samples:
+    - id: low
+      labelPt: "Texto A — Vocabulário repetitivo (Brunet mais alto)"
+      domainPt: "Guia popular simplificado"
+      rawText: "A placa solar gera energia limpa para a casa. A placa solar pega a luz do sol e transforma a luz do sol em energia para a casa. Com a energia da placa solar, a casa gasta menos energia da rede elétrica. Cada casa com placa solar economiza dinheiro na conta de energia todos os meses do ano com a luz solar."
+      deltaNotePt: "Muitas repetições de 'placa', 'solar', 'energia', 'casa' e 'luz' mantêm V baixo e elevam W."
+    - id: high
+      labelPt: "Texto B — Vocabulário rico (Brunet mais baixo)"
+      domainPt: "Relatório técnico-energético"
+      rawText: "Módulos fotovoltaicos instalados sobre telhados residenciais convertem radiação luminosa direta em corrente elétrica contínua mediante células semicondutoras eficientes. Inversores modernos estabilizam tensão doméstica, reduzindo faturas mensais substancialmente. Excedentes gerados durante períodos ensolarados retornam às concessionárias locais como créditos compensatórios, fortalecendo autonomia comunitária, descarbonização urbana e sustentabilidade econômica duradoura nos bairros."
+      deltaNotePt: "Alta diversidade de formas lexicais eleva V e derruba W, indicando maior complexidade lexical."
+
+visualization:
+  primaryFamily: formula-lab
+  secondaryFamily: token-lens
+  interactivePreset: brunet-vs-ttr
+  controls:
+    - id: tokensN
+      labelPt: "Total de tokens (N)"
+      kind: slider
+      min: 30
+      max: 800
+      step: 10
+      defaultValue: 120
+      pedagogicalPromptPt: "Observe que mesmo o Brunet ainda apresenta leve deriva positiva quando N cresce de 50 para 800 (veja os benchmarks reais do NILC-Metrix!)."
+    - id: richnessRatio
+      labelPt: "Fator de riqueza vocabular (k da Lei de Heaps)"
+      kind: slider
+      min: 0.45
+      max: 0.95
+      step: 0.05
+      defaultValue: 0.75
+      pedagogicalPromptPt: "Aumentar a variedade lexical faz W cair — o sentido oposto ao de TTR e Honoré."
+  guidedExperimentPt: >-
+    Compare a curva de W(N) com a curva de TTR(N) ao variar N de 40 a 800 tokens: perceba que Brunet é muito menos sensível ao comprimento do que TTR clássica, mas **não é perfeitamente invariante** — nos próprios golden snapshots do NILC-Metrix, `menino_colou` (12 palavras) tem W = 5,20 enquanto `alienista_enredo` (725 palavras) tem W = 12,19!
+
+practicalImplications:
+  useCasesPt:
+    - "Comparação de riqueza lexical entre documentos de tamanhos moderadamente diferentes (ex.: 100 a 500 palavras)."
+    - "Análise clínica e longitudinal de narrativas faladas (estudos de Alzheimer e afasia, como Thomas et al., 2005)."
+    - "Uso em conjunto com `honore` (sensível a hapax legomena) e `ttr` (MATTR) para formar um perfil lexical robusto."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Erro clássico de leitura da escala invertida"
+      explanationMarkdownPt: >-
+        Em correlações ou modelos explicáveis, é comum interpretar erroneamente um coeficiente positivo de `brunet` como "maior riqueza lexical". Como **menor W = vocabulário mais rico**, o sinal da correlação com complexidade textual é **negativo**.
+    - kind: length-bias
+      titlePt: "Invariância aproximada, não absoluta"
+      explanationMarkdownPt: >-
+        A constante $a = 0{,}165$ depende empiricamente do idioma e do gênero. Em textos muito curtos ($N < 50$), $W$ cai artificialmente para valores entre 4 e 8, como se fossem extremamente ricos; em textos muito longos ($N > 1000$), $W$ tende a subir gradualmente.
+    - kind: parser-limitation
+      titlePt: "Sensibilidade à constante 'a' e ausência de lematização"
+      explanationMarkdownPt: >-
+        Alterar $a$ de `0,172` (Brunet original) para `0,165` (NILC-Metrix) muda o valor absoluto de $W$, inviabilizando comparações diretas entre ferramentas que adotem constantes diferentes. Além disso, cada flexão verbal ou nominal conta como um novo *type*.
+  whenNotToUsePt: >-
+    Não utilize `brunet` em frases isoladas ou textos com menos de 50 palavras (onde a aproximação da Lei de Heaps falha) e nunca compare seus valores numéricos contra estudos que utilizaram outra constante $a$ ou textos lematizados.
+
+relations:
+  - targetMetricId: honore
+    type: contrasts-with
+    rationalePt: "Enquanto `brunet` usa apenas $N$ e $V$ em escala invertida (sem singularidade), `honore` incorpora os *hapax legomena* $V_1$ e cresce com a riqueza lexical."
+  - targetMetricId: ttr
+    type: corrects-bias-of
+    rationalePt: "Foi proposto especificamente para reduzir o decaimento rápido da TTR clássica quando o tamanho do texto cresce."
+  - targetMetricId: flesch
+    type: complements
+    rationalePt: "Embora agrupados na mesma categoria de 'Índices de Leiturabilidade' em metrixdoc.html, Flesch mede comprimento silábico/frasal e Brunet mede variedade vocabular."
+
+benchmarkIds:
+  - menino_colou
+  - bone_uniforme
+  - pau_brasil
+  - alienista_enredo

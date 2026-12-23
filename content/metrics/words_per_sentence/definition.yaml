@@ -1,0 +1,153 @@
+id: words_per_sentence
+status: published
+difficulty: introductory
+scaleDirection: higher-more-complex
+tags:
+  - medidas-descritivas
+  - superficie
+  - sensivel-a-outliers
+  - sensivel-a-sentenciador
+
+audit:
+  officialSlug: words_per_sentence
+  officialNameEn: Mean Words per Sentence (ASL)
+  officialNamePt: Média de Palavras por Sentença
+  officialCategoryId: medidas-descritivas
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/basic_counts.py
+    symbolName: WordsPerSentence
+    lineRange: [208, 249]
+  paperCitation: Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `basic_counts.py:247-248`, `WordsPerSentence` divide exatamente `len(rp.tagged_words(t))` (palavras sem pontuação) por `ilen(rp.sentences(t))`. Qualquer erro do sentenciador NLTK em abreviações (ex.: `Jeffrey C. Hall` em `nobel_circadiano` quebrado em duas sentenças) inflaciona o denominador `S` e derruba artificialmente a média!
+  codeHighlightPt: >-
+    Em `basic_counts.py:248`, o método delega diretamente a `Words().value_for_text(t) / Sentences().value_for_text(t)`, servindo também como insumo direto (`ASL`) da fórmula de `flesch` (`basic_counts.py:67`).
+
+intuition:
+  oneLinerPt: >-
+    Calcula o número médio de palavras por sentença no texto, oferecendo o indicador estrutural mais básico de extensão frasal e servindo de insumo central para fórmulas de leiturabilidade.
+  bodyMarkdownPt: >-
+    Entre todas as 200 métricas do NILC-Metrix, `words_per_sentence` é a mais transparente: soma todas as palavras não-pontuação do texto e divide pelo número de sentenças. Sentenças muito extensas tendem a acumular mais orações subordinadas, adjuntos e encaixamentos, exigindo maior fôlego de memória operacional.
+
+    Apesar da aparente simplicidade, **a média aritmética esconde a forma da distribuição**: um texto com quatro sentenças equilibradas de 14 palavras e um texto com três sentenças de 5 palavras mais um período labiríntico de 41 palavras produzem exatamente a mesma média (`14,0`), mas provocam experiências de leitura completamente diferentes! Por isso, o NILC-Metrix acompanha esta métrica com `sentence_length_standard_deviation`, `sentence_length_min` e `sentence_length_max`.
+  cognitiveMechanismPt: >-
+    Atua como aproximação bruta da extensão de cláusulas que o leitor precisa integrar antes de um ponto de fechamento (*sentence wrap-up effect*), momento em que o cérebro consolida a representação proposicional da frase.
+  interpretationBands:
+    - rangeLabel: "< 12 palavras"
+      meaningPt: "Frases muito curtas (diálogos, cartilhas infantis, listas e Linguagem Simples)"
+      tone: low
+    - rangeLabel: "12 – 22 palavras"
+      meaningPt: "Extensão moderada (jornalismo claro, divulgação científica e narrativas)"
+      tone: mid
+    - rangeLabel: "> 22 palavras"
+      meaningPt: "Períodos extensos (prosa acadêmica, jornalismo analítico e textos jurídicos)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{words\\_per\\_sentence} = \\frac{W}{S} = \\frac{1}{S} \\sum_{i=1}^{S} |s_i|"
+  variables:
+    - symbolLatex: "W"
+      namePt: "Total de palavras do texto"
+      descriptionPt: "Número de tokens não-pontuação (`len(rp.tagged_words(t))`), sem descontrair `do/na/pelo`."
+    - symbolLatex: "S"
+      namePt: "Total de sentenças segmentadas"
+      descriptionPt: "Segmentos produzidos pelo sentenciador NLTK (`rp.sentences(t)`)."
+    - symbolLatex: "|s_i|"
+      namePt: "Extensão da sentença i"
+      descriptionPt: "Quantidade de palavras na i-ésima sentença."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Segmentar parágrafos em sentenças (S)"
+      detailPt: "Aplica o sentenciador NLTK sobre cada parágrafo; pontos de abreviação ou travessões podem gerar falsas quebras."
+      highlightSelector: sentences
+    - stepNumber: 2
+      titlePt: "Tokenizar e remover pontuação (W)"
+      detailPt: "Conta apenas tokens que não pertencem à classe de pontuação do tagger `nlpnet`."
+      highlightSelector: words
+    - stepNumber: 3
+      titlePt: "Dividir W por S"
+      detailPt: "Calcula a média aritmética global — altamente sensível a uma única sentença extrema (outlier)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Alerta meteorológico e prevenção de enchentes"
+  controlNotePt: >-
+    Os dois avisos comunicam as mesmas recomendações de defesa civil, mas o Texto A divide a orientação em 4 sentenças curtas e homogêneas (6–9 palavras), enquanto o Texto B condensa quase toda a instrução em um único período longo seguido de uma frase breve (expondo a sensibilidade da média a outliers).
+  samples:
+    - id: low
+      labelPt: "Texto A — Frases curtas e homogêneas (Baixa média)"
+      domainPt: "Comunicado de Defesa Civil"
+      rawText: "A chuva forte chega hoje à noite. Evite ruas alagadas e pontes baixas. Desligue aparelhos se a água entrar. Em caso de risco, ligue para a defesa civil."
+      deltaNotePt: "Quatro sentenças equilibradas entre 6 e 9 palavras produzem média baixa (7,0) e desvio-padrão mínimo (1,23)."
+    - id: high
+      labelPt: "Texto B — Período extenso encadeado (Alta média)"
+      domainPt: "Nota técnica meteorológica"
+      rawText: "Considerando a aproximação rápida de uma frente fria intensa associada a volumes pluviométricos elevados nas áreas de encosta, recomenda-se que os moradores evitem vias sujeitas a alagamentos repentinos, desconectem equipamentos elétricos preventivamente e acionem o plantão municipal diante de qualquer sinal de deslizamento. Mantenha atenção."
+      deltaNotePt: "Um período de 43 palavras seguido de uma frase de 2 palavras eleva a média para 22,5 e dispara o desvio-padrão para 20,5!"
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: wps-outlier-splitter
+  controls:
+    - id: outlierLength
+      labelPt: "Comprimento da sentença mais longa (simular outlier)"
+      kind: slider
+      min: 6
+      max: 65
+      step: 1
+      defaultValue: 45
+      pedagogicalPromptPt: "Observe como a Média (words_per_sentence) sobe linearmente com 1 único período longo enquanto a Mediana nem se mexe!"
+    - id: abbreviationBug
+      labelPt: "Simular erro do sentenciador em abreviação ('Dr.' / 'C.')"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Divide uma sentença ao meio em um ponto de abreviação (como 'Jeffrey C. Hall' em nobel_circadiano), derrubando a média artificialmente sem alterar o texto!"
+  guidedExperimentPt: >-
+    Arraste o comprimento da sentença outlier de 10 até 60 palavras e compare a linha da **Média** com a linha da **Mediana**: a mediana permanece intacta enquanto `words_per_sentence` quase dobra. Em seguida, ative o **erro do sentenciador em abreviação** para ver como um falso ponto final reduz instantaneamente o índice.
+
+practicalImplications:
+  useCasesPt:
+    - "Diagnóstico rápido de segmentação em projetos de Linguagem Simples e revisão jornalística."
+    - "Variável de controle obrigatória ao interpretar `dep_distance` (que soma distâncias por sentença) e `flesch`."
+    - "Análise conjunta com `sentence_length_standard_deviation` para avaliar ritmo e variação estilística."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Tirania dos outliers na média aritmética"
+      explanationMarkdownPt: >-
+        Uma única sentença longa (como uma enumeração com ponto e vírgula) pode inflar `words_per_sentence` de um texto inteiro; inversamente, títulos curtos ou falas de 2 palavras (*"Mantenha atenção."*) puxam a média artificialmente para baixo (veja `memorias_postumas_cap1`: 8,20 por incluir cabeçalhos e réplicas breves).
+    - kind: parser-limitation
+      titlePt: "Falsas quebras de sentença em abreviações, siglas e diálogos"
+      explanationMarkdownPt: >-
+        O sentenciador NLTK frequentemente quebra sentenças após pontos de abreviações (*Dr.*, *Sr.*, *art.*, *p. ex.*, iniciais de nomes como *Jeffrey C. Hall*), aumentando $S$ e subestimando `words_per_sentence` (e, por efeito dominó, inflando `flesch`!).
+    - kind: surface-illusion
+      titlePt: "Sentenças longas coordenadas não equivalem a sentenças encaixadas"
+      explanationMarkdownPt: >-
+        Uma frase de 30 palavras ligadas por coordenação linear (*"Fomos ao mercado, compramos pão, voltamos cedo e jantamos..."*) exige muito menos memória operacional do que uma frase de 20 palavras com oração relativa encaixada no centro.
+  whenNotToUsePt: >-
+    Nunca use `words_per_sentence` como medida única de complexidade sintática sem verificar `sentence_length_standard_deviation`, `dep_distance` ou `yngve`, nem em transcrições de fala espontânea sem pontuação padronizada.
+
+relations:
+  - targetMetricId: flesch
+    type: uses-as-input
+    rationalePt: "É exatamente o termo ASL multiplicado por −1,015 na fórmula oficial do Índice de Flesch."
+  - targetMetricId: dep_distance
+    type: complements
+    rationalePt: "Como dep_distance soma distâncias por sentença, é crucial saber se um valor alto decorre de frases longas (words_per_sentence) ou de encaixamento profundo."
+  - targetMetricId: mean_noun_phrase
+    type: complements
+    rationalePt: "Ajuda a distinguir frases longas compostas por várias orações curtas de frases infladas por sintagmas nominais gigantes."
+
+benchmarkIds:
+  - dialogo_travessao
+  - memorias_postumas_cap1
+  - pau_brasil
+  - nobel_circadiano
+  - trump_saipov

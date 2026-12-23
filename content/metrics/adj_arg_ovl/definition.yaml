@@ -1,0 +1,249 @@
+id: adj_arg_ovl
+status: published
+difficulty: intermediate
+scaleDirection: higher-easier
+tags:
+  - coesao-referencial
+  - escala-invertida-complexidade
+  - limite-lexical
+  - sensivel-a-sentenciador
+
+audit:
+  officialSlug: adj_arg_ovl
+  officialNameEn: Ratio of Adjacent Argument Overlap
+  officialNamePt: Sobreposição de Argumentos em Sentenças Adjacentes
+  officialCategoryId: coesao-referencial
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/coref.py
+    symbolName: AdjacentArgumentOverlap
+    lineRange: [114, 162]
+  paperCitation: Graesser et al. (2004 — Coh-Metrix); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Dois detalhes técnicos cruciais verificados diretamente em `coref.py:48-75, 100-108`: (1) o código compara **formas superficiais exatas em minúsculas** (`w1.lower() == w2.lower()`) de substantivos e pronomes — sem lematização (`criança` != `crianças`!); (2) conta **cada par coincidente** `(w1, w2)` entre `s_{i-1}` e `s_i` e divide por `|S| - 1`, podendo ultrapassar 1,0!
+  codeHighlightPt: >-
+    Em `coref.py:62-75` e `98-108`, `ArgumentBase` filtra tokens onde `is_noun` ou `is_pronoun`, `AdjacentOverlapBase` gera todos os pares `(s_i, s_{i-1})`, e `value_for_text` incrementa `matches` para cada `w1.lower() == w2.lower()`, dividindo ao final por `pairs = |S| - 1`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a quantidade média de substantivos e pronomes idênticos que se repetem de uma sentença para a imediatamente seguinte, capturando a continuidade referencial explícita do texto.
+  bodyMarkdownPt: >-
+    Um texto fácil de acompanhar costuma manter uma "costura" visível entre frases vizinhas: um referente introduzido na sentença 1 (*"o satélite"*) reaparece explicitamente na sentença 2 (*"O satélite capta imagens..."*), que introduz *"as nuvens"*, retomadas na sentença 3.
+
+    Quando `adj_arg_ovl` é **alto**, o leitor gasta menos esforço inferencial para saber de quem ou do que o texto continua falando — por isso, **maior sobreposição referencial está associada a menor complexidade textual** (escala invertida de complexidade). Quando o valor cai a zero, ou o texto salta abruptamente de assunto, ou está usando estratégias coesivas invisíveis a essa métrica (como sinônimos, hiperônimos ou sujeito oculto).
+  cognitiveMechanismPt: >-
+    Na teoria de compreensão textual de Kintsch & van Dijk, a repetição explícita de argumentos entre proposições adjacentes permite ancorar novas informações diretamente no nó ativo da memória de curto prazo sem exigir inferências de ponte (*bridging inferences*).
+  interpretationBands:
+    - rangeLabel: "0,0 – 0,3"
+      meaningPt: "Baixa repetição literal adjacente (exige inferências, usa muitos sinônimos/elipses ou tem transições temáticas)"
+      tone: high
+    - rangeLabel: "0,3 – 0,8"
+      meaningPt: "Coesão referencial explícita moderada (jornalismo e textos expositivos)"
+      tone: mid
+    - rangeLabel: "> 0,8"
+      meaningPt: "Forte ancoragem referencial explícita (textos didáticos, resumos de enredo e linguagem simplificada)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{adj\\_arg\\_ovl} = \\frac{1}{|S| - 1} \\sum_{i=1}^{|S|-1} \\sum_{w_1 \\in A(s_{i-1})} \\sum_{w_2 \\in A(s_i)} \\mathbb{1}\\!\\left[\\,\\text{lower}(w_1) = \\text{lower}(w_2)\\,\\right]"
+  variables:
+    - symbolLatex: "A(s_i)"
+      namePt: "Argumentos da sentença i"
+      descriptionPt: "Lista de tokens da sentença i etiquetados como substantivo (`is_noun`) ou pronome (`is_pronoun`) pelo `nlpnet`."
+    - symbolLatex: "|S| - 1"
+      namePt: "Número de pares adjacentes"
+      descriptionPt: "Se o texto possui 1 única sentença, a métrica retorna `0` (`coref.py:63-64`)."
+    - symbolLatex: "\\mathbb{1}[\\cdot]"
+      namePt: "Função indicadora de igualdade exata"
+      descriptionPt: "Retorna 1 apenas se as formas minúsculas forem idênticas (sem lematização nem resolução de sinônimos)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Extrair substantivos e pronomes de cada sentença"
+      detailPt: "Filtra cada sentença etiquetada mantendo apenas argumentos candidatos (N, NPROP, PRO*)."
+      highlightSelector: arguments
+    - stepNumber: 2
+      titlePt: "Formar todos os pares adjacentes (S1-S2, S2-S3, ...)"
+      detailPt: "Para um texto com |S| sentenças, existem exatamente |S| - 1 pares consecutivos."
+      highlightSelector: pairs
+    - stepNumber: 3
+      titlePt: "Contar coincidências exatas em minúsculas entre pares vizinhos"
+      detailPt: "Cada par idêntico (w1.lower() == w2.lower()) soma +1 ao acumulador `matches`."
+      highlightSelector: links
+    - stepNumber: 4
+      titlePt: "Dividir o total de coincidências por (|S| - 1)"
+      detailPt: "Como uma mesma frase pode compartilhar 2 ou mais referentes com a seguinte, o índice pode superar 1,0."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Monitoramento da qualidade da água em reservatórios"
+  controlNotePt: >-
+    Os dois textos possuem exatamente 4 sentenças (3 pares adjacentes) sobre o mesmo tema ambiental. O Texto A repete explicitamente os referentes-chave entre sentenças consecutivas; o Texto B emprega variação elegante (sinônimos, hiperônimos e sujeito elíptico), derrubando `adj_arg_ovl` a zero apesar de ser perfeitamente coerente para leitores humanos!
+  samples:
+    - id: low
+      labelPt: "Texto A — Repetição referencial explícita (Alta coesão literal / Menor complexidade)"
+      domainPt: "Cartilha didática ambiental"
+      rawText: "A represa abastece a cidade. A água da represa passa pela estação de tratamento. Na estação, técnicos testam a água todos os dias. Depois dos testes, os técnicos liberam a água para a população."
+      deltaNotePt: "Cadeia contínua ('represa' → 'represa', 'estação'/'água' → 'estação'/'água', 'técnicos'/'água' → 'técnicos'/'água') eleva adj_arg_ovl acima de 1,5."
+      annotations:
+        sentences:
+          - index: 0
+            text: "A represa abastece a cidade."
+            tokens:
+              - { id: 1, text: "A", pos: "ART" }
+              - { id: 2, text: "represa", pos: "N", highlightTag: "arg" }
+              - { id: 3, text: "abastece", pos: "V" }
+              - { id: 4, text: "a", pos: "ART" }
+              - { id: 5, text: "cidade", pos: "N", highlightTag: "arg" }
+          - index: 1
+            text: "A água da represa passa pela estação de tratamento."
+            tokens:
+              - { id: 6, text: "A", pos: "ART" }
+              - { id: 7, text: "água", pos: "N", highlightTag: "arg" }
+              - { id: 8, text: "da", pos: "PREP+ART" }
+              - { id: 9, text: "represa", pos: "N", highlightTag: "arg" }
+              - { id: 10, text: "passa", pos: "V" }
+              - { id: 11, text: "pela", pos: "PREP+ART" }
+              - { id: 12, text: "estação", pos: "N", highlightTag: "arg" }
+              - { id: 13, text: "de", pos: "PREP" }
+              - { id: 14, text: "tratamento", pos: "N", highlightTag: "arg" }
+          - index: 2
+            text: "Na estação, técnicos testam a água todos os dias."
+            tokens:
+              - { id: 15, text: "Na", pos: "PREP+ART" }
+              - { id: 16, text: "estação", pos: "N", highlightTag: "arg" }
+              - { id: 17, text: "técnicos", pos: "N", highlightTag: "arg" }
+              - { id: 18, text: "testam", pos: "V" }
+              - { id: 19, text: "a", pos: "ART" }
+              - { id: 20, text: "água", pos: "N", highlightTag: "arg" }
+              - { id: 21, text: "todos", pos: "PROADJ" }
+              - { id: 22, text: "os", pos: "ART" }
+              - { id: 23, text: "dias", pos: "N", highlightTag: "arg" }
+          - index: 3
+            text: "Depois dos testes, os técnicos liberam a água para a população."
+            tokens:
+              - { id: 24, text: "Depois", pos: "ADV" }
+              - { id: 25, text: "dos", pos: "PREP+ART" }
+              - { id: 26, text: "testes", pos: "N", highlightTag: "arg" }
+              - { id: 27, text: "os", pos: "ART" }
+              - { id: 28, text: "técnicos", pos: "N", highlightTag: "arg" }
+              - { id: 29, text: "liberam", pos: "V" }
+              - { id: 30, text: "a", pos: "ART" }
+              - { id: 31, text: "água", pos: "N", highlightTag: "arg" }
+              - { id: 32, text: "para", pos: "PREP" }
+              - { id: 33, text: "a", pos: "ART" }
+              - { id: 34, text: "população", pos: "N", highlightTag: "arg" }
+    - id: high
+      labelPt: "Texto B — Variação sinonímica e elipse (Sobreposição literal zero / Maior demanda inferencial)"
+      domainPt: "Reportagem com substituição lexical"
+      rawText: "O reservatório abastece a metrópole. Esse recurso hídrico segue para uma unidade industrial moderna. Lá, especialistas realizam análises laboratoriais diárias. Somente após a aprovação química ocorre o fornecimento aos moradores."
+      deltaNotePt: "Mesmo sendo totalmente coeso para humanos ('reservatório'→'recurso hídrico', 'unidade'→'lá', 'análises'→'aprovação'), a ausência de formas repetidas leva adj_arg_ovl a 0,00."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O reservatório abastece a metrópole."
+            tokens:
+              - { id: 1, text: "O", pos: "ART" }
+              - { id: 2, text: "reservatório", pos: "N", highlightTag: "arg" }
+              - { id: 3, text: "abastece", pos: "V" }
+              - { id: 4, text: "a", pos: "ART" }
+              - { id: 5, text: "metrópole", pos: "N", highlightTag: "arg" }
+          - index: 1
+            text: "Esse recurso hídrico segue para uma unidade industrial moderna."
+            tokens:
+              - { id: 6, text: "Esse", pos: "PROADJ" }
+              - { id: 7, text: "recurso", pos: "N", highlightTag: "arg" }
+              - { id: 8, text: "hídrico", pos: "ADJ" }
+              - { id: 9, text: "segue", pos: "V" }
+              - { id: 10, text: "para", pos: "PREP" }
+              - { id: 11, text: "uma", pos: "ART" }
+              - { id: 12, text: "unidade", pos: "N", highlightTag: "arg" }
+              - { id: 13, text: "industrial", pos: "ADJ" }
+              - { id: 14, text: "moderna", pos: "ADJ" }
+          - index: 2
+            text: "Lá, especialistas realizam análises laboratoriais diárias."
+            tokens:
+              - { id: 15, text: "Lá", pos: "ADV" }
+              - { id: 16, text: "especialistas", pos: "N", highlightTag: "arg" }
+              - { id: 17, text: "realizam", pos: "V" }
+              - { id: 18, text: "análises", pos: "N", highlightTag: "arg" }
+              - { id: 19, text: "laboratoriais", pos: "ADJ" }
+              - { id: 20, text: "diárias", pos: "ADJ" }
+          - index: 3
+            text: "Somente após a aprovação química ocorre o fornecimento aos moradores."
+            tokens:
+              - { id: 21, text: "Somente", pos: "ADV" }
+              - { id: 22, text: "após", pos: "PREP" }
+              - { id: 23, text: "a", pos: "ART" }
+              - { id: 24, text: "aprovação", pos: "N", highlightTag: "arg" }
+              - { id: 25, text: "química", pos: "ADJ" }
+              - { id: 26, text: "ocorre", pos: "V" }
+              - { id: 27, text: "o", pos: "ART" }
+              - { id: 28, text: "fornecimento", pos: "N", highlightTag: "arg" }
+              - { id: 29, text: "aos", pos: "PREP+ART" }
+              - { id: 30, text: "moradores", pos: "N", highlightTag: "arg" }
+
+visualization:
+  primaryFamily: cohesion-arc-viewer
+  interactivePreset: adjacent-overlap-synonym-break
+  controls:
+    - id: scopeMode
+      labelPt: "Janela de comparação (Adjacentes vs. Todos os pares — arg_ovl)"
+      kind: variant-switch
+      defaultValue: adjacent
+      pedagogicalPromptPt: "Compare os arcos apenas entre frases consecutivas (`adj_arg_ovl`) com todas as combinações de pares (`arg_ovl`)."
+    - id: replaceWithSynonyms
+      labelPt: "Simular substituição por sinônimos no Texto A"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Troca 'represa'→'manancial', 'estação'→'planta', 'água'→'líquido' e 'técnicos'→'analistas', zerando os arcos sem quebrar a coerência humana!"
+  guidedExperimentPt: >-
+    No Texto A, ative **"Simular substituição por sinônimos"**: todos os arcos literais desaparecem instantaneamente e `adj_arg_ovl` desaba para `0,00`, demonstrando o limite clássico da coesão puramente lexical e motivando o uso complementar de `lsa_adj_mean`!
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de textos adaptados para leitores iniciantes, alfabetização e Linguagem Simples (onde manter o mesmo termo evita ambiguidade referencial)."
+    - "Diagnóstico de quebras bruscas de tópico em resumos automáticos ou textos gerados por LLMs."
+    - "Estudo conjunto com `adj_stem_ovl` (com radical) e `lsa_adj_mean` (vetorial) para decompor coesão literal vs. semântica."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Cegueira a sinônimos, hiperônimos e sujeito oculto (pro-drop)"
+      explanationMarkdownPt: >-
+        O português é uma língua de **sujeito nulo (*pro-drop*)** e valoriza estilisticamente evitar repetições (*"a represa... o reservatório... o manancial"*). Um texto literário ou jornalístico excelente frequentemente apresenta `adj_arg_ovl` próximo de zero (como `macacos_rapel` e `trump_saipov` nos golden snapshots oficiais!).
+    - kind: parser-limitation
+      titlePt: "Ausência de flexão/lematização (`criança` != `crianças`)"
+      explanationMarkdownPt: >-
+        Como `coref.py:50` testa apenas `w1.lower() == w2.lower()`, singular e plural (*"criança"* vs. *"crianças"*) ou variações de gênero (*"médico"* vs. *"médica"*) NÃO contam como sobreposição em `adj_arg_ovl` — apenas em `adj_stem_ovl`.
+    - kind: parser-limitation
+      titlePt: "Sentenciador cria sentenças fantasmas com aspas ou travessões"
+      explanationMarkdownPt: >-
+        Na própria docstring oficial (`coref.py:148-157`), um trecho de 5 sentenças com aspas foi segmentado em 6 sentenças pelo NLTK, inflamando o denominador de 4 para 5 pares e derrubando o resultado de `0,50` para `0,40`.
+  whenNotToUsePt: >-
+    Nunca interprete `adj_arg_ovl = 0` isoladamente como "falta de coesão" em textos jornalísticos ou literários em português; combine sempre com `adj_stem_ovl` e `lsa_adj_mean`.
+
+relations:
+  - targetMetricId: adj_stem_ovl
+    type: contrasts-with
+    rationalePt: "`adj_stem_ovl` aplica lematização DELAF sobre todas as palavras de conteúdo, recuperando flexões de gênero, número e verbo invisíveis à forma exata de `adj_arg_ovl`."
+  - targetMetricId: lsa_adj_mean
+    type: contrasts-with
+    rationalePt: "Enquanto `adj_arg_ovl` exige repetição literal da mesma palavra, `lsa_adj_mean` captura proximidade semântica entre sinônimos e palavras do mesmo campo conceitual."
+  - targetMetricId: ttr
+    type: contrasts-with
+    rationalePt: "Existe um trade-off natural: aumentar repetição referencial eleva `adj_arg_ovl` mas tende a reduzir a diversidade lexical (`ttr`)."
+  - targetMetricId: conn_ratio
+    type: complements
+    rationalePt: "Coesão referencial (retomada de entidades) e coesão sequencial (conectivos) são mecanismos complementares da textualidade."
+
+benchmarkIds:
+  - macacos_rapel
+  - pau_brasil
+  - trump_guantanamo
+  - cartomante_enredo

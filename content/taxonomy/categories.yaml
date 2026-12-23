@@ -1,0 +1,204 @@
+# As 14 categorias oficiais extraídas de templates/metrixdoc.html (nilc-nlp/nilcmetrix, commit 5416e43)
+# e Leal et al. (2023), Language Resources and Evaluation, 57, 1375-1412.
+categories:
+  - id: medidas-descritivas
+    order: 1
+    officialNamePt: Medidas Descritivas
+    officialNameEn: Descriptive Index
+    axisId: surface-readability
+    officialMetricCount: 10
+    descriptionPt: >-
+      Estatísticas básicas de superfície: número de palavras, sentenças, parágrafos, comprimentos mínimo, máximo, médio e desvio-padrão de sentenças, e sílabas por palavra de conteúdo.
+    representativeSlugs:
+      - words
+      - sentences
+      - words_per_sentence
+      - syllables_per_content_word
+
+  - id: simplicidade-textual
+    order: 2
+    officialNamePt: Simplicidade Textual
+    officialNameEn: Text Easability Metrics
+    axisId: surface-readability
+    officialMetricCount: 8
+    descriptionPt: >-
+      Proporções associadas à acessibilidade imediata do texto, como faixas de extensão sentencial, palavras simples do dicionário de Biderman e conjunções do ensino fundamental.
+    representativeSlugs:
+      - simple_word_ratio
+      - short_sentence_ratio
+      - long_sentence_ratio
+      - easy_conjunctions_ratio
+
+  - id: coesao-referencial
+    order: 3
+    officialNamePt: Coesão Referencial
+    officialNameEn: Referential Cohesion
+    axisId: cohesion-discourse
+    officialMetricCount: 9
+    descriptionPt: >-
+      Sobreposição explícita de referentes (substantivos, pronomes, radicais e palavras de conteúdo) entre sentenças adjacentes ou globais, além de proporções de candidatos anafóricos.
+    representativeSlugs:
+      - adj_arg_ovl
+      - adj_cw_ovl
+      - adj_stem_ovl
+      - arg_ovl
+      - anaphoric_refs
+
+  - id: coesao-semantica
+    order: 4
+    officialNamePt: Coesão Semântica
+    officialNameEn: LSA-Semantic Cohesion
+    axisId: cohesion-discourse
+    officialMetricCount: 11
+    descriptionPt: >-
+      Similaridade semântica vetorial entre sentenças e parágrafos via Análise Semântica Latente (LSA) treinada em 120,8 milhões de tokens do português, somada à entropia cruzada (KenLM).
+    representativeSlugs:
+      - lsa_adj_mean
+      - lsa_all_mean
+      - lsa_givenness_mean
+      - lsa_span_mean
+      - cross_entropy
+
+  - id: medidas-psicolinguisticas
+    order: 5
+    officialNamePt: Medidas Psicolinguísticas
+    officialNameEn: Psycholinguistic Measures
+    axisId: cognition-psycholinguistics
+    officialMetricCount: 24
+    descriptionPt: >-
+      Médias, desvios-padrão e faixas de distribuição de concretude, familiaridade, idade de aquisição (AoA) e imageabilidade, consultadas no repositório psicolinguístico do NILC (26.874 lemas).
+    representativeSlugs:
+      - concretude_mean
+      - familiaridade_mean
+      - idade_aquisicao_mean
+      - imageabilidade_mean
+
+  - id: diversidade-lexical
+    order: 6
+    officialNamePt: Diversidade Lexical
+    officialNameEn: Lexical Diversity
+    axisId: lexicon-diversity
+    officialMetricCount: 15
+    descriptionPt: >-
+      Razões type-token (incluindo MATTR no código oficial) sobre o vocabulário total e por classes gramaticais específicas, além da densidade de palavras de conteúdo frente a funcionais.
+    representativeSlugs:
+      - ttr
+      - content_density
+      - content_word_diversity
+      - noun_diversity
+      - verb_diversity
+
+  - id: conectivos
+    order: 7
+    officialNamePt: Conectivos
+    officialNameEn: Connectives
+    axisId: cohesion-discourse
+    officialMetricCount: 12
+    descriptionPt: >-
+      Proporção total e por polaridade discursiva (aditivos, temporais, causais e lógicos, positivos e negativos) e operadores lógicos (E, OU, SE, negação) identificados via listas lexicais.
+    representativeSlugs:
+      - conn_ratio
+      - add_pos_conn_ratio
+      - add_neg_conn_ratio
+      - logic_operators
+
+  - id: lexico-temporal
+    order: 8
+    officialNamePt: Léxico Temporal
+    officialNameEn: Temporal Lexicon
+    axisId: cohesion-discourse
+    officialMetricCount: 12
+    descriptionPt: >-
+      Diversidade e distribuição de tempos e modos verbais (indicativo, subjuntivo, infinitivo, tempos compostos) e expressões temporais extraídas via analisador morfossintático.
+    representativeSlugs:
+      - verbal_time_moods_diversity
+      - indicative_imperfect_ratio
+      - subjunctive_ratio
+      - aux_plus_PCP_per_sentence
+
+  - id: complexidade-sintatica
+    order: 9
+    officialNamePt: Complexidade Sintática
+    officialNameEn: Syntactic Complexity
+    axisId: morphosyntax-syntax
+    officialMetricCount: 27
+    descriptionPt: >-
+      Medidas de carga estrutural e memória operacional sobre árvores de constituintes e de dependência (Yngve, Frazier, distância de dependência), subordinação, ordem não-SVO e voz passiva.
+    representativeSlugs:
+      - dep_distance
+      - yngve
+      - frazier
+      - words_before_main_verb
+      - subordinate_clauses
+
+  - id: densidade-padroes-sintaticos
+    order: 10
+    officialNamePt: Densidade de Padrões Sintáticos
+    officialNameEn: Syntactic Pattern Density
+    axisId: morphosyntax-syntax
+    officialMetricCount: 4
+    descriptionPt: >-
+      Extensão de sintagmas nominais (mínimo, médio e máximo) extraídos de árvores sintáticas de constituintes e incidência de verbos no gerúndio.
+    representativeSlugs:
+      - mean_noun_phrase
+      - max_noun_phrase
+      - min_noun_phrase
+      - gerund_verbs
+
+  - id: informacoes-morfossintaticas
+    order: 11
+    officialNamePt: Informações Morfossintáticas de Palavras
+    officialNameEn: Morphosyntactic Word Information
+    axisId: morphosyntax-syntax
+    officialMetricCount: 42
+    descriptionPt: >-
+      Maior grupo do NILC-Metrix: proporções, extremos e dispersões de substantivos, verbos, adjetivos, advérbios, pronomes (pessoais, oblíquos, indefinidos) e pontuação.
+    representativeSlugs:
+      - noun_ratio
+      - verbs
+      - adjective_ratio
+      - pronoun_ratio
+      - first_person_pronouns
+
+  - id: informacoes-semanticas
+    order: 12
+    officialNamePt: Informações Semânticas de Palavras
+    officialNameEn: Semantic Word Information
+    axisId: lexicon-diversity
+    officialMetricCount: 11
+    descriptionPt: >-
+      Ambiguidade lexical (número de sentidos no TeP 2.0), hiperonímia verbal, substantivos abstratos e polaridade afetiva positiva/negativa (LIWC em português).
+    representativeSlugs:
+      - content_words_ambiguity
+      - hypernyms_verbs
+      - abstract_nouns_ratio
+      - positive_words
+
+  - id: frequencia-palavras
+    order: 13
+    officialNamePt: Frequência de Palavras
+    officialNameEn: Word Frequency
+    axisId: lexicon-diversity
+    officialMetricCount: 10
+    descriptionPt: >-
+      Frequência média e mínima das palavras do texto (totais e de conteúdo) em corpora de referência do português brasileiro: BrWaC, Corpus Brasileiro e base legada de frequências.
+    representativeSlugs:
+      - cw_freq_brwac
+      - freq_brwac
+      - cw_freq_bra
+      - min_cw_freq_brwac
+
+  - id: indices-leiturabilidade
+    order: 14
+    officialNamePt: Índices de Leiturabilidade
+    officialNameEn: Readability Formulas
+    axisId: surface-readability
+    officialMetricCount: 5
+    descriptionPt: >-
+      Fórmulas consolidadas adaptadas ou importadas para o português: Flesch (Martins et al., 1996), Dale-Chall adaptado, Gunning Fog e os índices estatísticos de Brunet e Honoré.
+    representativeSlugs:
+      - flesch
+      - brunet
+      - honore
+      - dalechall_adapted
+      - gunning_fox

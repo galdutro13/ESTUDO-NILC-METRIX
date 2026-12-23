@@ -1,0 +1,160 @@
+id: ttr
+status: published
+difficulty: introductory
+scaleDirection: higher-more-complex
+tags:
+  - diversidade-lexical
+  - sensivel-ao-tamanho-do-texto
+  - divergencia-doc-codigo
+  - mattr
+
+audit:
+  officialSlug: ttr
+  officialNameEn: Type-Token Ratio (implemented as MATTR w=100)
+  officialNamePt: Razão Type-Token (TTR / MATTR no código)
+  officialCategoryId: diversidade-lexical
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/tokens.py
+    symbolName: TypeTokenRatio
+    lineRange: [142, 196]
+  paperCitation: Templin (1957); Covington & McFall (2010 — MATTR); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Achado crucial da auditoria do código-fonte: embora a documentação oficial (`metrixdoc.html` e docstring de `tokens.py`) descreva TTR clássico (V / N), as linhas 188–195 de `tokens.py` comentaram V / N e delegaram o cálculo para `rp.mattr(tokens, w=100)` (`resource_pool.py:567-602`). Para textos com até 100 palavras, MATTR(100) coincide exatamente com V / N; acima de 100 palavras, os valores divergem radicalmente!
+  codeHighlightPt: >-
+    Em `tokens.py:194-195`, `TypeTokenRatio` normaliza os tokens para minúsculas sem lematizar e chama `rp.mattr(tokens)` com janela deslizante padrão `w = 100` (`resource_pool.py:567`).
+
+intuition:
+  oneLinerPt: >-
+    Mede a fração de palavras distintas (*types*) em relação ao total de ocorrências (*tokens*), indicando quanta variedade lexical — ou repetição — o texto apresenta.
+  bodyMarkdownPt: >-
+    Imagine percorrer um texto marcando cada palavra que aparece pela primeira vez. Se um trecho de 40 palavras usa 36 formas distintas, sua riqueza vocabular superficial é alta ($36/40 = 0{,}90$). Se ele repete insistentemente os mesmos termos, a razão cai ($20/40 = 0{,}50$).
+
+    Porém, a **TTR clássica ($V/N$) esconde um dos vieses estatísticos mais famosos da Linguística de Corpus**: como o número de palavras funcionais (*de, a, o, que, e*) se esgota rapidamente e o vocabulário cresce em ritmo sublinear (Lei de Heaps), **textos mais longos quase sempre têm TTR clássica menor** do que textos curtos — mesmo escritos pelo mesmo autor. Para neutralizar esse viés, o código atual do NILC-Metrix implementa a **MATTR** (*Moving-Average Type-Token Ratio*) com janela deslizante de 100 tokens.
+  cognitiveMechanismPt: >-
+    Maior diversidade lexical exige acesso a um léxico mental mais amplo e reduz a redundância referencial; inversamente, repetição lexical controlada tende a facilitar o acompanhamento temático por leitores iniciantes.
+  interpretationBands:
+    - rangeLabel: "< 0,55"
+      meaningPt: "Alta repetição lexical (típico de textos didáticos controlados ou discurso muito repetitivo)"
+      tone: low
+    - rangeLabel: "0,55 – 0,75"
+      meaningPt: "Diversidade moderada (narrativas e artigos informativos equilibrados)"
+      tone: mid
+    - rangeLabel: "> 0,75"
+      meaningPt: "Alta variedade de formas lexicais na janela observada (maior demanda lexical)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{TTR}_{\\text{clássica}} = \\frac{V}{N} \\qquad \\text{MATTR}_{w} = \\frac{1}{N - w + 1} \\sum_{i=1}^{N - w + 1} \\frac{V(t_i \\dots t_{i+w-1})}{w}"
+  variables:
+    - symbolLatex: "N"
+      namePt: "Total de tokens"
+      descriptionPt: "Todas as ocorrências de palavras em minúsculas (`[w.lower() for w in rp.all_words(t)]`), mantendo repetições."
+    - symbolLatex: "V"
+      namePt: "Total de types"
+      descriptionPt: "Número de formas ortográficas distintas sem lematização (ex.: 'casa' e 'casas' contam como 2 types)."
+    - symbolLatex: "w"
+      namePt: "Tamanho da janela móvel"
+      descriptionPt: "Fixado em `w = 100` em `resource_pool.py:567`. Se N <= 100, define-se w = N e a MATTR degenera na TTR clássica."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Extrair palavras sem pontuação e converter para minúsculas"
+      detailPt: "Obtém a sequência ordenada de N tokens ignorando pontuação, sem lematização."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Identificar formas inéditas (types) vs. repetições"
+      detailPt: "Cada palavra vista pela primeira vez dentro da janela incrementa V; reocorrências incrementam apenas N."
+      highlightSelector: types
+    - stepNumber: 3
+      titlePt: "Deslizar a janela de w = 100 tokens (quando N > 100)"
+      detailPt: "A cada passo p, remove o token que saiu à esquerda, adiciona o novo à direita e registra V_janela / w."
+      highlightSelector: window
+    - stepNumber: 4
+      titlePt: "Calcular a média das janelas"
+      detailPt: "A média aritmética das TTRs de todas as (N - w + 1) janelas resulta no valor oficial retornado como `ttr`."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Transporte público e mobilidade urbana"
+  controlNotePt: >-
+    Os dois textos possuem exatamente o mesmo comprimento (~50 palavras) e discutem o mesmo tema (ônibus e trânsito na cidade), isolando a diversidade lexical sem confundir com diferença de tamanho de texto.
+  samples:
+    - id: low
+      labelPt: "Texto A — Alta repetição lexical (Baixa TTR)"
+      domainPt: "Texto instrucional simples"
+      rawText: "O ônibus passa na rua principal. O ônibus leva muita gente para o trabalho e o ônibus leva gente para a escola. Quando o ônibus atrasa, muita gente espera na rua e muita gente chega tarde no trabalho. Um ônibus rápido ajuda muita gente na cidade."
+      deltaNotePt: "Repetição deliberada de 'ônibus', 'muita', 'gente', 'rua' e 'trabalho' reduz a proporção de types."
+    - id: high
+      labelPt: "Texto B — Alta variedade lexical (Alta TTR)"
+      domainPt: "Artigo de planejamento urbano"
+      rawText: "Corredores exclusivos aceleram coletivos metropolitanos durante horários críticos. Passageiros economizam minutos preciosos, reduzindo atrasos profissionais, desgaste emocional e congestionamentos severos. Investimentos contínuos em infraestrutura viária, integração tarifária eficiente e sinalização inteligente transformam deslocamentos diários, promovendo cidades sustentáveis, acessíveis, produtivas e menos poluídas."
+      deltaNotePt: "Vocabulário diversificado quase sem repetição de palavras de conteúdo aproxima a TTR de 1,0."
+
+visualization:
+  primaryFamily: formula-lab
+  secondaryFamily: token-lens
+  interactivePreset: ttr-length-bias
+  controls:
+    - id: prefixN
+      labelPt: "Tamanho do recorte do texto (N tokens)"
+      kind: slider
+      min: 20
+      max: 300
+      step: 10
+      defaultValue: 180
+      pedagogicalPromptPt: "Arraste N de 20 até 300 sobre o mesmo texto contínuo e compare o colapso da TTR clássica com a estabilidade da MATTR (w=100)."
+    - id: windowW
+      labelPt: "Janela da MATTR (w)"
+      kind: slider
+      min: 20
+      max: 120
+      step: 10
+      defaultValue: 100
+      pedagogicalPromptPt: "No NILC-Metrix oficial, w = 100. Observe como janelas menores produzem escores sistematicamente maiores."
+  guidedExperimentPt: >-
+    Arraste o tamanho do texto (N) de 30 até 300 palavras: a curva da TTR clássica cai continuamente mesmo mantendo a mesma densidade estilística, enquanto a curva MATTR (usada no código oficial do NILC-Metrix) estabiliza assim que N ultrapassa a janela w = 100!
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de riqueza vocabular em redações escolares e corpora de desenvolvimento linguístico."
+    - "Triagem em estudos clínicos de linguagem (como o Coh-Metrix-Dementia, origem direta deste módulo do NILC-Metrix), onde redução vocabular pode sinalizar declínio cognitivo."
+    - "Diagnóstico de simplificação lexical: versões simplificadas tendem a repetir termos-chave para apoiar a coesão."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Viés severo de comprimento na TTR clássica — e o limiar N = 100 na MATTR"
+      explanationMarkdownPt: >-
+        Na TTR clássica ($V/N$), comparar um texto de 60 palavras com um de 600 é metodologicamente inválido. No NILC-Metrix, o uso de `MATTR(w=100)` mitiga o problema para textos acima de 100 palavras, mas **textos menores que 100 palavras continuam sofrendo o viés de tamanho**, porque `w` é reduzido para `N` (`if w > n: w = n`).
+    - kind: parser-limitation
+      titlePt: "Ausência de lematização penaliza a morfologia rica do português"
+      explanationMarkdownPt: >-
+        Como `tokens.py` não lematiza, flexões de gênero, número e tempo verbal (*falar, falou, falava, falamos*) são contadas como *types* independentes. Em português — língua morfologicamente rica — isso inflaciona artificialmente a TTR em comparação ao inglês.
+    - kind: surface-illusion
+      titlePt: "Divergência silenciosa entre documentação e código-fonte"
+      explanationMarkdownPt: >-
+        A documentação textual (`metrixdoc.html`) ainda descreve o cálculo como `types / tokens`, mas a implementação ativa calcula MATTR. Relatar a fórmula errada em um artigo científico sem auditar o código compromete a reprodutibilidade.
+  whenNotToUsePt: >-
+    Evite comparar `ttr` diretamente entre textos muito curtos ($N < 100$) de tamanhos diferentes ou entre gêneros com proporções muito distintas de palavras funcionais; prefira combinar com `brunet`, `honore` ou métricas específicas de palavras de conteúdo (`content_word_diversity`).
+
+relations:
+  - targetMetricId: brunet
+    type: contrasts-with
+    rationalePt: "O Índice de Brunet tenta corrigir o viés de extensão por transformação exponencial, sem janela móvel."
+  - targetMetricId: content_density
+    type: complements
+    rationalePt: "TTR considera todas as palavras (incluindo artigos e preposições), enquanto content_density separa o peso das classes abertas e fechadas."
+  - targetMetricId: adj_arg_ovl
+    type: contrasts-with
+    rationalePt: "Repetir referentes aumenta a coesão referencial (adj_arg_ovl), mas inevitavelmente reduz a diversidade lexical (ttr)."
+
+benchmarkIds:
+  - dialogo_travessao
+  - bone_uniforme
+  - cartomante_enredo
+  - alienista_enredo

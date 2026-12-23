@@ -1,0 +1,192 @@
+id: content_words_ambiguity
+status: published
+difficulty: intermediate
+scaleDirection: contextual
+tags:
+  - informacoes-semanticas
+  - tep-2
+  - polissemia-inversa
+  - cobertura-oov
+
+audit:
+  officialSlug: content_words_ambiguity
+  officialNameEn: Content Words Ambiguity (TeP 2.0 senses)
+  officialNamePt: Ambiguidade Média das Palavras de Conteúdo (TeP 2.0)
+  officialCategoryId: informacoes-semanticas
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: ContentWordsAmbiguity
+    lineRange: [3517, 3586]
+  paperCitation: Maziero et al. (2008 — TeP 2.0); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - lemmatizer
+    - tep-thesaurus
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `guten.py:3566-3586`, o código consulta o número de sentidos (synsets) no **TeP 2.0** (*Thesaurus Eletrônico do Português*) separadamente por classe (`A`, `ADV` sem `PDEN`, `N`, `V`) via `get_meanings_count` (`ambiguity.py:48-74`) e divide pela quantidade de palavras efetivamente encontradas no TeP. Note nos *golden snapshots* o **paradoxo inverso**: textos difíceis têm *menos* ambiguidade lexical no TeP!
+  codeHighlightPt: >-
+    Em `guten.py:3571-3584`, `ContentWordsAmbiguity` exclui explicitamente palavras denotativas (`PDEN`) e calcula `(sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words` sobre lemas cobertos no TeP 2.0.
+
+intuition:
+  oneLinerPt: >-
+    Calcula o número médio de acepções (sentidos/synsets) que as palavras de conteúdo do texto possuem no **TeP 2.0** (*Thesaurus Eletrônico do Português*) — revelando um famoso paradoxo entre ambiguidade de dicionário e dificuldade real.
+  bodyMarkdownPt: >-
+    À primeira vista, parece óbvio supor que um texto cheio de palavras "ambíguas" (com muitos sentidos possíveis no dicionário) seja mais difícil de ler. **Contudo, os dados reais do NILC-Metrix mostram quase sempre o oposto!**
+
+    Pela **Lei de Zipf do significado**, as palavras mais frequentes, cotidianas e precocemente adquiridas da língua — como os verbos *ser* (12 sentidos no TeP), *pegar* (17 sentidos), *dar*, *fazer*, *passar* e substantivos comuns como *prova* (9 sentidos) ou *ponto* — acumulam dezenas de acepções. Já termos científicos e técnicos difíceis (*circadiano, linfócito, ecocardiograma, prognóstico*) costumam ser **monossêmicos** (1 único sentido preciso) ou sequer constam no TeP! Por isso, nos *golden snapshots* oficiais, `nobel_circadiano` marca apenas **`2,27` sentidos/palavra**, enquanto `dialogo_travessao` (`4,82`) e `macacos_rapel` (`5,28`) têm mais que o dobro!
+  cognitiveMechanismPt: >-
+    Distingue **ambiguidade computacional fora de contexto** (número de entradas em um dicionário eletrônico) de **ambiguidade psicolinguística real** (que humanos resolvem instantaneamente pelo contexto frasal). Palavras polissêmicas comuns tendem a acelerar — e não retardar — o acesso lexical.
+  interpretationBands:
+    - rangeLabel: "< 3,2 sentidos"
+      meaningPt: "Vocabulário mais específico/técnico e monossêmico (frequentemente associado a textos mais complexos!)"
+      tone: high
+    - rangeLabel: "3,2 – 4,5 sentidos"
+      meaningPt: "Equilíbrio entre léxico específico e palavras cotidianas polissêmicas"
+      tone: mid
+    - rangeLabel: "> 4,5 sentidos"
+      meaningPt: "Predomínio de verbos leves e vocabulário cotidiano altamente polissêmico (diálogos e prosa simples)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{content\\_words\\_ambiguity} = \\frac{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\sum_{w \\in W_c^{\\text{TeP}}} \\text{sentidos}_{\\text{TeP}}(\\text{lema}(w),\\, c)}{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\left|W_c^{\\text{TeP}}\\right|}"
+  variables:
+    - symbolLatex: "W_c^{\\text{TeP}}"
+      namePt: "Palavras de classe c encontradas no TeP 2.0"
+      descriptionPt: "Apenas adjetivos (`A`), advérbios (`ADV`, excluindo `PDEN`), substantivos (`N`) e verbos (`V`) cujo lema DELAF existe no TeP."
+    - symbolLatex: "\\text{sentidos}_{\\text{TeP}}"
+      namePt: "Número de synsets no TeP 2.0"
+      descriptionPt: "Retornado por `db_helper.get_tep_words_count(stem, tep_tag)` (ex.: *ser* = 12, *pegar* = 17, *prova* = 9, *menino* = 1)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Separar palavras por classe (N, V, A, ADV sem PDEN)"
+      detailPt: "Executa `get_meanings_count` uma vez para cada uma das 4 classes de conteúdo."
+      highlightSelector: pos
+    - stepNumber: 2
+      titlePt: "Lematizar com DELAF e consultar contagem de synsets no TeP 2.0"
+      detailPt: "Falhas de POS ou lematização (como 'pego' não virar 'pegar' na docstring de guten.py:3562) excluem a palavra."
+      highlightSelector: lookup
+    - stepNumber: 3
+      titlePt: "Somar sentidos e dividir pelas palavras cobertas no TeP"
+      detailPt: "Retorna a média global de sentidos por palavra de conteúdo encontrada."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Avaliação clínica e rotina hospitalar"
+  controlNotePt: >-
+    Ambos os trechos descrevem uma consulta médica, ilustrando o paradoxo inverso da polissemia no TeP 2.0: o Texto A (acessível e cotidiano) usa verbos leves e substantivos muito polissêmicos (*dar, fazer, passar, pegar, caso, ponto* → alta ambiguidade média), enquanto o Texto B (médico-técnico) usa vocabulário preciso e monossêmico (*hipertensão, prognóstico, prescrição* → baixa ambiguidade média!).
+  samples:
+    - id: low
+      labelPt: "Texto A — Prosa cotidiana com verbos leves (ALTA ambiguidade no TeP: 8,53)"
+      domainPt: "Relato coloquial de consulta"
+      rawText: "O médico deu boa nota ao caso, fez um exame rápido, passou remédio forte e pediu para o paciente pegar a guia no ponto central."
+      deltaNotePt: "Verbos cotidianos ('dar', 'fazer', 'passar', 'pedir', 'pegar') e substantivos gerais ('caso', 'nota', 'ponto') disparam a média de sentidos no TeP!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O médico deu boa nota ao caso, fez um exame rápido, passou remédio forte e pediu para o paciente pegar a guia no ponto central."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "médico", lemma: "médico", pos: "N", isContentWord: true, lexiconScore: 2 }
+              - { id: 3, text: "deu", lemma: "dar", pos: "V", isContentWord: true, lexiconScore: 18 }
+              - { id: 4, text: "boa", lemma: "bom", pos: "ADJ", isContentWord: true, lexiconScore: 9 }
+              - { id: 5, text: "nota", lemma: "nota", pos: "N", isContentWord: true, lexiconScore: 8 }
+              - { id: 6, text: "ao", pos: "PREP+ART", isContentWord: false }
+              - { id: 7, text: "caso", lemma: "caso", pos: "N", isContentWord: true, lexiconScore: 7 }
+              - { id: 8, text: "fez", lemma: "fazer", pos: "V", isContentWord: true, lexiconScore: 16 }
+              - { id: 9, text: "um", pos: "ART", isContentWord: false }
+              - { id: 10, text: "exame", lemma: "exame", pos: "N", isContentWord: true, lexiconScore: 4 }
+              - { id: 11, text: "rápido", lemma: "rápido", pos: "ADJ", isContentWord: true, lexiconScore: 5 }
+              - { id: 12, text: "passou", lemma: "passar", pos: "V", isContentWord: true, lexiconScore: 15 }
+              - { id: 13, text: "remédio", lemma: "remédio", pos: "N", isContentWord: true, lexiconScore: 3 }
+              - { id: 14, text: "forte", lemma: "forte", pos: "ADJ", isContentWord: true, lexiconScore: 10 }
+              - { id: 15, text: "e", pos: "KC", isContentWord: false }
+              - { id: 16, text: "pediu", lemma: "pedir", pos: "V", isContentWord: true, lexiconScore: 6 }
+              - { id: 17, text: "para", pos: "PREP", isContentWord: false }
+              - { id: 18, text: "o", pos: "ART", isContentWord: false }
+              - { id: 19, text: "paciente", lemma: "paciente", pos: "N", isContentWord: true, lexiconScore: 2 }
+              - { id: 20, text: "pegar", lemma: "pegar", pos: "V", isContentWord: true, lexiconScore: 17 }
+              - { id: 21, text: "a", pos: "ART", isContentWord: false }
+              - { id: 22, text: "guia", lemma: "guia", pos: "N", isContentWord: true, lexiconScore: 7 }
+              - { id: 23, text: "no", pos: "PREP+ART", isContentWord: false }
+              - { id: 24, text: "ponto", lemma: "ponto", pos: "N", isContentWord: true, lexiconScore: 12 }
+              - { id: 25, text: "central", lemma: "central", pos: "ADJ", isContentWord: true, lexiconScore: 4 }
+    - id: high
+      labelPt: "Texto B — Laudo técnico monossêmico (BAIXA ambiguidade no TeP: 1,58)"
+      domainPt: "Laudo cardiológico especializado"
+      rawText: "O cardiologista diagnosticou hipertensão arterial persistente, solicitou ecocardiograma imediato, prescreveu anti-hipertensivo oral e detalhou prognóstico favorável."
+      deltaNotePt: "Termos técnicos raros possuem apenas 1 ou 2 sentidos no TeP (ou são OOV) — gerando escore de 'ambiguidade' baixíssimo apesar da alta dificuldade!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O cardiologista diagnosticou hipertensão arterial persistente, solicitou ecocardiograma imediato, prescreveu anti-hipertensivo oral e detalhou prognóstico favorável."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "cardiologista", lemma: "cardiologista", pos: "N", isContentWord: true, lexiconScore: 1 }
+              - { id: 3, text: "diagnosticou", lemma: "diagnosticar", pos: "V", isContentWord: true, lexiconScore: 1 }
+              - { id: 4, text: "hipertensão", lemma: "hipertensão", pos: "N", isContentWord: true, lexiconScore: 1 }
+              - { id: 5, text: "arterial", lemma: "arterial", pos: "ADJ", isContentWord: true, lexiconScore: 1 }
+              - { id: 6, text: "persistente", lemma: "persistente", pos: "ADJ", isContentWord: true, lexiconScore: 3 }
+              - { id: 7, text: "solicitou", lemma: "solicitar", pos: "V", isContentWord: true, lexiconScore: 2 }
+              - { id: 8, text: "ecocardiograma", lemma: "ecocardiograma", pos: "N", isContentWord: true, lexiconScore: null }
+              - { id: 9, text: "imediato", lemma: "imediato", pos: "ADJ", isContentWord: true, lexiconScore: 2 }
+              - { id: 10, text: "prescreveu", lemma: "prescrever", pos: "V", isContentWord: true, lexiconScore: 2 }
+              - { id: 11, text: "anti-hipertensivo", lemma: "anti-hipertensivo", pos: "N", isContentWord: true, lexiconScore: null }
+              - { id: 12, text: "oral", lemma: "oral", pos: "ADJ", isContentWord: true, lexiconScore: 1 }
+              - { id: 13, text: "e", pos: "KC", isContentWord: false }
+              - { id: 14, text: "detalhou", lemma: "detalhar", pos: "V", isContentWord: true, lexiconScore: 2 }
+              - { id: 15, text: "prognóstico", lemma: "prognóstico", pos: "N", isContentWord: true, lexiconScore: 1 }
+              - { id: 16, text: "favorável", lemma: "favorável", pos: "ADJ", isContentWord: true, lexiconScore: 2 }
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: tep-ambiguity-paradox
+  controls:
+    - id: excludeLightVerbs
+      labelPt: "Remover verbos leves hiperpolissêmicos ('dar', 'fazer', 'passar', 'pegar')"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Observe como apenas 4 verbos cotidianos são responsáveis por inflar dramaticamente a 'ambiguidade' do Texto A!"
+  guidedExperimentPt: >-
+    No Texto A (muito mais fácil para humanos!), a "ambiguidade" no TeP chega a **8,53 sentidos/palavra**, enquanto no laudo cardiológico técnico (Texto B) fica em **1,58**. Ative **"Remover verbos leves hiperpolissêmicos"** para ver o peso desproporcional de *dar, fazer, passar* e *pegar* — ilustrando a advertência oficial de `guten.py:3546-3547`: *"o que é ambíguo para a máquina não é necessariamente ambíguo para o ser humano"*.
+
+practicalImplications:
+  useCasesPt:
+    - "Feature auxiliar em modelos de aprendizado de máquina de complexidade (onde frequentemente atua com correlação *negativa* com dificuldade, funcionando como proxy indireto de vocabulário comum!)."
+    - "Diagnóstico de densidade de verbos leves vs. verbos específicos em redações e simplificação textual."
+    - "Estudo pedagógico essencial contra interpretações ingênuas baseadas apenas no nome de uma métrica ('ambiguity')."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Paradoxo inverso da polissemia (Lei de Zipf do significado)"
+      explanationMarkdownPt: >-
+        Interpretar valores altos de `content_words_ambiguity` como "texto difícil ou confuso" é um erro metodológico clássico: na prática, palavras simples e cotidianas acumulam muito mais synsets no TeP 2.0 do que termos científicos raros.
+    - kind: parser-limitation
+      titlePt: "Erros de POS/lematização eliminam palavras altamente polissêmicas"
+      explanationMarkdownPt: >-
+        Na própria docstring oficial (`guten.py:3559-3563`), a falha do tagger ao não lematizar *"pego"* como *"pegar"* (17 sentidos) derrubou o resultado do teste de `7,43` para `5,83`.
+    - kind: oov-coverage
+      titlePt: "Cobertura limitada do TeP 2.0 e ausência de desambiguação contextual (WSD)"
+      explanationMarkdownPt: >-
+        O cálculo nunca verifica se a frase gera ambiguidade real em contexto — apenas conta entradas estáticas no tesauro. Termos técnicos ausentes do TeP são omitidos do denominador.
+  whenNotToUsePt: >-
+    Nunca apresente `content_words_ambiguity` a leigos como medida de "ambiguidade de interpretação humana" ou "falta de clareza" sem explicar a forte correlação positiva com a frequência lexical (`cw_freq_brwac`).
+
+relations:
+  - targetMetricId: cw_freq_brwac
+    type: contrasts-with
+    rationalePt: "Nos 12 golden snapshots oficiais, textos com maior frequência Zipf tendem a apresentar maior content_words_ambiguity (palavras comuns são mais polissêmicas)."
+  - targetMetricId: concretude_mean
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem de nlpnet + lematização DELAF + cobertura de um léxico estático externo (TeP 2.0 vs. normas psicolinguísticas)."
+
+benchmarkIds:
+  - nobel_circadiano
+  - bone_uniforme
+  - pau_brasil
+  - dialogo_travessao
+  - macacos_rapel

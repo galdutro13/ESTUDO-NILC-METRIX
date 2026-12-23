@@ -1,0 +1,204 @@
+id: lsa_adj_mean
+status: published
+difficulty: advanced
+scaleDirection: higher-easier
+tags:
+  - coesao-semantica
+  - lsa-vetorial
+  - escala-invertida-complexidade
+  - cegueira-a-negacao
+
+audit:
+  officialSlug: lsa_adj_mean
+  officialNameEn: LSA Sentence Adjacent Mean
+  officialNamePt: Coesão Semântica LSA (Sentenças Adjacentes)
+  officialCategoryId: coesao-semantica
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/lsa.py
+    symbolName: LsaSentenceAdjacentMean
+    lineRange: [55, 96]
+  paperCitation: Landauer & Dumais (1997); Cunha (2015); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - lsa-embeddings
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      O espaço LSA oficial do NILC-Metrix foi treinado por SVD sobre 120.813.620 tokens de quatro corpora brasileiros (Wikipédia PT, PLN-BR, LácioWeb e Revista Pesquisa FAPESP). No laboratório interativo estático, os vetores semânticos são pré-projetados em um subespaço ilustrativo fiel à geometria do cosseno, enquanto os benchmarks oficiais em `golden_snapshots.json` exibem os escores exatos do modelo completo de 120M tokens.
+  codeHighlightPt: >-
+    Em `lsa.py:42-52, 87-95`, cada sentença em minúsculas é mapeada para um vetor denso `v = space.get_vector(s)` (combinação dos vetores LSA das palavras da frase) e calcula-se a média das similaridades do cosseno `compute_similarity(v1, v2)` entre todos os pares consecutivos `(s_i, s_{i+1})`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a proximidade semântica média entre sentenças vizinhas calculando o cosseno do ângulo entre seus vetores em um espaço de Análise Semântica Latente (LSA), mesmo quando nenhuma palavra se repete literalmente.
+  bodyMarkdownPt: >-
+    Vimos em `adj_arg_ovl` que trocar *"represa"* por *"reservatório"* e *"água"* por *"recurso hídrico"* derruba a coesão referencial a zero. A **Análise Semântica Latente (LSA)** supera essa barreira apoiando-se na hipótese distribucional: palavras que coocorrem em contextos parecidos em milhões de documentos (*médico, exame, hospital, diagnóstico, terapia*) apontam para direções próximas em um espaço vetorial de tópicos latentes (obtido por Decomposição em Valores Singulares — SVD).
+
+    Ao representar cada sentença como um vetor nesse espaço, o **cosseno do ângulo $\theta$** entre duas sentenças consecutivas varia de `0` (campos semânticos ortogonais, sem relação temática) até `1` (direções praticamente colineares, fortíssima continuidade temática). Valores mais altos indicam maior continuidade semântica local.
+  cognitiveMechanismPt: >-
+    Aproxima a coerência conceitual de fundo (ativação de redes semânticas e conhecimento de mundo compartilhado entre frases consecutivas), reduzindo a necessidade de reconstrução abrupta do modelo situacional.
+  interpretationBands:
+    - rangeLabel: "< 0,40"
+      meaningPt: "Baixa continuidade semântica adjacente (mudanças bruscas de tema ou frases muito curtas/idiomáticas)"
+      tone: high
+    - rangeLabel: "0,40 – 0,70"
+      meaningPt: "Continuidade temática moderada (prosa narrativa ou jornalística com progressão de subtópicos)"
+      tone: mid
+    - rangeLabel: "> 0,70"
+      meaningPt: "Alta densidade e continuidade temática local (textos focados no mesmo campo semântico)"
+      tone: low
+
+formalDefinition:
+  latexFormula: "\\text{lsa\\_adj\\_mean} = \\frac{1}{|S|-1} \\sum_{i=1}^{|S|-1} \\cos\\!\\left(\\vec{v}_{s_i},\\, \\vec{v}_{s_{i+1}}\\right) = \\frac{1}{|S|-1} \\sum_{i=1}^{|S|-1} \\frac{\\vec{v}_{s_i} \\cdot \\vec{v}_{s_{i+1}}}{\\|\\vec{v}_{s_i}\\|\\,\\|\\vec{v}_{s_{i+1}}\\|}"
+  variables:
+    - symbolLatex: "\\vec{v}_{s_i}"
+      namePt: "Vetor LSA da sentença i"
+      descriptionPt: "Projeção do saco de palavras (*bag-of-words*) da sentença $s_i$ no espaço reduzido por SVD (Wikipédia + PLN-BR + LácioWeb + FAPESP)."
+    - symbolLatex: "\\cos(\\vec{v}_{s_i}, \\vec{v}_{s_{i+1}})"
+      namePt: "Similaridade do cosseno"
+      descriptionPt: "Independe do comprimento dos vetores, medindo apenas o alinhamento angular entre os tópicos latentes das duas sentenças."
+    - symbolLatex: "|S| - 1"
+      namePt: "Total de pares de sentenças adjacentes"
+      descriptionPt: "Retorna `0` se o texto possuir apenas 1 sentença (`lsa.py:50-51`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Tokenizar sentenças em minúsculas"
+      detailPt: "Converte cada sentença em uma lista de tokens ignorando a ordem das palavras (bag-of-words)."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Projetar cada sentença no espaço LSA (SVD)"
+      detailPt: "Obtém o vetor denso `v_i` combinando os pesos TF-IDF/SVD das palavras conhecidas no modelo."
+      highlightSelector: projection
+    - stepNumber: 3
+      titlePt: "Calcular o cosseno entre cada par adjacente (S_i, S_{i+1})"
+      detailPt: "Computa o produto interno normalizado para cada transição vizinha (diagonal secundária da matriz)."
+      highlightSelector: matrix
+    - stepNumber: 4
+      titlePt: "Calcular a média das similaridades adjacentes"
+      detailPt: "Arredonda para 5 casas decimais (`round(..., 5)` em `lsa.py:52`)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Continuidade semântica vs. saltos temáticos desconexos"
+  controlNotePt: >-
+    Os dois textos contêm 4 sentenças de extensão comparável e quase nenhuma repetição literal de substantivos. O Texto A mantém todas as frases ancoradas no mesmo campo semântico (astronomia e observação espacial), gerando cossenos adjacentes altos; o Texto B salta entre quatro domínios desconexos (astronomia, culinária, direito tributário e música), derrubando a similaridade vetorial.
+  samples:
+    - id: low
+      labelPt: "Texto A — Alta continuidade semântica mesmo sem repetição literal"
+      domainPt: "Divulgação astronômica coesa"
+      rawText: "O telescópio espacial captou a luz de galáxias remotas. Astrônomos mediram o desvio espectral da radiação infravermelha. Os dados revelam estrelas jovens nascendo em nebulosas frias. Essa descoberta ajuda a datar a expansão inicial do universo."
+      deltaNotePt: "Mesmo sem repetir palavras-chave entre frases vizinhas, termos como 'telescópio', 'galáxias', 'astrônomos', 'estrelas', 'nebulosas' e 'universo' alinham os vetores em ângulo pequeno."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O telescópio espacial captou a luz de galáxias remotas."
+            tokens: []
+          - index: 1
+            text: "Astrônomos mediram o desvio espectral da radiação infravermelha."
+            tokens: []
+          - index: 2
+            text: "Os dados revelam estrelas jovens nascendo em nebulosas frias."
+            tokens: []
+          - index: 3
+            text: "Essa descoberta ajuda a datar a expansão inicial do universo."
+            tokens: []
+        semanticMatrix:
+          topicVectors:
+            - [0.91, 0.35, 0.18, 0.12]
+            - [0.76, 0.58, 0.25, 0.16]
+            - [0.87, 0.32, 0.34, 0.16]
+            - [0.72, 0.44, 0.49, 0.22]
+          projected2D:
+            - { sentenceIndex: 0, x: 0.93, y: 0.36 }
+            - { sentenceIndex: 1, x: 0.72, y: 0.69 }
+            - { sentenceIndex: 2, x: 0.88, y: 0.47 }
+            - { sentenceIndex: 3, x: 0.64, y: 0.77 }
+    - id: high
+      labelPt: "Texto B — Quebras temáticas abruptas (Baixa coesão LSA)"
+      domainPt: "Fragmentos sem continuidade temática"
+      rawText: "O telescópio espacial captou a luz de galáxias remotas. A receita tradicional leva manteiga fresca, fermento biológico e farinha peneirada. O tribunal superior revisou a alíquota do imposto municipal sobre serviços. O quarteto de cordas afinou os violinos antes do concerto."
+      deltaNotePt: "Vetores de astronomia, gastronomia, direito tributário e música apontam para direções quase ortogonais (ângulos próximos de 80°–88°)."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O telescópio espacial captou a luz de galáxias remotas."
+            tokens: []
+          - index: 1
+            text: "A receita tradicional leva manteiga fresca, fermento biológico e farinha peneirada."
+            tokens: []
+          - index: 2
+            text: "O tribunal superior revisou a alíquota do imposto municipal sobre serviços."
+            tokens: []
+          - index: 3
+            text: "O quarteto de cordas afinou os violinos antes do concerto."
+            tokens: []
+        semanticMatrix:
+          topicVectors:
+            - [0.95, 0.10, 0.08, 0.06]
+            - [0.09, 0.96, 0.05, 0.08]
+            - [0.07, 0.06, 0.97, 0.09]
+            - [0.10, 0.09, 0.08, 0.96]
+          projected2D:
+            - { sentenceIndex: 0, x: 0.95, y: 0.31 }
+            - { sentenceIndex: 1, x: -0.25, y: 0.97 }
+            - { sentenceIndex: 2, x: -0.94, y: -0.34 }
+            - { sentenceIndex: 3, x: 0.32, y: -0.95 }
+
+visualization:
+  primaryFamily: semantic-space-explorer
+  interactivePreset: lsa-cosine-negation-trap
+  controls:
+    - id: selectedPair
+      labelPt: "Inspecionar par de sentenças na matriz e no plano 2D"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Clique em qualquer célula da matriz sentença × sentença ou percorra os pares adjacentes para ver o ângulo θ entre os vetores."
+    - id: negationTrap
+      labelPt: "Ativar armadilha da negação e inversão lógica"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Substitui S2 por uma contradição direta de S1 ('O telescópio NÃO captou nenhuma luz de galáxias remotas') e observe o cosseno saltar para > 0,96!"
+  guidedExperimentPt: >-
+    Ative **"Ativar armadilha da negação e inversão lógica"**: como o LSA é um modelo *bag-of-words* sem sintaxe nem escopo de negação, duas frases **logicamente contraditórias** (*"A vacina reduziu os casos"* vs. *"A vacina não reduziu os casos"*) recebem similaridade quase perfeita (~0,97), provando que coesão vetorial LSA mede **proximidade de tópico**, não **consistência lógica**!
+
+practicalImplications:
+  useCasesPt:
+    - "Detecção de continuidade temática quando o autor utiliza rica variação lexical (superando o ponto cego de `adj_arg_ovl`)."
+    - "Análise de coerência global em redações, resumos e avaliações clínicas de discurso tangencial (ex.: estudos de esquizofrenia e demência)."
+    - "Combinação com `lsa_givenness_mean` (informação dada vs. nova) e `lsa_span_mean` (projeção no subespaço anterior)."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Cegueira total à negação, contradição e ordem das palavras"
+      explanationMarkdownPt: >-
+        Modelos LSA tratam a frase como um saco de palavras não ordenado. *"O cão mordeu o carteiro"*, *"O carteiro mordeu o cão"* e *"O cão não mordeu o carteiro"* geram vetores praticamente idênticos e cosseno próximo de `1,0`.
+    - kind: oov-coverage
+      titlePt: "Dependência temporal e temática do corpus de treinamento (120M tokens)"
+      explanationMarkdownPt: >-
+        O espaço LSA embutido no NILC-Metrix foi treinado antes de neologismos recentes (*COVID-19*, *Pix*, *LLM*, *chatbots*). Palavras fora do vocabulário do modelo não contribuem para o vetor da sentença; se uma frase tiver só palavras OOV, seu vetor vira nulo e o cosseno zera.
+    - kind: length-bias
+      titlePt: "Sentenças muito longas tendem a inflar o cosseno"
+      explanationMarkdownPt: >-
+        Ao somar muitos vetores de palavras numa sentença longa, o vetor resultante converge para a média do domínio, frequentemente elevando a similaridade aparente frente a diálogos curtos (note `pau_brasil_urbano`: 0,88 vs. `memorias_postumas_cap1`: 0,59).
+  whenNotToUsePt: >-
+    Não utilize `lsa_adj_mean` para verificar consistência factual, detecção de contradição lógica ou análise de textos dominados por gírias/neologismos pós-2015 ausentes do corpus de treinamento do NILC-Metrix.
+
+relations:
+  - targetMetricId: lsa_givenness_mean
+    type: complements
+    rationalePt: "Enquanto `lsa_adj_mean` compara apenas frases vizinhas $(S_{i-1}, S_i)$, `lsa_givenness_mean` mede a ancoragem de $S_i$ frente ao texto acumulado $S_1 \\dots S_{i-1}$."
+  - targetMetricId: adj_arg_ovl
+    type: contrasts-with
+    rationalePt: "LSA detecta elos entre sinônimos e campos semânticos ('galáxias' ↔ 'nebulosas') que escapam completamente à sobreposição lexical literal de `adj_arg_ovl`."
+  - targetMetricId: concretude_mean
+    type: complements
+    rationalePt: "Um texto pode ter altíssima coesão semântica LSA dentro de um campo puramente abstrato (baixa concretude)."
+
+benchmarkIds:
+  - memorias_postumas_cap1
+  - nobel_circadiano
+  - pau_brasil
+  - pau_brasil_urbano

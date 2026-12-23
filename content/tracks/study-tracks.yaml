@@ -1,0 +1,92 @@
+tracks:
+  - id: tamanho-do-texto-mente
+    titlePt: O Tamanho do Texto Mente?
+    subtitlePt: Legibilidade silábica vs. lexical (Flesch vs. Dale-Chall) e riqueza vocabular (TTR vs. Brunet vs. Honoré)
+    level: introductory
+    estimatedMinutes: 35
+    summaryPt: >-
+      Comece pelos índices mais populares de legibilidade e riqueza lexical e confronte os dois grandes duelos de superfície: contagem de sílabas vs. vocabulário familiar e extensão do texto vs. hapax legomena.
+    learningObjectivesPt:
+      - Compreender como outliers e falsas quebras em abreviações distorcem words_per_sentence.
+      - Confrontar Flesch PT-BR (sílabas) com Dale-Chall adaptado (lista Biderman + degrau descontínuo em PDW = 5%).
+      - Visualizar o colapso da TTR clássica, a janela MATTR (w = 100) do NILC-Metrix, a escala invertida de Brunet e o salto não-monotônico de Honoré em V1 = V.
+    metricIds:
+      - words_per_sentence
+      - flesch
+      - dalechall_adapted
+      - ttr
+      - brunet
+      - honore
+
+  - id: lexico-frequencia-ilusoes
+    titlePt: Léxicos, Frequência e Dupla Dissociação Cognitiva
+    subtitlePt: Biderman, gargalos raros no BrWaC, paradoxo da polissemia no TeP e Concretude vs. Idade de Aquisição
+    level: intermediate
+    estimatedMinutes: 40
+    summaryPt: >-
+      Compare os quatro grandes léxicos externos do NILC-Metrix, veja como min_cw_freq_brwac expõe gargalos ocultos pela média (amplificando OOV = 0) e explore a dupla dissociação entre concretude e idade de aquisição.
+    learningObjectivesPt:
+      - Ver como a lematização sem POS em simple_word_ratio apaga a dificuldade de flexões raras.
+      - Contrastar a média cw_freq_brwac com o gargalo sentencial min_cw_freq_brwac e a penalização OOV = 0.
+      - Entender o paradoxo inverso da polissemia em content_words_ambiguity (Lei de Zipf do significado no TeP 2.0).
+      - Explorar a dupla dissociação entre concretude_mean e idade_aquisicao_mean (abstratos precoces vs. concretos tardios).
+    metricIds:
+      - simple_word_ratio
+      - cw_freq_brwac
+      - min_cw_freq_brwac
+      - content_words_ambiguity
+      - concretude_mean
+      - idade_aquisicao_mean
+
+  - id: palavra-a-arvore-sintatica
+    titlePt: Da Palavra à Árvore Sintática
+    subtitlePt: Morfossintaxe do português, largura de NPs e o duelo clássico Yngve vs. Frazier
+    level: intermediate
+    estimatedMinutes: 40
+    summaryPt: >-
+      Avance da etiquetação morfossintática (pronomes e densidade de conteúdo) para sintagmas nominais e árvores de dependência e constituência, fechando com o confronto clássico entre memória top-down (Yngve) e abertura bottom-up max-trigram (Frazier).
+    learningObjectivesPt:
+      - Identificar a cegueira ao sujeito oculto (pro-drop) e a "a gente" em first_person_pronouns e o efeito de contrações em content_density.
+      - Comparar a largura dos sintagmas nominais de topo (mean_noun_phrase) com a soma de arcos em dep_distance.
+      - Confrontar Yngve (pilha top-down média por folha) com Frazier (abertura bottom-up no maior trigrama) sobre a mesma árvore de constituintes.
+    metricIds:
+      - first_person_pronouns
+      - content_density
+      - mean_noun_phrase
+      - dep_distance
+      - yngve
+      - frazier
+
+  - id: conectivos-logica-temporalidade
+    titlePt: Conectivos, Operadores Lógicos e Temporalidade
+    subtitlePt: Trade-off ignore_pos (conn_ratio vs. logic_operators) e fronteira Open-source vs. PALAVRAS
+    level: advanced
+    estimatedMinutes: 30
+    summaryPt: >-
+      Examine como escolhas de implementação de listas lexicais e parsers moldam métricas discursivas: alta revocação com falsos positivos (conn_ratio), filtro POS com bugs de tagset (logic_operators) e temporalidade via lista vs. parser PALAVRAS.
+    learningObjectivesPt:
+      - Contrastar ignore_pos=True em conn_ratio e tmp_pos_conn_ratio com ignore_pos=False em logic_operators.
+      - Auditar o impacto real dos bugs de macmorpho.py ('PROAJD' e locuções KS) na revocação de logic_operators.
+      - Compreender a fronteira entre as 154 métricas open-source e as 46 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity).
+    metricIds:
+      - conn_ratio
+      - logic_operators
+      - tmp_pos_conn_ratio
+      - verbal_time_moods_diversity
+
+  - id: o-que-faz-um-texto-coeso
+    titlePt: Coesão Referencial e Semântica Vetorial
+    subtitlePt: Forma exata vs. lemas DELAF (adj_arg_ovl vs. adj_stem_ovl) e vizinhança vs. histórico cumulativo LSA
+    level: advanced
+    estimatedMinutes: 35
+    summaryPt: >-
+      Feche os dois grandes pares dialéticos de coesão textual: veja até onde a lematização salva a sobreposição referencial antes de esbarrar em sinônimos, e compare similaridade local adjacente com givenness cumulativo no espaço LSA.
+    learningObjectivesPt:
+      - Verificar como adj_stem_ovl recupera conexões flexionadas invisíveis a adj_arg_ovl usando lematizador DELAF sem POS.
+      - Perceber por que sinônimos zeram ambas as métricas de sobreposição mas são preservados no espaço LSA.
+      - Contrastar transição adjacente (lsa_adj_mean) com progressão temática cumulativa (lsa_givenness_mean) e a cegueira compartilhada à negação.
+    metricIds:
+      - adj_arg_ovl
+      - adj_stem_ovl
+      - lsa_adj_mean
+      - lsa_givenness_mean

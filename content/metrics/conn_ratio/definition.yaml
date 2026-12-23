@@ -1,0 +1,248 @@
+id: conn_ratio
+status: published
+difficulty: intermediate
+scaleDirection: contextual
+tags:
+  - conectivos
+  - discurso
+  - sensivel-a-polissemia
+  - lista-lexical
+
+audit:
+  officialSlug: conn_ratio
+  officialNameEn: Connectives Ratio
+  officialNamePt: Proporção de Conectivos
+  officialCategoryId: conectivos
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/connectives.py
+    symbolName: ConnectivesRatio
+    lineRange: [106, 160]
+  paperCitation: Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - connective-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `connectives.py:154-155`, o cálculo chama explicitamente `count_occurrences_for_all(sent, connectives, ignore_pos=True)` sobre a tabela de conectivos no banco PostgreSQL. A flag `ignore_pos=True` é uma limitação documentada pelos próprios criadores: palavras homógrafas (ex.: 'como' verbo vs. conjunção; 'se' pronome reflexivo vs. condicional) são contabilizadas pela forma superficial.
+  codeHighlightPt: >-
+    Em `connectives.py:152-159`, a métrica soma todas as ocorrências da lista oficial de conectivos (aditivos, temporais, causais e lógicos, positivos e negativos) em cada sentença, ignorando POS, e divide por `len(rp.all_words(t))`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a proporção de conectivos discursivos (como *e, mas, porque, embora, portanto, enquanto*) em relação ao total de palavras do texto.
+  bodyMarkdownPt: >-
+    Conectivos atuam como **placas de sinalização lógica e discursiva**: eles avisam ao leitor se a próxima ideia soma evidências (*além disso*), contrasta argumentos (*entretanto*), explica causas (*porque*) ou ordena eventos no tempo (*enquanto isso*).
+
+    A relação entre `conn_ratio` e complexidade textual é **contextual e não-monotônica** (fato ressaltado explicitamente na docstring oficial do NILC-Metrix!). Por um lado, explicitar relações lógicas ajuda leitores com menor conhecimento prévio; por outro, textos argumentativos complexos acumulam muitos conectivos adversativos, concessivos e causais para encadear orações subordinadas.
+  cognitiveMechanismPt: >-
+    Reduz a carga inferencial quando sinaliza explicitamente relações causais/temporais entre proposições, mas a presença massiva de conectivos negativos/concessivos (*todavia, embora, contudo*) sinaliza arquiteturas argumentativas que exigem revisão de expectativas.
+  interpretationBands:
+    - rangeLabel: "< 0,05"
+      meaningPt: "Baixa sinalização explícita (frases justapostas ou estilo descritivo simples)"
+      tone: low
+    - rangeLabel: "0,05 – 0,11"
+      meaningPt: "Faixa típica de textos jornalísticos e narrativos em português"
+      tone: mid
+    - rangeLabel: "> 0,11"
+      meaningPt: "Alta densidade de conectivos (argumentação encadeada ou alta frequência de 'e/como/se')"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{conn\\_ratio} = \\frac{\\sum_{s \\in S} \\text{count}_{\\text{lista}}(s,\\, \\mathcal{C}_{\\text{PT}})}{W}"
+  variables:
+    - symbolLatex: "\\mathcal{C}_{\\text{PT}}"
+      namePt: "Léxico oficial de conectivos do NILC-Metrix"
+      descriptionPt: "Tabela de conectivos uni e multipalavra classificados em 4 funções (aditivo, temporal, causal, lógico) × 2 polaridades (positivo/negativo)."
+    - symbolLatex: "\\text{count}_{\\text{lista}}"
+      namePt: "Casamento lexical com `ignore_pos=True`"
+      descriptionPt: "Conta correspondências exatas de tokens ou n-gramas na sentença sem desambiguação morfossintática."
+    - symbolLatex: "W"
+      namePt: "Total de palavras do texto"
+      descriptionPt: "Número de tokens não-pontuação (`len(rp.all_words(t))`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Carregar a lista oficial de conectivos uni e multipalavra"
+      detailPt: "Inclui itens simples ('e', 'mas', 'se', 'embora') e expressões ('além disso', 'até que', 'para isso')."
+      highlightSelector: lexicon
+    - stepNumber: 2
+      titlePt: "Varrer cada sentença buscando correspondências (`ignore_pos=True`)"
+      detailPt: "Identifica ocorrências sem verificar a etiqueta POS — gerando possíveis falsos positivos em homógrafos."
+      highlightSelector: connectives
+    - stepNumber: 3
+      titlePt: "Dividir a soma de ocorrências pelo total de palavras W"
+      detailPt: "Retorna a proporção global no intervalo [0, 1]."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Uso de inteligência artificial em triagem médica"
+  controlNotePt: >-
+    Os dois textos discutem a mesma aplicação clínica em ~42 palavras: o Texto A justapõe afirmações curtas sem sinalizar explicitamente causa ou concessão, enquanto o Texto B explicita encadeamento concessivo, causal, temporal e conclusivo.
+  samples:
+    - id: low
+      labelPt: "Texto A — Prosa justaposta com poucos conectivos"
+      domainPt: "Nota informativa breve"
+      rawText: "O hospital instalou um novo algoritmo de triagem. O programa analisa radiografias torácicas em poucos segundos. Os médicos revisam todos os exames suspeitos. O atendimento ficou mais ágil nos plantões noturnos. A equipe reduziu filas na emergência."
+      deltaNotePt: "Zero conectivos explícitos: todas as relações causais e temporais ficam implícitas na ordem das frases."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O hospital instalou um novo algoritmo de triagem."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", highlightTag: "other" }
+              - { id: 2, text: "hospital", pos: "N", highlightTag: "other" }
+              - { id: 3, text: "instalou", pos: "V", highlightTag: "other" }
+              - { id: 4, text: "um", pos: "ART", highlightTag: "other" }
+              - { id: 5, text: "novo", pos: "ADJ", highlightTag: "other" }
+              - { id: 6, text: "algoritmo", pos: "N", highlightTag: "other" }
+              - { id: 7, text: "de", pos: "PREP", highlightTag: "other" }
+              - { id: 8, text: "triagem", pos: "N", highlightTag: "other" }
+          - index: 1
+            text: "O programa analisa radiografias torácicas em poucos segundos."
+            tokens:
+              - { id: 9, text: "O", pos: "ART", highlightTag: "other" }
+              - { id: 10, text: "programa", pos: "N", highlightTag: "other" }
+              - { id: 11, text: "analisa", pos: "V", highlightTag: "other" }
+              - { id: 12, text: "radiografias", pos: "N", highlightTag: "other" }
+              - { id: 13, text: "torácicas", pos: "ADJ", highlightTag: "other" }
+              - { id: 14, text: "em", pos: "PREP", highlightTag: "other" }
+              - { id: 15, text: "poucos", pos: "PROADJ", highlightTag: "other" }
+              - { id: 16, text: "segundos", pos: "N", highlightTag: "other" }
+          - index: 2
+            text: "Os médicos revisam todos os exames suspeitos."
+            tokens:
+              - { id: 17, text: "Os", pos: "ART", highlightTag: "other" }
+              - { id: 18, text: "médicos", pos: "N", highlightTag: "other" }
+              - { id: 19, text: "revisam", pos: "V", highlightTag: "other" }
+              - { id: 20, text: "todos", pos: "PROADJ", highlightTag: "other" }
+              - { id: 21, text: "os", pos: "ART", highlightTag: "other" }
+              - { id: 22, text: "exames", pos: "N", highlightTag: "other" }
+              - { id: 23, text: "suspeitos", pos: "ADJ", highlightTag: "other" }
+          - index: 3
+            text: "O atendimento ficou mais ágil nos plantões noturnos."
+            tokens:
+              - { id: 24, text: "O", pos: "ART", highlightTag: "other" }
+              - { id: 25, text: "atendimento", pos: "N", highlightTag: "other" }
+              - { id: 26, text: "ficou", pos: "V", highlightTag: "other" }
+              - { id: 27, text: "mais", pos: "ADV", highlightTag: "other" }
+              - { id: 28, text: "ágil", pos: "ADJ", highlightTag: "other" }
+              - { id: 29, text: "nos", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 30, text: "plantões", pos: "N", highlightTag: "other" }
+              - { id: 31, text: "noturnos", pos: "ADJ", highlightTag: "other" }
+          - index: 4
+            text: "A equipe reduziu filas na emergência."
+            tokens:
+              - { id: 32, text: "A", pos: "ART", highlightTag: "other" }
+              - { id: 33, text: "equipe", pos: "N", highlightTag: "other" }
+              - { id: 34, text: "reduziu", pos: "V", highlightTag: "other" }
+              - { id: 35, text: "filas", pos: "N", highlightTag: "other" }
+              - { id: 36, text: "na", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 37, text: "emergência", pos: "N", highlightTag: "other" }
+    - id: high
+      labelPt: "Texto B — Argumentação densamente sinalizada por conectivos"
+      domainPt: "Editorial técnico-científico"
+      rawText: "Embora o algoritmo acelere a triagem e identifique anomalias rapidamente, os médicos ainda revisam cada exame, porque falsos positivos ocorrem; portanto, enquanto o sistema apoia a decisão, a responsabilidade clínica permanece humana, mas as filas diminuem."
+      deltaNotePt: "Seis conectivos explícitos (6/36 = 0,167) cobrindo concessão ('Embora'), adição ('e'), causa ('porque'), conclusão ('portanto'), tempo ('enquanto') e contraste ('mas')."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Embora o algoritmo acelere a triagem e identifique anomalias rapidamente, os médicos ainda revisam cada exame, porque falsos positivos ocorrem; portanto, enquanto o sistema apoia a decisão, a responsabilidade clínica permanece humana, mas as filas diminuem."
+            tokens:
+              - { id: 1, text: "Embora", pos: "KS", highlightTag: "conn-neg" }
+              - { id: 2, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 3, text: "algoritmo", pos: "N", highlightTag: "other" }
+              - { id: 4, text: "acelere", pos: "V", highlightTag: "other" }
+              - { id: 5, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 6, text: "triagem", pos: "N", highlightTag: "other" }
+              - { id: 7, text: "e", pos: "KC", highlightTag: "conn-pos" }
+              - { id: 8, text: "identifique", pos: "V", highlightTag: "other" }
+              - { id: 9, text: "anomalias", pos: "N", highlightTag: "other" }
+              - { id: 10, text: "rapidamente", pos: "ADV", highlightTag: "other" }
+              - { id: 11, text: "os", pos: "ART", highlightTag: "other" }
+              - { id: 12, text: "médicos", pos: "N", highlightTag: "other" }
+              - { id: 13, text: "ainda", pos: "ADV", highlightTag: "other" }
+              - { id: 14, text: "revisam", pos: "V", highlightTag: "other" }
+              - { id: 15, text: "cada", pos: "PROADJ", highlightTag: "other" }
+              - { id: 16, text: "exame", pos: "N", highlightTag: "other" }
+              - { id: 17, text: "porque", pos: "KS", highlightTag: "conn-cau" }
+              - { id: 18, text: "falsos", pos: "ADJ", highlightTag: "other" }
+              - { id: 19, text: "positivos", pos: "N", highlightTag: "other" }
+              - { id: 20, text: "ocorrem", pos: "V", highlightTag: "other" }
+              - { id: 21, text: "portanto", pos: "KC", highlightTag: "conn-log" }
+              - { id: 22, text: "enquanto", pos: "KS", highlightTag: "conn-tmp" }
+              - { id: 23, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 24, text: "sistema", pos: "N", highlightTag: "other" }
+              - { id: 25, text: "apoia", pos: "V", highlightTag: "other" }
+              - { id: 26, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 27, text: "decisão", pos: "N", highlightTag: "other" }
+              - { id: 28, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 29, text: "responsabilidade", pos: "N", highlightTag: "other" }
+              - { id: 30, text: "clínica", pos: "ADJ", highlightTag: "other" }
+              - { id: 31, text: "permanece", pos: "V", highlightTag: "other" }
+              - { id: 32, text: "humana", pos: "ADJ", highlightTag: "other" }
+              - { id: 33, text: "mas", pos: "KC", highlightTag: "conn-neg" }
+              - { id: 34, text: "as", pos: "ART", highlightTag: "other" }
+              - { id: 35, text: "filas", pos: "N", highlightTag: "other" }
+              - { id: 36, text: "diminuem", pos: "V", highlightTag: "other" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: connectives-ambiguity
+  controls:
+    - id: playback
+      labelPt: "Inspecionar conectivos no texto"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Percorra cada conectivo e observe sua função discursiva (aditivo, causal, lógico, temporal, adversativo)."
+    - id: showPolysemyTrap
+      labelPt: "Testar frase ambígua com ignore_pos=True"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Ative para ver como 'Eu como pouco e ele se queixa' gera falsos positivos para 'como' (verbo) e 'se' (pronome reflexivo) quando a busca ignora POS!"
+  guidedExperimentPt: >-
+    Ative o modo **"Testar frase ambígua com ignore_pos=True"**: observe que o algoritmo do NILC-Metrix marca *"como"* (verbo comer) e *"se"* (pronome reflexivo) como conectivos discursivos porque realiza casamento por lista de formas sem checar a etiqueta gramatical.
+
+practicalImplications:
+  useCasesPt:
+    - "Análise de estruturação argumentativa em redações (ex.: competência de coesão do ENEM)."
+    - "Diferenciação entre subtipos discursivos quando combinada com `add_neg_conn_ratio`, `cau_pos_conn_ratio` e `tmp_pos_conn_ratio`."
+    - "Estudo do efeito de explicitação de relações lógicas em adaptação didática."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Falsos positivos por `ignore_pos=True` em palavras polissêmicas"
+      explanationMarkdownPt: >-
+        Em português, formas frequentíssimas como *como* (verbo/preposição/conjunção), *se* (pronome apassivador/reflexivo/conjunção condicional) e *para* (verbo/preposição) geram ruído sistemático quando casadas apenas por lista superficial.
+    - kind: surface-illusion
+      titlePt: "Agregação cega de conectivos fáceis ('e') e complexos ('todavia')"
+      explanationMarkdownPt: >-
+        A métrica `conn_ratio` soma no mesmo balde uma criança escrevendo *"aí ele foi e caiu e chorou"* e um jurista usando *"conquanto, outrossim, todavia"*. Por isso, o NILC-Metrix oferece subcategorias de polaridade e `easy_conjunctions_ratio` vs. `hard_conjunctions_ratio`.
+    - kind: genre-sensitivity
+      titlePt: "Direção ambígua frente à complexidade textual"
+      explanationMarkdownPt: >-
+        Mais conectivos não significa automaticamente "mais fácil" nem "mais difícil": o efeito depende do tipo de conectivo e do conhecimento prévio do leitor (fenômeno conhecido como *reverse cohesion effect*).
+  whenNotToUsePt: >-
+    Não use `conn_ratio` agregada como indicador único de qualidade argumentativa ou dificuldade de leitura; sempre desagregue entre conectivos aditivos básicos (`e`) e conectivos concessivos/causais/adversativos.
+
+relations:
+  - targetMetricId: logic_operators
+    type: contrasts-with
+    rationalePt: "`conn_ratio` usa `ignore_pos=True` (alta revocação e falsos positivos em 'se'/'como'), enquanto `logic_operators` usa `ignore_pos=False` (precisão maior em tokens simples, mas sujeito aos bugs de `macmorpho.py`)."
+  - targetMetricId: tmp_pos_conn_ratio
+    type: complements
+    rationalePt: "tmp_pos_conn_ratio isola o subconjunto temporal positivo dentro do total agregado de conectivos."
+  - targetMetricId: adj_arg_ovl
+    type: complements
+    rationalePt: "Enquanto `conn_ratio` captura coesão sequencial/discursiva, `adj_arg_ovl` mede coesão referencial por repetição de entidades."
+  - targetMetricId: content_density
+    type: shares-parser-risk
+    rationalePt: "Conectivos pertencem às palavras funcionais; textos com alto `conn_ratio` tendem a exibir menor `content_density`."
+
+benchmarkIds:
+  - pau_brasil
+  - pau_brasil_urbano
+  - bone_uniforme
+  - alienista_enredo

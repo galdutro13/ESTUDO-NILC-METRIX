@@ -1,0 +1,219 @@
+id: yngve
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - complexidade-sintatica
+  - parser-constituencia
+  - memoria-operacional
+  - sensivel-a-erros-de-parser
+
+audit:
+  officialSlug: yngve
+  officialNameEn: Yngve Syntactic Complexity
+  officialNamePt: Complexidade Sintática de Yngve
+  officialCategoryId: complexidade-sintatica
+  axisId: morphosyntax-syntax
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/syntax.py
+    symbolName: YngveComplexity
+    lineRange: [27, 100]
+  paperCitation: Yngve (1960); Roark et al. (2007); Cunha (2015); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - constituency-parser
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      O algoritmo oficial (`syntax.py:85-98`) inverte os filhos de cada nó da árvore de constituintes do LX-Parser (`reverse_tree`), soma os índices do caminho da raiz até cada folha (`sum(tree.leaf_treeposition(i))`), tira a média por palavra na sentença e, por fim, a média entre as sentenças. Árvores mais binárias vs. mais planas (flat) alteram diretamente a magnitude de Yngve.
+  codeHighlightPt: >-
+    Em `syntax.py:86-96`, `reverse_tree(tree)` reordena os filhos da direita para a esquerda de modo que o filho mais à direita tenha índice `0`, o segundo `1`, o terceiro `2`, etc. Então `sum(tree.leaf_treeposition(i))` calcula em uma única linha a carga de pilha acumulada até a folha `i`.
+
+intuition:
+  oneLinerPt: >-
+    Quantifica o esforço de memória operacional exigido por uma árvore de constituintes ao medir o quanto a sentença se **ramifica para a esquerda**, empilhando promessas sintáticas ainda não fechadas.
+  bodyMarkdownPt: >-
+    Victor Yngve (1960) modelou a produção e a compreensão de sentenças como uma **pilha (*stack*) de expectativas sintáticas** lida de cima para baixo e da esquerda para a direita. Quando um constituinte se expande para a **direita** (*"O aluno leu o livro que o professor recomendou"*), o cérebro fecha uma estrutura antes de abrir a próxima — a pilha quase não cresce.
+
+    Quando a frase acumula modificadores, adjuntos ou orações subordinadas **antes** de fechar o núcleo principal (ramificação à esquerda, como *"Embora o tempo chuvoso atrasasse o voo, a equipe chegou"*), cada ramo pendente à direita permanece empilhado na memória de trabalho esperando conclusão. O índice de Yngve atribui peso `0` ao filho mais à direita, `1` ao anterior, `2` ao seguinte, e soma os pesos do caminho da raiz até cada palavra.
+  cognitiveMechanismPt: >-
+    Modela diretamente o tamanho médio da pilha de memória operacional necessária durante uma derivação *top-down* esquerda-direita de uma gramática livre de contexto (CFG).
+  interpretationBands:
+    - rangeLabel: "< 2,0"
+      meaningPt: "Árvores rasas ou fortemente ramificadas à direita (diálogos e frases simples)"
+      tone: low
+    - rangeLabel: "2,0 – 3,0"
+      meaningPt: "Complexidade estrutural moderada (narrativa e jornalismo padrão)"
+      tone: mid
+    - rangeLabel: "> 3,0"
+      meaningPt: "Forte ramificação à esquerda e/ou constituintes profundos (prosa científica/editorial densa)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{Yngve}(s) = \\frac{1}{|s|} \\sum_{w \\in s} \\sum_{v \\in \\text{caminho}(\\text{raiz} \\to w)} \\text{peso}_{\\text{dir}}(v), \\qquad \\text{Yngve}(T) = \\frac{1}{|S|} \\sum_{s \\in S} \\text{Yngve}(s)"
+  variables:
+    - symbolLatex: "\\text{peso}_{\\text{dir}}(v)"
+      namePt: "Peso de ramificação da direita para a esquerda"
+      descriptionPt: "0 para o filho mais à direita do nó pai, 1 para o penúltimo, 2 para o antepenúltimo, e assim por diante."
+    - symbolLatex: "\\text{caminho}(\\text{raiz} \\to w)"
+      namePt: "Caminho de nós não-terminais até a palavra w"
+      descriptionPt: "Equivalente a `tree.leaf_treeposition(i)` após `reverse_tree(tree)` no código do NILC-Metrix."
+    - symbolLatex: "|s|"
+      namePt: "Número de folhas na árvore da sentença"
+      descriptionPt: "Inclui as folhas produzidas pelo parser de constituintes LX-Parser."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Gerar a árvore de constituintes (NP, VP, PP, S)"
+      detailPt: "O LX-Parser segmenta a sentença em sintagmas hierárquicos."
+      highlightSelector: tree
+    - stepNumber: 2
+      titlePt: "Numerar os filhos de cada nó da direita para a esquerda (0, 1, 2...)"
+      detailPt: "O ramo mais à direita recebe 0 (nada restante na pilha); ramos à esquerda acumulam +1, +2..."
+      highlightSelector: weights
+    - stepNumber: 3
+      titlePt: "Somar os pesos da raiz até cada palavra"
+      detailPt: "A soma obtida em cada folha representa quantos constituintes ainda aguardam resolução na pilha."
+      highlightSelector: leaves
+    - stepNumber: 4
+      titlePt: "Calcular a média por palavra e depois por sentença"
+      detailPt: "A complexidade do texto é a média aritmética dos índices de Yngve de todas as sentenças."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Anúncio de resultados científicos"
+  controlNotePt: >-
+    As duas sentenças possuem exatamente 6 palavras cada uma, mas diferem radicalmente na geometria da árvore: o Texto A é quase todo ramificado à direita (sujeito curto + predicado estendido à direita), enquanto o Texto B concentra ramificações à esquerda antes do verbo principal.
+  samples:
+    - id: low
+      labelPt: "Texto A — Ramificação à direita (Baixo Yngve)"
+      domainPt: "Estrutura canônica leve"
+      rawText: "Ana viu livros de ciência básica."
+      deltaNotePt: "Expansão progressiva para a direita mantém pesos 0 nos ramos profundos e pilha média baixa."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Ana viu livros de ciência básica."
+            tokens:
+              - { id: 1, text: "Ana", pos: "NPROP" }
+              - { id: 2, text: "viu", pos: "V" }
+              - { id: 3, text: "livros", pos: "N" }
+              - { id: 4, text: "de", pos: "PREP" }
+              - { id: 5, text: "ciência", pos: "N" }
+              - { id: 6, text: "básica", pos: "ADJ" }
+            constituencyTree:
+              label: "S"
+              children:
+                - label: "NP"
+                  children:
+                    - { label: "NPROP", word: "Ana" }
+                - label: "VP"
+                  children:
+                    - { label: "V", word: "viu" }
+                    - label: "NP"
+                      children:
+                        - { label: "N", word: "livros" }
+                        - label: "PP"
+                          children:
+                            - { label: "PREP", word: "de" }
+                            - label: "NP"
+                              children:
+                                - { label: "N", word: "ciência" }
+                                - { label: "ADJ", word: "básica" }
+    - id: high
+      labelPt: "Texto B — Ramificação à esquerda profunda (Alto Yngve)"
+      domainPt: "Sujeito complexo e adjunto anteposto"
+      rawText: "Ontem a nova diretora médica falou."
+      deltaNotePt: "Adjunto anteposto e sintagma nominal sujeito ramificado à esquerda antes do verbo aumentam a pilha acumulada."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Ontem a nova diretora médica falou."
+            tokens:
+              - { id: 1, text: "Ontem", pos: "ADV" }
+              - { id: 2, text: "a", pos: "ART" }
+              - { id: 3, text: "nova", pos: "ADJ" }
+              - { id: 4, text: "diretora", pos: "N" }
+              - { id: 5, text: "médica", pos: "ADJ" }
+              - { id: 6, text: "falou", pos: "V" }
+            constituencyTree:
+              label: "S"
+              children:
+                - label: "ADVP"
+                  children:
+                    - { label: "ADV", word: "Ontem" }
+                - label: "S'"
+                  children:
+                    - label: "NP"
+                      children:
+                        - label: "NP"
+                          children:
+                            - label: "DP"
+                              children:
+                                - { label: "ART", word: "a" }
+                                - { label: "ADJ", word: "nova" }
+                            - { label: "N", word: "diretora" }
+                        - { label: "ADJ", word: "médica" }
+                    - label: "VP"
+                      children:
+                        - { label: "V", word: "falou" }
+
+visualization:
+  primaryFamily: syntax-tree-explorer
+  interactivePreset: yngve-constituency-stack
+  controls:
+    - id: activeWordIndex
+      labelPt: "Percorrer derivação da pilha (palavra a palavra)"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Selecione cada folha da esquerda para a direita para ver o caminho destacado desde a raiz e a soma exata dos pesos de Yngve."
+    - id: showWeights
+      labelPt: "Exibir pesos de ramificação (0, 1, 2...)"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Observe que todo filho mais à direita recebe peso 0, enquanto irmãos à esquerda recebem 1, 2..."
+  guidedExperimentPt: >-
+    Percorra as folhas do Texto A e depois do Texto B com o controle passo a passo: observe que em ambos há **exatamente 6 palavras**, mas no Texto B os modificadores antes do verbo acumulam ramos com peso `1` e `2` desde o topo da árvore, elevando o escore médio de Yngve!
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação psicolinguística de carga de memória operacional em crianças, aprendizes de segunda língua e pacientes com declínio cognitivo (origem no Coh-Metrix-Dementia)."
+    - "Complemento estrutural a métricas de superfície: distingue frases curtas com sujeito/adjunto pesado de frases com mesma extensão em ordem leve."
+    - "Comparação histórica ou estilística de complexidade oracional (ex.: `memorias_postumas_cap1` vs. `bone_uniforme` nos golden snapshots)."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Forte dependência da binarização e do esquema do parser de constituintes"
+      explanationMarkdownPt: >-
+        Se um parser gera árvores *planas* (um nó `NP` com 4 filhos recebe pesos `3, 2, 1, 0`) em vez de árvores *binarizadas* (`1, 0` em níveis aninhados), o escore de Yngve muda completamente. Além disso, o `LX-Parser` foi treinado sobretudo em português europeu/jornalístico, sofrendo degradação em textos informais brasileiros.
+    - kind: surface-illusion
+      titlePt: "Assimetria direcional herdada da hipótese do inglês"
+      explanationMarkdownPt: >-
+        Yngve (1960) assumiu que ramificação à direita tem custo zero (o que funciona razoavelmente em línguas SVO como inglês e português), mas penaliza fortemente adjuntos iniciais naturais em português (*"Em 2024, segundo o relatório, ..."*).
+    - kind: parser-limitation
+      titlePt: "Inclusão de folhas de pontuação nas árvores do LX-Parser"
+      explanationMarkdownPt: >-
+        No código oficial (`syntax.py:88`), `tree.leaves()` inclui o nó de pontuação final como folha mais à direita (peso 0), reduzindo levemente a média por palavra em sentenças curtas.
+  whenNotToUsePt: >-
+    Evite comparar valores absolutos de `yngve` gerados por parsers de constituintes diferentes (ex.: LX-Parser vs. Berkeley Neural Parser vs. Stanza), pois a topologia da árvore (plana vs. binária) altera a escala numérica.
+
+relations:
+  - targetMetricId: frazier
+    type: contrasts-with
+    rationalePt: "Duelo clássico sobre a mesma árvore de constituintes: `yngve` mede memória *top-down* média por folha, enquanto `frazier` mede abertura *bottom-up* no maior trigrama."
+  - targetMetricId: dep_distance
+    type: contrasts-with
+    rationalePt: "Ambas medem carga sintática de memória operacional, mas `yngve` opera em árvores de constituintes (ramificação à esquerda) enquanto `dep_distance` soma distâncias lineares em árvores de dependência."
+  - targetMetricId: mean_noun_phrase
+    type: complements
+    rationalePt: "Ambas derivam das árvores de constituintes do LX-Parser: mean_noun_phrase mede a largura dos sintagmas nominais e yngve mede a profundidade à esquerda."
+  - targetMetricId: flesch
+    type: complements
+    rationalePt: "Duas frases de 6 palavras com mesmas sílabas têm Flesch idêntico, mas podem ter Yngve muito distintos."
+
+benchmarkIds:
+  - dialogo_travessao
+  - menino_colou
+  - nobel_circadiano
+  - bone_uniforme

@@ -1,0 +1,2602 @@
+{
+  "repository": "nilc-nlp/nilcmetrix",
+  "commitSha": "5416e430747530e0054a45259329a306d37c8b69",
+  "officialDocSource": "templates/metrixdoc.html",
+  "totalDocumentedMetrics": 200,
+  "metrics": [
+    {
+      "docIndex": 1,
+      "slug": "adj_arg_ovl",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Quantidade média de referentes que se repetem nos pares de sentenças adjacentes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/coref.py",
+        "symbolName": "AdjacentArgumentOverlap",
+        "classStartLine": 114,
+        "columnLine": 161
+      }
+    },
+    {
+      "docIndex": 2,
+      "slug": "adj_cw_ovl",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Quantidade média de palavras de conteúdo que se repetem nos pares de sentenças adjacentes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/coref.py",
+        "symbolName": "AdjacentContentWordOverlap",
+        "classStartLine": 325,
+        "columnLine": 372
+      }
+    },
+    {
+      "docIndex": 3,
+      "slug": "adj_stem_ovl",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Quantidade média de radicais de palavras de conteúdo que se repetem nos pares de sentenças adjacentes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/coref.py",
+        "symbolName": "AdjacentStemOverlap",
+        "classStartLine": 213,
+        "columnLine": 263
+      }
+    },
+    {
+      "docIndex": 4,
+      "slug": "arg_ovl",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Quantidade média de referentes que se repetem nos pares de sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/coref.py",
+        "symbolName": "ArgumentOverlap",
+        "classStartLine": 164,
+        "columnLine": 210
+      }
+    },
+    {
+      "docIndex": 5,
+      "slug": "stem_ovl",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Quantidade média de radicais de palavras de conteúdo que se repetem nos pares de sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/coref.py",
+        "symbolName": "StemOverlap",
+        "classStartLine": 269,
+        "columnLine": 319
+      }
+    },
+    {
+      "docIndex": 6,
+      "slug": "cross_entropy",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média da entropia cruzadas das sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/syntax.py",
+        "symbolName": "CrossEntropy",
+        "classStartLine": 258,
+        "columnLine": 271
+      }
+    },
+    {
+      "docIndex": 7,
+      "slug": "lsa_adj_mean",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média de similaridade entre pares de sentenças adjacentes no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSentenceAdjacentMean",
+        "classStartLine": 55,
+        "columnLine": 85
+      }
+    },
+    {
+      "docIndex": 8,
+      "slug": "lsa_adj_std",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Desvio padrão de similaridade entre pares de sentenças adjacentes no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSentenceAdjacentStd",
+        "classStartLine": 97,
+        "columnLine": 121
+      }
+    },
+    {
+      "docIndex": 9,
+      "slug": "lsa_all_mean",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média de similaridade entre todos os pares de sentenças no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSentenceAllMean",
+        "classStartLine": 133,
+        "columnLine": 157
+      }
+    },
+    {
+      "docIndex": 10,
+      "slug": "lsa_all_std",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Desvio padrão de similaridade entre todos os pares possíveis de sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSentenceAllStd",
+        "classStartLine": 169,
+        "columnLine": 194
+      }
+    },
+    {
+      "docIndex": 11,
+      "slug": "lsa_givenness_mean",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média do *givenness* da cada sentença do texto a partir da segunda",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaGivennessMean",
+        "classStartLine": 272,
+        "columnLine": 298
+      }
+    },
+    {
+      "docIndex": 12,
+      "slug": "lsa_givenness_std",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Desvio padrão do *givenness* da cada sentença do texto a partir da segunda",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaGivennessStd",
+        "classStartLine": 304,
+        "columnLine": 330
+      }
+    },
+    {
+      "docIndex": 13,
+      "slug": "lsa_paragraph_mean",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média de similaridade entre pares de parágrafos adjacentes no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaParagraphAdjacentMean",
+        "classStartLine": 217,
+        "columnLine": 228
+      }
+    },
+    {
+      "docIndex": 14,
+      "slug": "lsa_paragraph_std",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Desvio padrão entre parágrafos adjacentes no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaParagraphAdjacentStd",
+        "classStartLine": 238,
+        "columnLine": 249
+      }
+    },
+    {
+      "docIndex": 15,
+      "slug": "lsa_span_mean",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Média do *span* da cada sentença do texto a partir da segunda",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSpanMean",
+        "classStartLine": 403,
+        "columnLine": 434
+      }
+    },
+    {
+      "docIndex": 16,
+      "slug": "lsa_span_std",
+      "officialCategoryId": "coesao-semantica",
+      "officialCategoryNamePt": "Coesão Semântica",
+      "officialDescriptionPt": "Desvio padrão do span da cada sentença do texto a partir da segunda",
+      "implementation": {
+        "filePath": "text_metrics/metrics/lsa.py",
+        "symbolName": "LsaSpanStd",
+        "classStartLine": 440,
+        "columnLine": 464
+      }
+    },
+    {
+      "docIndex": 17,
+      "slug": "adjacent_refs",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Média das proporções de candidatos a referentes na sentença anterior em relação aos pronomes pessoais do caso reto nas sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/anaphoras.py",
+        "symbolName": "AdjacentAnaphoricReferences",
+        "classStartLine": 215,
+        "columnLine": 261
+      }
+    },
+    {
+      "docIndex": 18,
+      "slug": "anaphoric_refs",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Média das proporções de candidatos a referentes nas 5 sentenças anteriores em relação aos pronomes anafóricos das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/anaphoras.py",
+        "symbolName": "AnaphoricReferences",
+        "classStartLine": 267,
+        "columnLine": 314
+      }
+    },
+    {
+      "docIndex": 19,
+      "slug": "adjunct_per_clause",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Quantidade média de adjuntos adverbiais por oração do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "AdverbialAdjunctPerClause",
+        "classStartLine": 1151,
+        "columnLine": 1194
+      }
+    },
+    {
+      "docIndex": 20,
+      "slug": "adverbs_before_main_verb_ratio",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações com advérbio antes do verbo principal em relação à quantidade de orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "TopicalizedClausesRatio",
+        "classStartLine": 1061,
+        "columnLine": 1102
+      }
+    },
+    {
+      "docIndex": 21,
+      "slug": "apposition_per_clause",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Quantidade média de apostos por oração do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "AppositionPerClause",
+        "classStartLine": 1079,
+        "columnLine": 1140
+      }
+    },
+    {
+      "docIndex": 22,
+      "slug": "clauses_per_sentence",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Quantidade média de orações por sentença",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "ClausesPerSentece",
+        "classStartLine": 566,
+        "columnLine": 612
+      }
+    },
+    {
+      "docIndex": 23,
+      "slug": "coordinate_conjunctions_per_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de conjunções coordenativas em relação a todas as orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "CoordinateClausesPerClauses",
+        "classStartLine": 67,
+        "columnLine": 108
+      }
+    },
+    {
+      "docIndex": 24,
+      "slug": "dep_distance",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Distância na árvore de dependências",
+      "implementation": {
+        "filePath": "text_metrics/metrics/syntax.py",
+        "symbolName": "DependencyDistance",
+        "classStartLine": 194,
+        "columnLine": 238
+      }
+    },
+    {
+      "docIndex": 25,
+      "slug": "frazier",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Fórmula de Complexidade Sintática de Frazier",
+      "implementation": {
+        "filePath": "text_metrics/metrics/syntax.py",
+        "symbolName": "FrazierComplexity",
+        "classStartLine": 102,
+        "columnLine": 151
+      }
+    },
+    {
+      "docIndex": 26,
+      "slug": "infinite_subordinate_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações subordinadas reduzidas pela quantidade de orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "InfiniteSubordinateClauses",
+        "classStartLine": 3407,
+        "columnLine": 3443
+      }
+    },
+    {
+      "docIndex": 27,
+      "slug": "non_svo_ratio",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações que não estão no formato SVO (sujeito-verbo-objeto) em relação a todas orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "NotSVO",
+        "classStartLine": 930,
+        "columnLine": 968
+      }
+    },
+    {
+      "docIndex": 28,
+      "slug": "passive_ratio",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações na voz passiva analítica em relação à quantidade de orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "PassiveClauses",
+        "classStartLine": 1462,
+        "columnLine": 1515
+      }
+    },
+    {
+      "docIndex": 29,
+      "slug": "postponed_subject_ratio",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sujeitos pospostos em relação a todos os sujeitos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "PostponedSubject",
+        "classStartLine": 1175,
+        "columnLine": 1211
+      }
+    },
+    {
+      "docIndex": 30,
+      "slug": "ratio_coordinate_conjunctions",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de conjunções coordenativas em relação a todas as conjunções do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "CoordinateConjunctions",
+        "classStartLine": 626,
+        "columnLine": 678
+      }
+    },
+    {
+      "docIndex": 31,
+      "slug": "ratio_subordinate_conjunctions",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de conjunções subordinativas em relação a todas conjunções do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SubordinateConjunctions",
+        "classStartLine": 689,
+        "columnLine": 730
+      }
+    },
+    {
+      "docIndex": 32,
+      "slug": "relative_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações relativas em relação à quantidade de orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "RelativeClauses",
+        "classStartLine": 1028,
+        "columnLine": 1068
+      }
+    },
+    {
+      "docIndex": 33,
+      "slug": "sentences_with_five_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 5 orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithFiveClause",
+        "classStartLine": 398,
+        "columnLine": 437
+      }
+    },
+    {
+      "docIndex": 34,
+      "slug": "sentences_with_four_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 4 orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithFourClause",
+        "classStartLine": 345,
+        "columnLine": 383
+      }
+    },
+    {
+      "docIndex": 35,
+      "slug": "sentences_with_one_clause",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 1 oração em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithOneClause",
+        "classStartLine": 177,
+        "columnLine": 215
+      }
+    },
+    {
+      "docIndex": 36,
+      "slug": "sentences_with_seven_more_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 7 ou mais orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithSevenMoreClause",
+        "classStartLine": 510,
+        "columnLine": 551
+      }
+    },
+    {
+      "docIndex": 37,
+      "slug": "sentences_with_six_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 6 orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithSixClause",
+        "classStartLine": 452,
+        "columnLine": 495
+      }
+    },
+    {
+      "docIndex": 38,
+      "slug": "sentences_with_three_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 3 orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithThreeClause",
+        "classStartLine": 286,
+        "columnLine": 330
+      }
+    },
+    {
+      "docIndex": 39,
+      "slug": "sentences_with_two_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças com 2 orações em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithTwoClause",
+        "classStartLine": 230,
+        "columnLine": 271
+      }
+    },
+    {
+      "docIndex": 40,
+      "slug": "sentences_with_zero_clause",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de sentenças sem verbos em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SentencesWithZeroClause",
+        "classStartLine": 120,
+        "columnLine": 162
+      }
+    },
+    {
+      "docIndex": 41,
+      "slug": "std_noun_phrase",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Desvio-padrão do tamanho dos sintagmas nominais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "StdNounPhrase",
+        "classStartLine": 5580,
+        "columnLine": 5645
+      }
+    },
+    {
+      "docIndex": 42,
+      "slug": "subordinate_clauses",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de orações subordinadas pela quantidade de orações do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "SubordinateClauses",
+        "classStartLine": 3451,
+        "columnLine": 3491
+      }
+    },
+    {
+      "docIndex": 43,
+      "slug": "temporal_adjunct_ratio",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Proporção de adjuntos adverbiais de tempo em relação a todos os adjuntos adverbiais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "TemporalAdjunctRatio",
+        "classStartLine": 1223,
+        "columnLine": 1262
+      }
+    },
+    {
+      "docIndex": 44,
+      "slug": "words_before_main_verb",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Quantidade Média de palavras antes dos verbos principais das orações principais das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/constituents.py",
+        "symbolName": "WordsBeforeMainVerb",
+        "classStartLine": 83,
+        "columnLine": 160
+      }
+    },
+    {
+      "docIndex": 45,
+      "slug": "yngve",
+      "officialCategoryId": "complexidade-sintatica",
+      "officialCategoryNamePt": "Complexidade Sintática",
+      "officialDescriptionPt": "Fórmula de Complexidade Sintática de Yngve",
+      "implementation": {
+        "filePath": "text_metrics/metrics/syntax.py",
+        "symbolName": "YngveComplexity",
+        "classStartLine": 27,
+        "columnLine": 79
+      }
+    },
+    {
+      "docIndex": 46,
+      "slug": "add_neg_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de conectivos aditivos negativos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "AddNegConnectivesRatio",
+        "classStartLine": 216,
+        "columnLine": 255
+      }
+    },
+    {
+      "docIndex": 47,
+      "slug": "add_pos_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de conectivos aditivos positivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "AddPosConnectivesRatio",
+        "classStartLine": 162,
+        "columnLine": 204
+      }
+    },
+    {
+      "docIndex": 48,
+      "slug": "and_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção do operador lógico E em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/logic_ops.py",
+        "symbolName": "AndRatio",
+        "classStartLine": 69,
+        "columnLine": 106
+      }
+    },
+    {
+      "docIndex": 49,
+      "slug": "cau_neg_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de conectivos causais negativos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "CauNegConnectivesRatio",
+        "classStartLine": 415,
+        "columnLine": 451
+      }
+    },
+    {
+      "docIndex": 50,
+      "slug": "cau_pos_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de conectivos causais positivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "CauPosConnectivesRatio",
+        "classStartLine": 366,
+        "columnLine": 403
+      }
+    },
+    {
+      "docIndex": 51,
+      "slug": "conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de Conectivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "ConnectivesRatio",
+        "classStartLine": 106,
+        "columnLine": 150
+      }
+    },
+    {
+      "docIndex": 52,
+      "slug": "if_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção do operador lógico SE em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/logic_ops.py",
+        "symbolName": "IfRatio",
+        "classStartLine": 160,
+        "columnLine": 195
+      }
+    },
+    {
+      "docIndex": 53,
+      "slug": "log_neg_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de Conectivos Lógicos Negativos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "LogNegConnectivesRatio",
+        "classStartLine": 512,
+        "columnLine": 549
+      }
+    },
+    {
+      "docIndex": 54,
+      "slug": "log_pos_conn_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de Conectivos Lógicos Positivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "LogPosConnectivesRatio",
+        "classStartLine": 463,
+        "columnLine": 500
+      }
+    },
+    {
+      "docIndex": 55,
+      "slug": "logic_operators",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de Operadores Lógicos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/logic_ops.py",
+        "symbolName": "LogicOperatorsRatio",
+        "classStartLine": 24,
+        "columnLine": 58
+      }
+    },
+    {
+      "docIndex": 56,
+      "slug": "negation_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção de palavras que denotam negação em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/logic_ops.py",
+        "symbolName": "NegationRatio",
+        "classStartLine": 205,
+        "columnLine": 241
+      }
+    },
+    {
+      "docIndex": 57,
+      "slug": "or_ratio",
+      "officialCategoryId": "conectivos",
+      "officialCategoryNamePt": "Conectivos",
+      "officialDescriptionPt": "Proporção do operador lógico OU em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/logic_ops.py",
+        "symbolName": "OrRatio",
+        "classStartLine": 116,
+        "columnLine": 150
+      }
+    },
+    {
+      "docIndex": 58,
+      "slug": "gerund_verbs",
+      "officialCategoryId": "densidade-padroes-sintaticos",
+      "officialCategoryNamePt": "Densidade de Padrões Sintáticos",
+      "officialDescriptionPt": "Proporção de verbos no gerúndio em relação a todos os verbos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "GerundVerbs",
+        "classStartLine": 741,
+        "columnLine": 778
+      }
+    },
+    {
+      "docIndex": 59,
+      "slug": "max_noun_phrase",
+      "officialCategoryId": "densidade-padroes-sintaticos",
+      "officialCategoryNamePt": "Densidade de Padrões Sintáticos",
+      "officialDescriptionPt": "Máximo entre os tamanhos de sintagmas nominais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "MaxNounPhrase",
+        "classStartLine": 5476,
+        "columnLine": 5516
+      }
+    },
+    {
+      "docIndex": 60,
+      "slug": "mean_noun_phrase",
+      "officialCategoryId": "densidade-padroes-sintaticos",
+      "officialCategoryNamePt": "Densidade de Padrões Sintáticos",
+      "officialDescriptionPt": "Média dos tamanhos médios dos sintagmas nominais nas sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "MeanNounPhrase",
+        "classStartLine": 5403,
+        "columnLine": 5468
+      }
+    },
+    {
+      "docIndex": 61,
+      "slug": "min_noun_phrase",
+      "officialCategoryId": "densidade-padroes-sintaticos",
+      "officialCategoryNamePt": "Densidade de Padrões Sintáticos",
+      "officialDescriptionPt": "Mínimo entre os tamanhos de sintagmas nominais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "MinNounPhrase",
+        "classStartLine": 5528,
+        "columnLine": 5568
+      }
+    },
+    {
+      "docIndex": 62,
+      "slug": "adjective_diversity_ratio",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de adjetivos em relação à quantidade de tokens de adjetivos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjectiveDiversity",
+        "classStartLine": 4601,
+        "columnLine": 4640
+      }
+    },
+    {
+      "docIndex": 63,
+      "slug": "content_density",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de palavras de conteúdo em relação à quantidade de palavras funcionais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/sem.py",
+        "symbolName": "ContentDensity",
+        "classStartLine": 60,
+        "columnLine": 79
+      }
+    },
+    {
+      "docIndex": 64,
+      "slug": "content_word_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de palavras de conteúdo em relação à quantidade de tokens de palavras de conteúdo no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ContentWordDiversity",
+        "classStartLine": 3946,
+        "columnLine": 3989
+      }
+    },
+    {
+      "docIndex": 65,
+      "slug": "content_word_max",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção máxima de palavras de conteúdo em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ContentWordsMax",
+        "classStartLine": 3833,
+        "columnLine": 3880
+      }
+    },
+    {
+      "docIndex": 66,
+      "slug": "content_word_min",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção Mínima de palavras de conteúdo por quantidade de palavras nas sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ContentWordsMin",
+        "classStartLine": 3776,
+        "columnLine": 3824
+      }
+    },
+    {
+      "docIndex": 67,
+      "slug": "content_word_standard_deviation",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Desvio padrão das proporções entre as palavras de conteúdo e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ContentWordsStandardDeviation",
+        "classStartLine": 3889,
+        "columnLine": 3937
+      }
+    },
+    {
+      "docIndex": 68,
+      "slug": "function_word_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de palavras funcionais em relação à quantidade de tokens de palavras funcionais no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "FunctionWordDiversity",
+        "classStartLine": 3716,
+        "columnLine": 3762
+      }
+    },
+    {
+      "docIndex": 69,
+      "slug": "indefinite_pronouns_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de pronomes indefinidos em relação à quantidade de tokens de pronomes indefinidos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IndefinitePronounsDiversity",
+        "classStartLine": 2596,
+        "columnLine": 2638
+      }
+    },
+    {
+      "docIndex": 70,
+      "slug": "noun_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de substantivos em relação à quantidade de tokens de substantivos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "NounDiversity",
+        "classStartLine": 4824,
+        "columnLine": 4864
+      }
+    },
+    {
+      "docIndex": 71,
+      "slug": "preposition_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de preposições em relação à quantidade de tokens de preposições no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PrepositionDiversity",
+        "classStartLine": 2200,
+        "columnLine": 2254
+      }
+    },
+    {
+      "docIndex": 72,
+      "slug": "pronoun_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de pronomes em relação à quantidade de tokens de pronomes no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PronounDiversity",
+        "classStartLine": 4162,
+        "columnLine": 4204
+      }
+    },
+    {
+      "docIndex": 73,
+      "slug": "punctuation_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de pontuações em relação à quantidade de tokens de pontuações no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PunctuationDiversity",
+        "classStartLine": 5347,
+        "columnLine": 5392
+      }
+    },
+    {
+      "docIndex": 74,
+      "slug": "relative_pronouns_diversity_ratio",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de pronomes relativos em relação à quantidade de tokens de pronomes relativos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "RelativePronounsDiversity",
+        "classStartLine": 1337,
+        "columnLine": 1378
+      }
+    },
+    {
+      "docIndex": 75,
+      "slug": "ttr",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types (despreza repetições de palavras) em relação à quantidade de tokens (computa repetições de palavras) no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/tokens.py",
+        "symbolName": "TypeTokenRatio",
+        "classStartLine": 142,
+        "columnLine": 182
+      }
+    },
+    {
+      "docIndex": 76,
+      "slug": "verb_diversity",
+      "officialCategoryId": "diversidade-lexical",
+      "officialCategoryNamePt": "Diversidade Lexical",
+      "officialDescriptionPt": "Proporção de types de verbos em relação à quantidade de tokens de verbos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "VerbDiversity",
+        "classStartLine": 5035,
+        "columnLine": 5071
+      }
+    },
+    {
+      "docIndex": 77,
+      "slug": "cw_freq",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média das frequências absolutas das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "ContentWordsFrequency",
+        "classStartLine": 24,
+        "columnLine": 73
+      }
+    },
+    {
+      "docIndex": 78,
+      "slug": "cw_freq_bra",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras de conteúdo do texto na escala logarítmica Zipf via Corpus Brasileiro",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "ContentWordsFrequencyBrasileiro",
+        "classStartLine": 198,
+        "columnLine": 201
+      }
+    },
+    {
+      "docIndex": 79,
+      "slug": "cw_freq_brwac",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras de conteúdo do texto na escala logarítmica Zipf via BrWac",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "ContentWordsFrequencyBrWaC",
+        "classStartLine": 152,
+        "columnLine": 155
+      }
+    },
+    {
+      "docIndex": 80,
+      "slug": "freq_bra",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras do texto na escala logarítmica Zipf via Corpus Brasileiro",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "WordsFrequencyBrasileiro",
+        "classStartLine": 221,
+        "columnLine": 224
+      }
+    },
+    {
+      "docIndex": 81,
+      "slug": "freq_brwac",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras do texto na escala logarítmica Zipf via BrWac",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "WordsFrequencyBrWaC",
+        "classStartLine": 175,
+        "columnLine": 178
+      }
+    },
+    {
+      "docIndex": 82,
+      "slug": "min_cw_freq",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média das frequências das palavras de conteúdo mais raras das sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "MinimumContentWordsFrequency",
+        "classStartLine": 81,
+        "columnLine": 142
+      }
+    },
+    {
+      "docIndex": 83,
+      "slug": "min_cw_freq_bra",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras de conteúdo mais raras das sentenças do texto na escala logarítmica Zipf via Corpus Brasileiro",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "MinimumContentWordsFrequencyBrasileiro",
+        "classStartLine": 209,
+        "columnLine": 212
+      }
+    },
+    {
+      "docIndex": 84,
+      "slug": "min_cw_freq_brwac",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras de conteúdo do texto na escala logarítmica Zipf via BrWac",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "MinimumContentWordsFrequencyBrWaC",
+        "classStartLine": 163,
+        "columnLine": 166
+      }
+    },
+    {
+      "docIndex": 85,
+      "slug": "min_freq_bra",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras mais raras das sentenças do texto na escala logarítmica Zipf via Corpus Brasileiro",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "MinimumWordsFrequencyBrasileiro",
+        "classStartLine": 232,
+        "columnLine": 235
+      }
+    },
+    {
+      "docIndex": 86,
+      "slug": "min_freq_brwac",
+      "officialCategoryId": "frequencia-palavras",
+      "officialCategoryNamePt": "Frequência de Palavras",
+      "officialDescriptionPt": "Média dos valores das frequências das palavras mais raras das sentenças do texto na escala logarítmica Zipf via BrWac",
+      "implementation": {
+        "filePath": "text_metrics/metrics/freq.py",
+        "symbolName": "MinimumWordsFrequencyBrWaC",
+        "classStartLine": 186,
+        "columnLine": 189
+      }
+    },
+    {
+      "docIndex": 87,
+      "slug": "adjective_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Adjetivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "AdjectiveRatio",
+        "classStartLine": 464,
+        "columnLine": 502
+      }
+    },
+    {
+      "docIndex": 88,
+      "slug": "adjectives_max",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção máxima de adjetivos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjectivesMax",
+        "classStartLine": 4493,
+        "columnLine": 4534
+      }
+    },
+    {
+      "docIndex": 89,
+      "slug": "adjectives_min",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção mínima de adjetivos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjectivesMin",
+        "classStartLine": 4439,
+        "columnLine": 4480
+      }
+    },
+    {
+      "docIndex": 90,
+      "slug": "adjectives_standard_deviation",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Desvio padrão das proporções entre adjetivos e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjectivesStandardDeviation",
+        "classStartLine": 4547,
+        "columnLine": 4588
+      }
+    },
+    {
+      "docIndex": 91,
+      "slug": "adverbs",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Advérbios em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "AdverbRatio",
+        "classStartLine": 509,
+        "columnLine": 570
+      }
+    },
+    {
+      "docIndex": 92,
+      "slug": "adverbs_diversity_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de types de advérbios em relação à quantidade de tokens de advérbios no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdverbDiversity",
+        "classStartLine": 4387,
+        "columnLine": 4426
+      }
+    },
+    {
+      "docIndex": 93,
+      "slug": "adverbs_max",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção máxima de advérbios em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdverbsMax",
+        "classStartLine": 4281,
+        "columnLine": 4321
+      }
+    },
+    {
+      "docIndex": 94,
+      "slug": "adverbs_min",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção mínima de advérbios em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdverbsMin",
+        "classStartLine": 4228,
+        "columnLine": 4268
+      }
+    },
+    {
+      "docIndex": 95,
+      "slug": "adverbs_standard_deviation",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Desvio padrão das proporções entre advérbios e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdverbsStandardDeviation",
+        "classStartLine": 4334,
+        "columnLine": 4374
+      }
+    },
+    {
+      "docIndex": 96,
+      "slug": "content_words",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de palavras de conteúdo em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "ContentWordRatio",
+        "classStartLine": 624,
+        "columnLine": 661
+      }
+    },
+    {
+      "docIndex": 97,
+      "slug": "first_person_possessive_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes possessivos nas primeiras pessoas em relação à quantidade de pronomes possessivos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "FirstPersonPossessivePronouns",
+        "classStartLine": 1206,
+        "columnLine": 1246
+      }
+    },
+    {
+      "docIndex": 98,
+      "slug": "first_person_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes pessoais nas primeiras pessoas em relação à quantidade de pronomes pessoais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic.py",
+        "symbolName": "FirstPersonPronouns",
+        "classStartLine": 82,
+        "columnLine": 148
+      }
+    },
+    {
+      "docIndex": 99,
+      "slug": "function_words",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Palavras Funcionais em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "FunctionWordRatio",
+        "classStartLine": 669,
+        "columnLine": 713
+      }
+    },
+    {
+      "docIndex": 100,
+      "slug": "indefinite_pronoun_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes indefinidos em relação a todos os pronomes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IndefinitePronouns",
+        "classStartLine": 2654,
+        "columnLine": 2692
+      }
+    },
+    {
+      "docIndex": 101,
+      "slug": "indicative_condition_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Verbos no Futuro do Pretérito do Indicativo em relação à quantidade de verbos flexionados do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativeConditionMoodRatio",
+        "classStartLine": 2874,
+        "columnLine": 2912
+      }
+    },
+    {
+      "docIndex": 102,
+      "slug": "indicative_future_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Verbos no Futuro do Presente do Indicativo em relação à quantidade de verbos flexionados do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativeFutureMoodRatio",
+        "classStartLine": 2788,
+        "columnLine": 2824
+      }
+    },
+    {
+      "docIndex": 103,
+      "slug": "infinitive_verbs",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de verbos no infinitivo em relação a todos os verbos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "InfinitiveVerbs",
+        "classStartLine": 837,
+        "columnLine": 874
+      }
+    },
+    {
+      "docIndex": 104,
+      "slug": "inflected_verbs",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de verbos flexionados em relação a todos os verbos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "InflectedVerbs",
+        "classStartLine": 884,
+        "columnLine": 918
+      }
+    },
+    {
+      "docIndex": 105,
+      "slug": "non-inflected_verbs",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de verbos no gerúndio/particípio/infinitivo em relação a todos os verbos do texto"
+    },
+    {
+      "docIndex": 106,
+      "slug": "noun_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de substantivos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "NounRatio",
+        "classStartLine": 425,
+        "columnLine": 457
+      }
+    },
+    {
+      "docIndex": 107,
+      "slug": "nouns_max",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção máxima de substantivos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "NounsMax",
+        "classStartLine": 4710,
+        "columnLine": 4754
+      }
+    },
+    {
+      "docIndex": 108,
+      "slug": "nouns_min",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção mínima de substantivos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "NounsMin",
+        "classStartLine": 4653,
+        "columnLine": 4697
+      }
+    },
+    {
+      "docIndex": 109,
+      "slug": "nouns_standard_deviation",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Desvio padrão das proporções entre substantivos e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "NounsStandardDeviation",
+        "classStartLine": 4767,
+        "columnLine": 4811
+      }
+    },
+    {
+      "docIndex": 110,
+      "slug": "oblique_pronouns_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes oblíquos em relação a todos os pronomes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ObliquePronounsRatio",
+        "classStartLine": 2882,
+        "columnLine": 2930
+      }
+    },
+    {
+      "docIndex": 111,
+      "slug": "personal_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Pronomes Pessoais em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/tokens.py",
+        "symbolName": "PersonalPronounsRatio",
+        "classStartLine": 26,
+        "columnLine": 60
+      }
+    },
+    {
+      "docIndex": 112,
+      "slug": "prepositions_per_clause",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de preposições em relação à quantidade de orações no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "PrepositionsPerClause",
+        "classStartLine": 979,
+        "columnLine": 1017
+      }
+    },
+    {
+      "docIndex": 113,
+      "slug": "prepositions_per_sentence",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Quantidade Média de preposições por sentença no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "PrepositionsPerSentence",
+        "classStartLine": 928,
+        "columnLine": 965
+      }
+    },
+    {
+      "docIndex": 114,
+      "slug": "pronoun_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "PronounRatio",
+        "classStartLine": 579,
+        "columnLine": 617
+      }
+    },
+    {
+      "docIndex": 115,
+      "slug": "pronouns_max",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção máxima de pronomes em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PronounsMax",
+        "classStartLine": 4056,
+        "columnLine": 4096
+      }
+    },
+    {
+      "docIndex": 116,
+      "slug": "pronouns_min",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção mínima de pronomes em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PronounsMin",
+        "classStartLine": 4003,
+        "columnLine": 4043
+      }
+    },
+    {
+      "docIndex": 117,
+      "slug": "pronouns_standard_deviation",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Desvio padrão das proporções entre pronomes e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PronounsStandardDeviation",
+        "classStartLine": 4109,
+        "columnLine": 4149
+      }
+    },
+    {
+      "docIndex": 118,
+      "slug": "punctuation_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de sinais de pontuação em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "PunctuationRatio",
+        "classStartLine": 5293,
+        "columnLine": 5337
+      }
+    },
+    {
+      "docIndex": 119,
+      "slug": "ratio_function_to_content_words",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de palavras funcionais em relação à quantidade de palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/extra.py",
+        "symbolName": "RatioFunctionToContentWords",
+        "classStartLine": 9,
+        "columnLine": 15
+      }
+    },
+    {
+      "docIndex": 120,
+      "slug": "relative_pronouns_ratio",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Pronomes Relativos em relação à quantidade de pronomes do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "RelativePronouns",
+        "classStartLine": 1274,
+        "columnLine": 1321
+      }
+    },
+    {
+      "docIndex": 121,
+      "slug": "second_person_possessive_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes possessivos nas segundas pessoas em relação à quantidade de pronomes possessivos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "SecondPersonPossessivePronouns",
+        "classStartLine": 1269,
+        "columnLine": 1311
+      }
+    },
+    {
+      "docIndex": 122,
+      "slug": "second_person_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes pessoais nas segundas pessoas em relação à quantidade de pronomes pessoais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic.py",
+        "symbolName": "SecondPersonPronouns",
+        "classStartLine": 175,
+        "columnLine": 218
+      }
+    },
+    {
+      "docIndex": 123,
+      "slug": "third_person_possessive_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes possessivos nas terceiras pessoas em relação à quantidade de pronomes possessivos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "ThirdPersonPossessivePronouns",
+        "classStartLine": 1334,
+        "columnLine": 1377
+      }
+    },
+    {
+      "docIndex": 124,
+      "slug": "third_person_pronouns",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de pronomes pessoais nas terceiras pessoas em relação à quantidade de pronomes pessoais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic.py",
+        "symbolName": "ThirdPersonPronouns",
+        "classStartLine": 246,
+        "columnLine": 283
+      }
+    },
+    {
+      "docIndex": 125,
+      "slug": "verbs",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção de Verbos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "VerbRatio",
+        "classStartLine": 380,
+        "columnLine": 415
+      }
+    },
+    {
+      "docIndex": 126,
+      "slug": "verbs_max",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção máxima de verbos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "VerbsMax",
+        "classStartLine": 4930,
+        "columnLine": 4970
+      }
+    },
+    {
+      "docIndex": 127,
+      "slug": "verbs_min",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Proporção mínima de verbos em relação à quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "VerbsMin",
+        "classStartLine": 4877,
+        "columnLine": 4917
+      }
+    },
+    {
+      "docIndex": 128,
+      "slug": "verbs_standard_deviation",
+      "officialCategoryId": "informacoes-morfossintaticas",
+      "officialCategoryNamePt": "Informações Morfossintáticas de Palavras",
+      "officialDescriptionPt": "Desvio padrão das proporções entre verbos e a quantidade de palavras das sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "VerbsStandardDeviation",
+        "classStartLine": 4983,
+        "columnLine": 5022
+      }
+    },
+    {
+      "docIndex": 129,
+      "slug": "abstract_nouns_ratio",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de substantivos abstratos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AbstractNouns",
+        "classStartLine": 2706,
+        "columnLine": 2750
+      }
+    },
+    {
+      "docIndex": 130,
+      "slug": "adjectives_ambiguity",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de sentidos dos adjetivos do texto em relação à quantidade de adjetivos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/ambiguity.py",
+        "symbolName": "AdjectiveAmbiguity",
+        "classStartLine": 173,
+        "columnLine": 215
+      }
+    },
+    {
+      "docIndex": 131,
+      "slug": "adverbs_ambiguity",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de sentidos dos advérbios do texto em relação à quantidade de advérbios do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/ambiguity.py",
+        "symbolName": "AdverbAmbiguity",
+        "classStartLine": 222,
+        "columnLine": 268
+      }
+    },
+    {
+      "docIndex": 132,
+      "slug": "content_words_ambiguity",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Média de sentidos por palavra de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ContentWordsAmbiguity",
+        "classStartLine": 3517,
+        "columnLine": 3567
+      }
+    },
+    {
+      "docIndex": 133,
+      "slug": "hypernyms_verbs",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Quantidade Média de Hiperônimos por verbo nas sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/hypernyms.py",
+        "symbolName": "HypernymsVerbs",
+        "classStartLine": 23,
+        "columnLine": 63
+      }
+    },
+    {
+      "docIndex": 134,
+      "slug": "named_entity_ratio_sentence",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Média das proporções de Nomes Próprios em relação à quantidade de palavras das Sentenças",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "NamedEntitiesRatioSentence",
+        "classStartLine": 1636,
+        "columnLine": 1678
+      }
+    },
+    {
+      "docIndex": 135,
+      "slug": "named_entity_ratio_text",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de Nomes Próprios em relação à quantidade de palavras do Texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "NamedEntitiesRatioText",
+        "classStartLine": 1585,
+        "columnLine": 1623
+      }
+    },
+    {
+      "docIndex": 136,
+      "slug": "negative_words",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de palavras de polaridade negativa em relação a todas palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/liwc.py",
+        "symbolName": "NegativeWords",
+        "classStartLine": 93,
+        "columnLine": 130
+      }
+    },
+    {
+      "docIndex": 137,
+      "slug": "nouns_ambiguity",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de sentidos dos substantivos do texto em relação à quantidade de substantivos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/ambiguity.py",
+        "symbolName": "NounAmbiguity",
+        "classStartLine": 130,
+        "columnLine": 166
+      }
+    },
+    {
+      "docIndex": 138,
+      "slug": "positive_words",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de palavras de polaridade positiva em relação a todas palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/liwc.py",
+        "symbolName": "PositiveWords",
+        "classStartLine": 48,
+        "columnLine": 85
+      }
+    },
+    {
+      "docIndex": 139,
+      "slug": "verbs_ambiguity",
+      "officialCategoryId": "informacoes-semanticas",
+      "officialCategoryNamePt": "Informações Semânticas de Palavras",
+      "officialDescriptionPt": "Proporção de sentidos dos verbos do texto em relação à quantidade de verbos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/ambiguity.py",
+        "symbolName": "VerbAmbiguity",
+        "classStartLine": 80,
+        "columnLine": 123
+      }
+    },
+    {
+      "docIndex": 140,
+      "slug": "verbal_time_moods_diversity",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Quantidade de diferentes tempos-modos verbais que ocorrem no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "VerbalMoodsTimeDiversity",
+        "classStartLine": 3318,
+        "columnLine": 3355
+      }
+    },
+    {
+      "docIndex": 141,
+      "slug": "aux_plus_PCP_per_sentence",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de verbos auxiliares seguidos de particípio em relação à quantidade de sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "AuxiliaryParticipleSentences",
+        "classStartLine": 1400,
+        "columnLine": 1445
+      }
+    },
+    {
+      "docIndex": 142,
+      "slug": "indicative_imperfect_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Pretérito Imperfeito do Indicativo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativeImperfectMoodRatio",
+        "classStartLine": 2610,
+        "columnLine": 2646
+      }
+    },
+    {
+      "docIndex": 143,
+      "slug": "indicative_pluperfect_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Pretérito Mais que Perfeito do Indicativo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativePluperfectMoodRatio",
+        "classStartLine": 2696,
+        "columnLine": 2738
+      }
+    },
+    {
+      "docIndex": 144,
+      "slug": "indicative_present_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Presente do Indicativo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativePresentMoodRatio",
+        "classStartLine": 2424,
+        "columnLine": 2469
+      }
+    },
+    {
+      "docIndex": 145,
+      "slug": "indicative_preterite_perfect_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Pretérito Perfeito Simples do Indicativo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "IndicativePerfectMoodRatio",
+        "classStartLine": 2519,
+        "columnLine": 2560
+      }
+    },
+    {
+      "docIndex": 146,
+      "slug": "participle_verbs",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de verbos no particípio em relação a todos os verbos do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic_palavras.py",
+        "symbolName": "ParticipleVerbs",
+        "classStartLine": 788,
+        "columnLine": 827
+      }
+    },
+    {
+      "docIndex": 147,
+      "slug": "subjunctive_future_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Futuro do Subjuntivo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "SubjunctiveFutureMoodRatio",
+        "classStartLine": 3137,
+        "columnLine": 3172
+      }
+    },
+    {
+      "docIndex": 148,
+      "slug": "subjunctive_imperfect_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Pretérito Imperfeito do Subjuntivo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "SubjunctiveImperfectMoodRatio",
+        "classStartLine": 3050,
+        "columnLine": 3087
+      }
+    },
+    {
+      "docIndex": 149,
+      "slug": "subjunctive_present_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de Verbos no Presente do Subjuntivo em relação à quantidade de verbos flexionados no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten_palavras.py",
+        "symbolName": "SubjunctivePresentMoodRatio",
+        "classStartLine": 2962,
+        "columnLine": 3000
+      }
+    },
+    {
+      "docIndex": 150,
+      "slug": "tmp_neg_conn_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de conectivos temporais negativos em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "TmpNegConnectivesRatio",
+        "classStartLine": 317,
+        "columnLine": 354
+      }
+    },
+    {
+      "docIndex": 151,
+      "slug": "tmp_pos_conn_ratio",
+      "officialCategoryId": "lexico-temporal",
+      "officialCategoryNamePt": "Léxico Temporal",
+      "officialDescriptionPt": "Proporção de conectivos temporais positivosem relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/connectives.py",
+        "symbolName": "TmpPosConnectivesRatio",
+        "classStartLine": 267,
+        "columnLine": 305
+      }
+    },
+    {
+      "docIndex": 152,
+      "slug": "paragraphs",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade de Parágrafos no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "Paragraphs",
+        "classStartLine": 163,
+        "columnLine": 202
+      }
+    },
+    {
+      "docIndex": 153,
+      "slug": "sentence_length_max",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade Máxima de palavras por sentença",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "SentenceLengthMax",
+        "classStartLine": 3427,
+        "columnLine": 3465
+      }
+    },
+    {
+      "docIndex": 154,
+      "slug": "sentences",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade de Sentenças no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "Sentences",
+        "classStartLine": 119,
+        "columnLine": 157
+      }
+    },
+    {
+      "docIndex": 155,
+      "slug": "sentences_per_paragraph",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade média de sentenças por parágrafo no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "SentencesPerParagraph",
+        "classStartLine": 251,
+        "columnLine": 318
+      }
+    },
+    {
+      "docIndex": 156,
+      "slug": "subtitles",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Proporção de Subtítulos em relação à quantidade de sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Subtitles",
+        "classStartLine": 3642,
+        "columnLine": 3707
+      }
+    },
+    {
+      "docIndex": 157,
+      "slug": "syllables_per_content_word",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade média de sílabas por palavra de conteúdo no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "SyllablesPerContentWord",
+        "classStartLine": 324,
+        "columnLine": 362
+      }
+    },
+    {
+      "docIndex": 158,
+      "slug": "words",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade de Palavras no texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "Words",
+        "classStartLine": 79,
+        "columnLine": 113
+      }
+    },
+    {
+      "docIndex": 159,
+      "slug": "words_per_sentence",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Média de Palavras por Sentença",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "WordsPerSentence",
+        "classStartLine": 208,
+        "columnLine": 245
+      }
+    },
+    {
+      "docIndex": 160,
+      "slug": "concretude_1_25_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de concretude entre 1 e 2.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Concretude_1_25",
+        "classStartLine": 145,
+        "columnLine": 206
+      }
+    },
+    {
+      "docIndex": 161,
+      "slug": "concretude_25_4_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de concretude entre 2.5 e 4 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Concretude_25_4",
+        "classStartLine": 225,
+        "columnLine": 288
+      }
+    },
+    {
+      "docIndex": 162,
+      "slug": "concretude_4_55_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de concretude entre 4 e 5.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Concretude_4_55",
+        "classStartLine": 362,
+        "columnLine": 425
+      }
+    },
+    {
+      "docIndex": 163,
+      "slug": "concretude_55_7_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de concretude entre 5.5 e 7 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Concretude_55_7",
+        "classStartLine": 444,
+        "columnLine": 508
+      }
+    },
+    {
+      "docIndex": 164,
+      "slug": "concretude_mean",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Média dos valores de concretude das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ConcretudeMean",
+        "classStartLine": 47,
+        "columnLine": 79
+      }
+    },
+    {
+      "docIndex": 165,
+      "slug": "concretude_std",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Desvio padrão do valor de concretude das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ConcretudeStd",
+        "classStartLine": 95,
+        "columnLine": 129
+      }
+    },
+    {
+      "docIndex": 166,
+      "slug": "familiaridade_1_25_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de familiaridade entre 1 e 2.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Familiaridade_1_25",
+        "classStartLine": 1240,
+        "columnLine": 1300
+      }
+    },
+    {
+      "docIndex": 167,
+      "slug": "familiaridade_25_4_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de familiaridade entre 2.5 e 4 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Familiaridade_25_4",
+        "classStartLine": 1319,
+        "columnLine": 1379
+      }
+    },
+    {
+      "docIndex": 168,
+      "slug": "familiaridade_4_55_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de familiaridade entre 4 e 5.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Familiaridade_4_55",
+        "classStartLine": 1451,
+        "columnLine": 1512
+      }
+    },
+    {
+      "docIndex": 169,
+      "slug": "familiaridade_55_7_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de familiaridade entre 5.5 e 7 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Familiaridade_55_7",
+        "classStartLine": 1531,
+        "columnLine": 1593
+      }
+    },
+    {
+      "docIndex": 170,
+      "slug": "familiaridade_mean",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Média dos valores de familiaridade das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "FamiliaridadeMean",
+        "classStartLine": 1144,
+        "columnLine": 1176
+      }
+    },
+    {
+      "docIndex": 171,
+      "slug": "familiaridade_std",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Desvio padrão dos valores de familiaridade das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "FamiliaridadeStd",
+        "classStartLine": 1192,
+        "columnLine": 1224
+      }
+    },
+    {
+      "docIndex": 172,
+      "slug": "idade_aquisicao_1_25_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de idade de aquisição entre 1 e 2.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicao_1_25",
+        "classStartLine": 1765,
+        "columnLine": 1827
+      }
+    },
+    {
+      "docIndex": 173,
+      "slug": "idade_aquisicao_25_4_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de idade de aquisição entre 2.5 e 4 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicao_25_4",
+        "classStartLine": 1846,
+        "columnLine": 1910
+      }
+    },
+    {
+      "docIndex": 174,
+      "slug": "idade_aquisicao_4_55_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de idade de aquisição entre 4 e 5.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicao_4_55",
+        "classStartLine": 1985,
+        "columnLine": 2045
+      }
+    },
+    {
+      "docIndex": 175,
+      "slug": "idade_aquisicao_55_7_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de idade de aquisição entre 5.5 e 7 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicao_55_7",
+        "classStartLine": 2064,
+        "columnLine": 2125
+      }
+    },
+    {
+      "docIndex": 176,
+      "slug": "idade_aquisicao_mean",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Média dos valores de idade de aquisição das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicaoMean",
+        "classStartLine": 1665,
+        "columnLine": 1699
+      }
+    },
+    {
+      "docIndex": 177,
+      "slug": "idade_aquisicao_std",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Desvio padrão dos valores de idade de aquisição das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "IdadeAquisicaoStd",
+        "classStartLine": 1715,
+        "columnLine": 1749
+      }
+    },
+    {
+      "docIndex": 178,
+      "slug": "imageabilidade_1_25_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de imageabilidade entre 1 e 2.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Imageabilidade_1_25",
+        "classStartLine": 678,
+        "columnLine": 751
+      }
+    },
+    {
+      "docIndex": 179,
+      "slug": "imageabilidade_25_4_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de imageabilidade entre 2.5 e 4 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Imageabilidade_25_4",
+        "classStartLine": 770,
+        "columnLine": 843
+      }
+    },
+    {
+      "docIndex": 180,
+      "slug": "imageabilidade_4_55_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de imageabilidade entre 4 e 5.5 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Imageabilidade_4_55",
+        "classStartLine": 915,
+        "columnLine": 983
+      }
+    },
+    {
+      "docIndex": 181,
+      "slug": "imageabilidade_55_7_ratio",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Proporção de palavras com valor de imageabilidade entre 5.5 e 7 em relação a todas as palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "Imageabilidade_55_7",
+        "classStartLine": 1002,
+        "columnLine": 1072
+      }
+    },
+    {
+      "docIndex": 182,
+      "slug": "imageabilidade_mean",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Média dos valores de imageabilidade das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ImageabilidadeMean",
+        "classStartLine": 581,
+        "columnLine": 613
+      }
+    },
+    {
+      "docIndex": 183,
+      "slug": "imageabilidade_std",
+      "officialCategoryId": "medidas-psicolinguisticas",
+      "officialCategoryNamePt": "Medidas Psicolinguísticas",
+      "officialDescriptionPt": "Desvio padrão dos valores de imageabilidade das palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ImageabilidadeStd",
+        "classStartLine": 629,
+        "columnLine": 662
+      }
+    },
+    {
+      "docIndex": 184,
+      "slug": "sentence_length_min",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Quantidade Mínima de palavras por sentença",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "SentenceLengthMin",
+        "classStartLine": 3382,
+        "columnLine": 3421
+      }
+    },
+    {
+      "docIndex": 185,
+      "slug": "sentence_length_standard_deviation",
+      "officialCategoryId": "medidas-descritivas",
+      "officialCategoryNamePt": "Medidas Descritivas",
+      "officialDescriptionPt": "Desvio Padrão da quantidade de palavras por sentença",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "SentenceLengthStandardDeviation",
+        "classStartLine": 3471,
+        "columnLine": 3510
+      }
+    },
+    {
+      "docIndex": 186,
+      "slug": "dialog_pronoun_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de pronomes pessoais que indicam uma conversa com o leitor em relação à quantidade de pronomes pessoais do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "TalkToReader",
+        "classStartLine": 2814,
+        "columnLine": 2853
+      }
+    },
+    {
+      "docIndex": 187,
+      "slug": "easy_conjunctions_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de conjunções fáceis em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "EasyConjunctions",
+        "classStartLine": 2341,
+        "columnLine": 2394
+      }
+    },
+    {
+      "docIndex": 188,
+      "slug": "hard_conjunctions_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de conjunções difíceis em relação à quantidade de palavras do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "HardConjunctions",
+        "classStartLine": 2266,
+        "columnLine": 2327
+      }
+    },
+    {
+      "docIndex": 189,
+      "slug": "long_sentence_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de Sentenças Muito Longas em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "VeryLongSentencesRate",
+        "classStartLine": 3308,
+        "columnLine": 3352
+      }
+    },
+    {
+      "docIndex": 190,
+      "slug": "medium_long_sentence_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de Sentenças Longas em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "LongSentencesRate",
+        "classStartLine": 3231,
+        "columnLine": 3278
+      }
+    },
+    {
+      "docIndex": 191,
+      "slug": "medium_short_sentence_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de Sentenças Médias em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "MediumSentencesRate",
+        "classStartLine": 3155,
+        "columnLine": 3201
+      }
+    },
+    {
+      "docIndex": 192,
+      "slug": "short_sentence_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de Sentenças Curtas em relação a todas as sentenças do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "ShortSentencesRate",
+        "classStartLine": 3081,
+        "columnLine": 3125
+      }
+    },
+    {
+      "docIndex": 193,
+      "slug": "simple_word_ratio",
+      "officialCategoryId": "simplicidade-textual",
+      "officialCategoryNamePt": "Simplicidade Textual",
+      "officialDescriptionPt": "Proporção de palavras de conteúdo simples em relação a todas palavras de conteúdo do texto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/aic.py",
+        "symbolName": "SimpleWords",
+        "classStartLine": 24,
+        "columnLine": 71
+      }
+    },
+    {
+      "docIndex": 194,
+      "slug": "coreference_pronoun_ratio",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Média de candidatos a referente (na sentença anterior) por pronome anafórico do caso reto",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjacentPersonalPronounAnaphoricReferences",
+        "classStartLine": 3589,
+        "columnLine": 3636
+      }
+    },
+    {
+      "docIndex": 195,
+      "slug": "demonstrative_pronoun_ratio",
+      "officialCategoryId": "coesao-referencial",
+      "officialCategoryNamePt": "Coesão Referencial",
+      "officialDescriptionPt": "Média de candidatos a referente (na sentença anterior) por pronome demonstrativo anafórico",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "AdjacentDemonstrativePronounAnaphoricReferences",
+        "classStartLine": 2959,
+        "columnLine": 3075
+      }
+    },
+    {
+      "docIndex": 196,
+      "slug": "brunet",
+      "officialCategoryId": "indices-leiturabilidade",
+      "officialCategoryNamePt": "Índices de Leiturabilidade",
+      "officialDescriptionPt": "Índice de Brunet",
+      "implementation": {
+        "filePath": "text_metrics/metrics/tokens.py",
+        "symbolName": "BrunetIndex",
+        "classStartLine": 198,
+        "columnLine": 239
+      }
+    },
+    {
+      "docIndex": 197,
+      "slug": "dalechall_adapted",
+      "officialCategoryId": "indices-leiturabilidade",
+      "officialCategoryNamePt": "Índices de Leiturabilidade",
+      "officialDescriptionPt": "Fórmula Dale Chall adaptada",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "DaleChall",
+        "classStartLine": 5086,
+        "columnLine": 5137
+      }
+    },
+    {
+      "docIndex": 198,
+      "slug": "flesch",
+      "officialCategoryId": "indices-leiturabilidade",
+      "officialCategoryNamePt": "Índices de Leiturabilidade",
+      "officialDescriptionPt": "Índice Flesch",
+      "implementation": {
+        "filePath": "text_metrics/metrics/basic_counts.py",
+        "symbolName": "Flesch",
+        "classStartLine": 26,
+        "columnLine": 64
+      }
+    },
+    {
+      "docIndex": 199,
+      "slug": "gunning_fox",
+      "officialCategoryId": "indices-leiturabilidade",
+      "officialCategoryNamePt": "Índices de Leiturabilidade",
+      "officialDescriptionPt": "Índice Gunning Fog",
+      "implementation": {
+        "filePath": "text_metrics/metrics/guten.py",
+        "symbolName": "GunningFog",
+        "classStartLine": 5155,
+        "columnLine": 5191
+      }
+    },
+    {
+      "docIndex": 200,
+      "slug": "honore",
+      "officialCategoryId": "indices-leiturabilidade",
+      "officialCategoryNamePt": "Índices de Leiturabilidade",
+      "officialDescriptionPt": "Estatística de Honoré",
+      "implementation": {
+        "filePath": "text_metrics/metrics/tokens.py",
+        "symbolName": "HoroneStatistic",
+        "classStartLine": 250,
+        "columnLine": 290
+      }
+    }
+  ]
+}

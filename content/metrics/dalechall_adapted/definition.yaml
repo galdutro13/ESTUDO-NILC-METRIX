@@ -1,0 +1,216 @@
+id: dalechall_adapted
+status: published
+difficulty: intermediate
+scaleDirection: higher-more-complex
+tags:
+  - leiturabilidade
+  - vocabulario-familiar
+  - biderman
+  - degrau-descontinuo
+
+audit:
+  officialSlug: dalechall_adapted
+  officialNameEn: Adapted Dale-Chall Readability Formula
+  officialNamePt: Fórmula de Dale-Chall Adaptada
+  officialCategoryId: indices-leiturabilidade
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: DaleChall
+    lineRange: [5086, 5153]
+  paperCitation: Dale & Chall (1948, 1995); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - lemmatizer
+    - simple-words-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `guten.py:5140-5152`, `DaleChall` mantém os coeficientes originais do inglês (1948) e substitui apenas a lista de 3.000 palavras familiares pela lista `rp.simple_words()` (Biderman/NILC). Atenção crucial: diferentemente de `simple_word_ratio` (que filtra palavras de conteúdo), `dalechall_adapted` verifica **todas** as palavras de `rp.lower_words(t)` — incluindo artigos e preposições — e lematiza sem POS!
+  codeHighlightPt: >-
+    Em `guten.py:5141-5150`, o algoritmo calcula `unfamiliar_words = count / len(words) * 100` sobre **todos** os tokens do texto (não apenas palavras de conteúdo) e aplica o degrau `if unfamiliar_words > 5: ret += 3.6365`, herdado diretamente da calibração americana de Dale & Chall (1948).
+
+intuition:
+  oneLinerPt: >-
+    Substitui a contagem de sílabas de Flesch pela porcentagem de palavras fora de uma lista de vocabulário familiar (Biderman), derrotando a armadilha do jargão curto — mas importando constantes inglesas e um salto abrupto em 5%.
+  bodyMarkdownPt: >-
+    A fórmula clássica de **Flesch** mede dificuldade lexical apenas pelo número de sílabas por palavra — o que faz termos jurídicos curtos como *dolo*, *nexo*, *ônus* e *réu* parecerem infantis. A **Fórmula de Dale-Chall** ataca esse ponto cego trocando "extensão silábica" por **familiaridade lexical**: consulta cada palavra numa lista de vocabulário básico infantil e calcula o percentual de palavras não-familiares (**PDW**).
+
+    No NILC-Metrix (`guten.py:5086-5153`), a versão adaptada ao português troca a lista original de Dale-Chall pela lista de palavras simples de Biderman/NILC (`rp.simple_words()`), combinando o percentual de palavras difíceis com o comprimento médio das sentenças (`ASL`). Além disso, inverte a orientação em relação a Flesch: **quanto maior o valor, mais difícil o texto** (de `< 4,9` no ensino fundamental inicial até `>= 10` em nível universitário/pós-graduação).
+
+    O contraponto crítico aparece na auditoria do código: embora a lista seja em português, **os três pesos numéricos (`0,1579`, `0,0496` e o bônus descontínuo `+3,6365` quando `PDW > 5%`) não foram recalibrados para o português** — e como quase todo texto autêntico em português ultrapassa 5% de termos fora da lista, o bônus `+3,6365` dispara quase sempre!
+  cognitiveMechanismPt: >-
+    Captura simultaneamente o esforço de decodificação de vocabulário desconhecido (acesso lexical) e a carga integrativa de sentenças longas, evitando confundir palavras longas porém familiares (*chocolate, bicicleta, professora*) com jargão técnico raro.
+  interpretationBands:
+    - rangeLabel: "DC ≤ 5,9"
+      meaningPt: "Leitura elementar (faixa equivalente ao ensino fundamental inicial; raro em textos com PDW > 5% devido ao salto +3,6365)."
+      tone: low
+    - rangeLabel: "6,0 – 8,9"
+      meaningPt: "Complexidade intermediária (ex.: `menino_colou` = 6,86; `dialogo_travessao` = 8,10)."
+      tone: mid
+    - rangeLabel: "DC ≥ 9,0"
+      meaningPt: "Leitura exigente / universitária (ex.: `pau_brasil` = 9,61; `nobel_circadiano` = 12,72; `trump_saipov` = 13,22)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{DC} = 0{,}1579 \\cdot \\text{PDW} + 0{,}0496 \\cdot \\text{ASL} + 3{,}6365 \\cdot \\mathbb{I}(\\text{PDW} > 5)"
+  variables:
+    - symbolLatex: "\\text{PDW}"
+      namePt: "Percentual de palavras não-familiares (%)"
+      descriptionPt: "Calculado como $100 \\times |\\{w \\in W : \\text{lemma}(w) \\notin \\text{Biderman}\\}| / N$ sobre **todas** as palavras do texto (`guten.py:5141-5144`)."
+    - symbolLatex: "\\text{ASL}"
+      namePt: "Comprimento médio de sentença"
+      descriptionPt: "Razão `len(words) / len(sentences)` (`words_per_sentence`)."
+    - symbolLatex: "\\mathbb{I}(\\text{PDW} > 5)"
+      namePt: "Ajuste descontínuo de Dale-Chall"
+      descriptionPt: "Soma `+3,6365` sempre que mais de 5% das palavras não constam na lista de palavras simples (`guten.py:5149-5150`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Extrair e lematizar todas as palavras em minúsculas"
+      detailPt: "Obtém `rp.lower_words(t)` e aplica `rp.stemmer().get_lemma(word)` sem desambiguação de POS."
+      highlightSelector: tokens
+    - stepNumber: 2
+      titlePt: "Contar palavras fora da lista de Biderman (PDW)"
+      detailPt: "Cada lema ausente de `rp.simple_words()` entra na contagem de palavras difíceis; divide-se pelo total de palavras `len(words)` e multiplica-se por 100."
+      highlightSelector: pdw
+    - stepNumber: 3
+      titlePt: "Combinar PDW e ASL com os pesos de Dale-Chall"
+      detailPt: "Calcula `0.1579 * PDW + 0.0496 * ASL`."
+      highlightSelector: weights
+    - stepNumber: 4
+      titlePt: "Aplicar o salto de +3,6365 se PDW > 5%"
+      detailPt: "Caso o percentual de palavras não-familiares ultrapasse estritamente `5%`, soma a constante `3.6365`."
+      highlightSelector: threshold
+
+contrastingExamples:
+  themePt: "Duelo contra Flesch: palavras longas familiares vs. jargão jurídico curto"
+  controlNotePt: >-
+    Este par expõe exatamente por que `dalechall_adapted` e `flesch` podem dar diagnósticos **diametralmente opostos**. O Texto A usa palavras polissílabas porém cotidianas (Dale-Chall = `0,347`, mas Flesch = `42,32` penalizado pelas sílabas); o Texto B usa jargão jurídico monossilábico/dissilábico (Flesch = `125,09` "muito fácil", mas Dale-Chall = `11,28` "nível pós-graduado"!).
+  samples:
+    - id: low
+      labelPt: "Texto A — Palavras longas porém familiares (Baixo Dale-Chall)"
+      domainPt: "Narrativa escolar cotidiana"
+      rawText: "A cozinheira preparou chocolate quente para as crianças. A professora gostou muito da surpresa."
+      deltaNotePt: "Todas as 14 palavras pertencem ao léxico familiar (PDW = 0%, sem bônus +3,6365): Dale-Chall = 0,347 (elementar), embora palavras como 'cozinheira', 'chocolate' e 'professora' derrubem o Flesch!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "A cozinheira preparou chocolate quente para as crianças."
+            tokens:
+              - { id: 1, text: "A", lemma: "a", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 2, text: "cozinheira", lemma: "cozinheiro", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 3, text: "preparou", lemma: "preparar", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 4, text: "chocolate", lemma: "chocolate", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 5, text: "quente", lemma: "quente", pos: "ADJ", isContentWord: true, highlightTag: "simple" }
+              - { id: 6, text: "para", lemma: "para", pos: "PREP", isContentWord: false, highlightTag: "simple" }
+              - { id: 7, text: "as", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 8, text: "crianças", lemma: "criança", pos: "N", isContentWord: true, highlightTag: "simple" }
+          - index: 1
+            text: "A professora gostou muito da surpresa."
+            tokens:
+              - { id: 9, text: "A", lemma: "a", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 10, text: "professora", lemma: "professor", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 11, text: "gostou", lemma: "gostar", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 12, text: "muito", lemma: "muito", pos: "ADV", isContentWord: true, highlightTag: "simple" }
+              - { id: 13, text: "da", lemma: "de", pos: "PREP", isContentWord: false, highlightTag: "simple" }
+              - { id: 14, text: "surpresa", lemma: "surpresa", pos: "N", isContentWord: true, highlightTag: "simple" }
+    - id: high
+      labelPt: "Texto B — Jargão jurídico curto (Alto Dale-Chall · Flesch enganado!)"
+      domainPt: "Armadilha lexical jurídica"
+      rawText: "O réu tem dolo. O juiz vê nexo. A lei fixa o ônus. O ato gera risco."
+      deltaNotePt: "Quase metade das 17 palavras está fora do vocabulário infantil (8/17 → PDW = 47,06%, disparando +3,6365): Dale-Chall salta para 11,28 (pós-graduação), corrigindo a ilusão de Flesch (125,09)!"
+      annotations:
+        sentences:
+          - index: 0
+            text: "O réu tem dolo."
+            tokens:
+              - { id: 1, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 2, text: "réu", lemma: "réu", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 3, text: "tem", lemma: "ter", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 4, text: "dolo", lemma: "dolo", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+          - index: 1
+            text: "O juiz vê nexo."
+            tokens:
+              - { id: 5, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 6, text: "juiz", lemma: "juiz", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 7, text: "vê", lemma: "ver", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 8, text: "nexo", lemma: "nexo", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+          - index: 2
+            text: "A lei fixa o ônus."
+            tokens:
+              - { id: 9, text: "A", lemma: "a", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 10, text: "lei", lemma: "lei", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 11, text: "fixa", lemma: "fixar", pos: "V", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 12, text: "o", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 13, text: "ônus", lemma: "ônus", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+          - index: 3
+            text: "O ato gera risco."
+            tokens:
+              - { id: 14, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
+              - { id: 15, text: "ato", lemma: "ato", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 16, text: "gera", lemma: "gerar", pos: "V", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 17, text: "risco", lemma: "risco", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+
+benchmarkIds:
+  - menino_colou
+  - dialogo_travessao
+  - pau_brasil
+  - nobel_circadiano
+  - trump_saipov
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: dalechall-jargon-vs-flesch
+  controls:
+    - id: pdw
+      labelPt: "Palavras não-familiares (PDW %)"
+      kind: slider
+      min: 0
+      max: 70
+      step: 0.5
+      defaultValue: 18
+      pedagogicalPromptPt: "Atravesse o limiar PDW = 5% (de 4,5% para 5,5%) e observe o salto vertical descontínuo de +3,6365 pontos."
+    - id: asl
+      labelPt: "Palavras por sentença (ASL)"
+      kind: slider
+      min: 4
+      max: 40
+      step: 1
+      defaultValue: 15
+      pedagogicalPromptPt: "Compare o peso modesto de ASL (0,0496) com o peso dominante de PDW (0,1579)."
+  guidedExperimentPt: >-
+    Alterne entre os dois textos do duelo ("Palavras longas familiares" vs. "Jargão jurídico curto") para ver `dalechall_adapted` e `flesch` **inverterem completamente o ranking de dificuldade**, e depois deslize `PDW` de `4,5%` para `5,5%` para visualizar a descontinuidade de `+3,6365`.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar materiais didáticos, jurídicos ou médicos onde o jargão curto engana `flesch` e `gunning_fox`."
+    - "Confrontar leiturabilidade lexical (`dalechall_adapted`) contra leiturabilidade fonológica/silábica (`flesch`) em pipelines de simplificação textual."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Constantes inglesas de 1948 e degrau descontínuo em PDW = 5%"
+      explanationMarkdownPt: >-
+        A tabela de equivalência escolar e os pesos (`0,1579`, `0,0496`, `+3,6365`) vêm diretamente da calibração americana de 1948. Além disso, passar de `PDW = 5,0%` para `5,1%` faz a nota saltar repentinamente `3,64` pontos — um artefato numérico que não corresponde a nenhuma ruptura cognitiva real.
+    - kind: oov-coverage
+      titlePt: "Nomes próprios e termos contemporâneos contam como palavras difíceis"
+      explanationMarkdownPt: >-
+        Qualquer palavra ausente do dicionário de Biderman (como *Twitter*, *Saipov*, *Ilhabela* ou *smartphone*) eleva `PDW`. Por isso, `trump_saipov` atinge `13,22` mesmo sendo uma notícia curta de 3 sentenças.
+    - kind: parser-limitation
+      titlePt: "Palavras funcionais entram no denominador e lematização ignora POS"
+      explanationMarkdownPt: >-
+        Ao contrário de `simple_word_ratio` (que avalia apenas palavras de conteúdo), `dalechall_adapted` divide `count` por `len(words)` (todas as palavras). Se contrações ou preposições não estiverem listadas em `simple_words()`, elas inflacionam artificialmente `PDW`.
+  whenNotToUsePt: >-
+    Não converta os valores brutos de `dalechall_adapted` literalmente para séries escolares brasileiras usando a tabela americana de 1995 sem antes calibrar empiricamente os pontos de corte no seu corpus.
+
+relations:
+  - targetMetricId: flesch
+    type: contrasts-with
+    rationalePt: "Enquanto `flesch` estima dificuldade lexical pelo número de sílabas (vulnerável a jargão curto), `dalechall_adapted` usa familiaridade lexical via lista de Biderman."
+  - targetMetricId: simple_word_ratio
+    type: uses-as-input
+    rationalePt: "Ambas dependem da mesma lista `rp.simple_words()` (Biderman/NILC), mas `simple_word_ratio` restringe-se a palavras de conteúdo enquanto `dalechall_adapted` avalia todas as palavras."
+  - targetMetricId: words_per_sentence
+    type: uses-as-input
+    rationalePt: "O segundo termo aditivo da fórmula (`0,0496 × ASL`) é exatamente `words_per_sentence`."

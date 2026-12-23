@@ -1,0 +1,203 @@
+id: simple_word_ratio
+status: published
+difficulty: introductory
+scaleDirection: higher-easier
+tags:
+  - simplicidade-textual
+  - escala-invertida-complexidade
+  - lematizacao
+  - lista-biderman
+
+audit:
+  officialSlug: simple_word_ratio
+  officialNameEn: Ratio of Simple Words
+  officialNamePt: Proporção de Palavras Simples (Biderman)
+  officialCategoryId: simplicidade-textual
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/aic.py
+    symbolName: SimpleWords
+    lineRange: [24, 80]
+  paperCitation: Biderman (2005); Hartmann (2015 — AIC); Leal et al. (2023)
+  nlpDependencies:
+    - pos-tagger
+    - lemmatizer
+    - simple-words-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-23"
+    discrepancyNotePt: >-
+      Em `aic.py:73-79`, o código filtra palavras de conteúdo (`nlpnet`), lematiza via `rp.stemmer().get_lemma(word.lower())` (sem passar a etiqueta POS!) e verifica pertencimento ao Dicionário de Palavras Simples de Maria Tereza Biderman (`rp.simple_words()`). Diferente de `concretude_mean`, palavras não reconhecidas permanecem no denominador, contando como "não simples".
+  codeHighlightPt: >-
+    Em `aic.py:77-79`, `word_lemmas = [rp.stemmer().get_lemma(word.lower()) for word in content_words]` reduz toda flexão ao lema antes da busca — crítica explicitada pelos próprios autores em `aic.py:50-52`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a fração de palavras de conteúdo do texto cujos lemas pertencem ao vocabulário básico do português (Dicionário de Palavras Simples de Maria Tereza Biderman).
+  bodyMarkdownPt: >-
+    Enquanto o Índice de Flesch julga uma palavra apenas pelo número de sílabas, `simple_word_ratio` consulta um **recurso lexicográfico curado para o português brasileiro**: a lista de palavras básicas compilada por Maria Tereza Biderman. Assim, palavras familiares do dia a dia (*casa, escola, atraso, chegar, entender*) são contadas como simples, ao passo que vocabulário erudito, técnico ou raro (*litígio, cláusula, oneroso, rescisão*) reduz a proporção.
+
+    Como a métrica mede **simplicidade**, **valores mais altos indicam textos lexicalmente mais acessíveis** (escala invertida em relação à complexidade). Nos *golden snapshots* oficiais, a proporção varia de `0,456` em jornalismo científico (`nobel_circadiano`) até `0,857` em frases cotidianas (`menino_colou`).
+  cognitiveMechanismPt: >-
+    Vocabulário básico adquirido precocemente e de alta disponibilidade no léxico mental reduz o tempo de reconhecimento visual e a dependência de inferência contextual durante a leitura.
+  interpretationBands:
+    - rangeLabel: "> 0,75"
+      meaningPt: "Vocabulário predominantemente básico e cotidiano (menor complexidade lexical)"
+      tone: low
+    - rangeLabel: "0,55 – 0,75"
+      meaningPt: "Mistura equilibrada de léxico geral e termos especializados (jornalismo e narrativa)"
+      tone: mid
+    - rangeLabel: "< 0,55"
+      meaningPt: "Alta densidade de vocabulário especializado, técnico ou erudito (alta complexidade)"
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{simple\\_word\\_ratio} = \\frac{\\left|\\{\\, w \\in C \\;:\\; \\text{lema}(w) \\in \\mathcal{L}_{\\text{Biderman}} \\,\\}\\right|}{|C|}"
+  variables:
+    - symbolLatex: "C"
+      namePt: "Palavras de conteúdo do texto"
+      descriptionPt: "Tokens etiquetados pelo `nlpnet` como `is_content_word` (substantivos, verbos, adjetivos, advérbios e palavras denotativas)."
+    - symbolLatex: "\\text{lema}(w)"
+      namePt: "Lema retornado pelo DELAF"
+      descriptionPt: "Calculado por `stemmer.get_lemma(word.lower())` sem usar a classe gramatical para desambiguação."
+    - symbolLatex: "\\mathcal{L}_{\\text{Biderman}}"
+      namePt: "Lista de Palavras Simples (Biderman)"
+      descriptionPt: "Dicionário de vocabulário básico do português brasileiro integrado ao projeto AIC/NILC-Metrix."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Identificar palavras de conteúdo (C)"
+      detailPt: "Remove artigos, preposições, pronomes e conjunções com o POS tagger `nlpnet`."
+      highlightSelector: content
+    - stepNumber: 2
+      titlePt: "Lematizar cada palavra de conteúdo"
+      detailPt: "Mapeia flexões nominais e verbais para a forma canônica no DELAF (ex.: 'entenderam' → 'entender')."
+      highlightSelector: lemma
+    - stepNumber: 3
+      titlePt: "Testar presença na lista de Biderman"
+      detailPt: "Incrementa o numerador apenas quando o lema consta no dicionário de palavras simples."
+      highlightSelector: lookup
+    - stepNumber: 4
+      titlePt: "Dividir pelo total de palavras de conteúdo |C|"
+      detailPt: "Produz proporção em [0, 1] onde termos ausentes do DELAF ou da lista reduzem o escore."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Direitos do consumidor em compras pela internet"
+  controlNotePt: >-
+    Os dois textos explicam a mesma regra do Código de Defesa do Consumidor (prazo de 7 dias para desistir de compra online), mas o Texto A utiliza vocabulário cotidiano presente no dicionário básico, enquanto o Texto B adota terminologia jurídica especializada ausente da lista de Biderman.
+  samples:
+    - id: low
+      labelPt: "Texto A — Vocabulário básico cotidiano (Alta proporção simples)"
+      domainPt: "Cartilha de orientação ao consumidor"
+      rawText: "Quem compra produto pela internet pode devolver o pedido em sete dias e receber o dinheiro de volta sem pagar multa."
+      deltaNotePt: "Praticamente todas as palavras de conteúdo ('compra', 'produto', 'pode', 'devolver', 'pedido', 'dias', 'receber', 'dinheiro', 'volta', 'pagar', 'multa') possuem lemas na lista simples."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Quem compra produto pela internet pode devolver o pedido em sete dias e receber o dinheiro de volta sem pagar multa."
+            tokens:
+              - { id: 1, text: "Quem", pos: "PRO-KS", isContentWord: false, highlightTag: "other" }
+              - { id: 2, text: "compra", lemma: "comprar", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: comprar" }
+              - { id: 3, text: "produto", lemma: "produto", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: produto" }
+              - { id: 4, text: "pela", pos: "PREP+ART", isContentWord: false, highlightTag: "other" }
+              - { id: 5, text: "internet", lemma: "internet", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "neologismo fora da lista" }
+              - { id: 6, text: "pode", lemma: "poder", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: poder" }
+              - { id: 7, text: "devolver", lemma: "devolver", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: devolver" }
+              - { id: 8, text: "o", pos: "ART", isContentWord: false, highlightTag: "other" }
+              - { id: 9, text: "pedido", lemma: "pedido", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: pedido" }
+              - { id: 10, text: "em", pos: "PREP", isContentWord: false, highlightTag: "other" }
+              - { id: 11, text: "sete", pos: "NUM", isContentWord: false, highlightTag: "other" }
+              - { id: 12, text: "dias", lemma: "dia", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: dia" }
+              - { id: 13, text: "e", pos: "KC", isContentWord: false, highlightTag: "other" }
+              - { id: 14, text: "receber", lemma: "receber", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: receber" }
+              - { id: 15, text: "o", pos: "ART", isContentWord: false, highlightTag: "other" }
+              - { id: 16, text: "dinheiro", lemma: "dinheiro", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: dinheiro" }
+              - { id: 17, text: "de", pos: "PREP", isContentWord: false, highlightTag: "other" }
+              - { id: 18, text: "volta", lemma: "volta", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: volta" }
+              - { id: 19, text: "sem", pos: "PREP", isContentWord: false, highlightTag: "other" }
+              - { id: 20, text: "pagar", lemma: "pagar", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: pagar" }
+              - { id: 21, text: "multa", lemma: "multa", pos: "N", isContentWord: true, highlightTag: "simple", morphNote: "lema: multa" }
+    - id: high
+      labelPt: "Texto B — Terminologia jurídica especializada (Baixa proporção simples)"
+      domainPt: "Cláusula contratual / Direito do Consumidor"
+      rawText: "O adquirente exerce prerrogativa irrenunciável de resilição unilateral contratual, requerendo restituição pecuniária integral isenta de ônus indenizatório."
+      deltaNotePt: "Apenas 2 das 14 palavras de conteúdo ('exerce', 'integral') encontram lema simples — a proporção desaba para 0,143."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O adquirente exerce prerrogativa irrenunciável de resilição unilateral contratual, requerendo restituição pecuniária integral isenta de ônus indenizatório."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false, highlightTag: "other" }
+              - { id: 2, text: "adquirente", lemma: "adquirente", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 3, text: "exerce", lemma: "exercer", pos: "V", isContentWord: true, highlightTag: "simple", morphNote: "lema: exercer" }
+              - { id: 4, text: "prerrogativa", lemma: "prerrogativa", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 5, text: "irrenunciável", lemma: "irrenunciável", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 6, text: "de", pos: "PREP", isContentWord: false, highlightTag: "other" }
+              - { id: 7, text: "resilição", lemma: "resilição", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 8, text: "unilateral", lemma: "unilateral", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 9, text: "contratual", lemma: "contratual", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 10, text: "requerendo", lemma: "requerer", pos: "V", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 11, text: "restituição", lemma: "restituição", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 12, text: "pecuniária", lemma: "pecuniário", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 13, text: "integral", lemma: "integral", pos: "ADJ", isContentWord: true, highlightTag: "simple", morphNote: "lema: integral" }
+              - { id: 14, text: "isenta", lemma: "isento", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 15, text: "de", pos: "PREP", isContentWord: false, highlightTag: "other" }
+              - { id: 16, text: "ônus", lemma: "ônus", pos: "N", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+              - { id: 17, text: "indenizatório", lemma: "indenizatório", pos: "ADJ", isContentWord: true, highlightTag: "complex", morphNote: "fora da lista" }
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: simple-words-biderman
+  controls:
+    - id: playback
+      labelPt: "Inspecionar palavras de conteúdo"
+      kind: step-player
+      defaultValue: 0
+      pedagogicalPromptPt: "Observe quais tokens entram no denominador (conteúdo) e quais casam com a lista de Biderman."
+    - id: rareInflectionTrap
+      labelPt: "Simular armadilha da lematização (flexões verbais raras do mesmo lema)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Troca 'compra/pode/devolver/receber' por formas arcaicas/raras ('comprara/pudera/devolvêsseis/receberdes'): como o lema não muda, simple_word_ratio permanece IDÊNTICO!"
+  guidedExperimentPt: >-
+    No Texto A, ative **"Simular armadilha da lematização"**: as formas verbais cotidianas viram conjugações literárias raras (*comprara, pudera, devolvêsseis, pagaríeis*), mas o escore `simple_word_ratio` **não cai nem 0,001** porque a consulta é feita sobre o infinitivo lematizado — exatamente a limitação apontada pelos autores em `aic.py:50-52`!
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de simplificação lexical em materiais didáticos, comunicados públicos e adaptação para baixa escolaridade (projeto PorSimples / AIC)."
+    - "Diagnóstico rápido de invasão de jargão técnico em textos institucionais."
+    - "Complemento binário (simples vs. não-simples) à escala contínua de frequência `cw_freq_brwac`."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Lematização apaga a dificuldade morfológica de flexões verbais raras"
+      explanationMarkdownPt: >-
+        Como `aic.py:77` consulta o lema (*comprar*, *fazer*, *dizer*), uma frase com mais-que-perfeito sintético e 2ª pessoa do plural (*"Se fizésseis o que dissera..."*) recebe a mesma nota de simplicidade lexical de *"Se vocês fizerem o que ele disse"*.
+    - kind: oov-coverage
+      titlePt: "Defasagem temporal da lista fixa (neologismos cotidianos contam como difíceis)"
+      explanationMarkdownPt: >-
+        Palavras hoje trivialíssimas para qualquer criança brasileira — como *internet*, *celular*, *aplicativo*, *Pix* ou *vacina* (dependendo da edição da lista) — não constam em dicionários fechados de décadas atrás e penalizam o índice como se fossem termos difíceis.
+    - kind: surface-illusion
+      titlePt: "Binarização perde nuances de frequência contínua"
+      explanationMarkdownPt: >-
+        Uma palavra raríssima (*resilição*) e uma palavra moderadamente conhecida (*internet*) recebem exatamente o mesmo peso `0`, perdendo o gradiente fino capturado por `cw_freq_brwac`.
+  whenNotToUsePt: >-
+    Evite usar `simple_word_ratio` sozinha em textos digitais contemporâneos ricos em termos de tecnologia/cotidiano recente ou em textos literários com verbos muito flexionados; combine sempre com `cw_freq_brwac` e `concretude_mean`.
+
+relations:
+  - targetMetricId: cw_freq_brwac
+    type: contrasts-with
+    rationalePt: "Enquanto simple_word_ratio classifica binariamente via dicionário curado (Biderman), cw_freq_brwac mede frequência contínua em um corpus moderno da web (BrWaC)."
+  - targetMetricId: flesch
+    type: complements
+    rationalePt: "Flesch conta apenas sílabas ('ônus' parece fácil com 2 sílabas); simple_word_ratio detecta que 'ônus' está fora do vocabulário básico."
+  - targetMetricId: concretude_mean
+    type: complements
+    rationalePt: "Ambas partem das palavras de conteúdo lematizadas, mas concretude exclui OOV do denominador enquanto simple_word_ratio penaliza OOV como não-simples."
+
+benchmarkIds:
+  - nobel_circadiano
+  - memorias_postumas_cap1
+  - pau_brasil
+  - menino_colou

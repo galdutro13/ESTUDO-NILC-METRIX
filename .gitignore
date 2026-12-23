@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Python & offline upstream vendor cache
+pipeline/vendor/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
