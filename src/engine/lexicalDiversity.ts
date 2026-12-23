@@ -103,7 +103,7 @@ export function computeHonoreParametric(
 ): HonoreParametricResult {
   if (nTokens <= 1) return { score: 0, divisor: 1, guardTriggered: false };
   const clamped = Math.min(1, Math.max(0, hapaxRatio));
-  const rawDivisor = Number((1 - clamped).toFixed(6));
+  const rawDivisor = 1 - clamped;
   if (rawDivisor <= 0) {
     if (useOfficialGuard) {
       return {

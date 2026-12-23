@@ -28,7 +28,7 @@ audit:
     oracleSource: nilcmetrix-source-port
     validatedAt: "2026-12-23"
     discrepancyNotePt: >-
-      O espaço LSA oficial do NILC-Metrix foi treinado por SVD sobre 120.813.620 tokens de quatro corpora brasileiros (Wikipédia PT, PLN-BR, LácioWeb e Revista Pesquisa FAPESP). No laboratório interativo estático, os vetores semânticos são pré-projetados em um subespaço ilustrativo fiel à geometria do cosseno, enquanto os benchmarks oficiais em `golden_snapshots.json` exibem os escores exatos do modelo completo de 120M tokens.
+      A versão auditada carrega o modelo LSA do BrWaC com 300 dimensões (`config.py:28` e `tools/lsa.py`). Os resultados de referência vêm de `golden_snapshots.json`. O laboratório calcula os cossenos com vetores ilustrativos de quatro dimensões. A projeção em duas dimensões pode alterar os ângulos.
   codeHighlightPt: >-
     Em `lsa.py:42-52, 87-95`, cada sentença em minúsculas é mapeada para um vetor denso `v = space.get_vector(s)` (combinação dos vetores LSA das palavras da frase) e calcula-se a média das similaridades do cosseno `compute_similarity(v1, v2)` entre todos os pares consecutivos `(s_i, s_{i+1})`.
 
@@ -38,7 +38,7 @@ intuition:
   bodyMarkdownPt: >-
     Vimos em `adj_arg_ovl` que trocar *"represa"* por *"reservatório"* e *"água"* por *"recurso hídrico"* derruba a coesão referencial a zero. A **Análise Semântica Latente (LSA)** supera essa barreira apoiando-se na hipótese distribucional: palavras que coocorrem em contextos parecidos em milhões de documentos (*médico, exame, hospital, diagnóstico, terapia*) apontam para direções próximas em um espaço vetorial de tópicos latentes (obtido por Decomposição em Valores Singulares — SVD).
 
-    Ao representar cada sentença como um vetor nesse espaço, o **cosseno do ângulo $\theta$** entre duas sentenças consecutivas varia de `0` (campos semânticos ortogonais, sem relação temática) até `1` (direções praticamente colineares, fortíssima continuidade temática). Valores mais altos indicam maior continuidade semântica local.
+    Ao representar cada sentença como um vetor nesse espaço, o **cosseno do ângulo $\theta$** entre duas sentenças consecutivas varia de `−1` (sentidos opostos) a `1` (mesmo sentido), com `0` para vetores ortogonais. Se algum vetor é nulo, o NILC-Metrix retorna `0` por convenção. Valores mais altos indicam maior continuidade semântica local.
   cognitiveMechanismPt: >-
     Aproxima a coerência conceitual de fundo (ativação de redes semânticas e conhecimento de mundo compartilhado entre frases consecutivas), reduzindo a necessidade de reconstrução abrupta do modelo situacional.
   interpretationBands:
@@ -57,7 +57,7 @@ formalDefinition:
   variables:
     - symbolLatex: "\\vec{v}_{s_i}"
       namePt: "Vetor LSA da sentença i"
-      descriptionPt: "Projeção do saco de palavras (*bag-of-words*) da sentença $s_i$ no espaço reduzido por SVD (Wikipédia + PLN-BR + LácioWeb + FAPESP)."
+      descriptionPt: "Projeção do saco de palavras (*bag-of-words*) da sentença $s_i$ no espaço reduzido por SVD (BrWaC)."
     - symbolLatex: "\\cos(\\vec{v}_{s_i}, \\vec{v}_{s_{i+1}})"
       namePt: "Similaridade do cosseno"
       descriptionPt: "Independe do comprimento dos vetores, medindo apenas o alinhamento angular entre os tópicos latentes das duas sentenças."
@@ -71,11 +71,11 @@ formalDefinition:
       highlightSelector: tokens
     - stepNumber: 2
       titlePt: "Projetar cada sentença no espaço LSA (SVD)"
-      detailPt: "Obtém o vetor denso `v_i` combinando os pesos TF-IDF/SVD das palavras conhecidas no modelo."
+      detailPt: "Calcula a média dos vetores dos tokens com mais de dois caracteres, incluindo o vetor substituto para palavras desconhecidas."
       highlightSelector: projection
     - stepNumber: 3
       titlePt: "Calcular o cosseno entre cada par adjacente (S_i, S_{i+1})"
-      detailPt: "Computa o produto interno normalizado para cada transição vizinha (diagonal secundária da matriz)."
+      detailPt: "Computa o produto interno normalizado para cada transição vizinha (primeira superdiagonal da matriz)."
       highlightSelector: matrix
     - stepNumber: 4
       titlePt: "Calcular a média das similaridades adjacentes"
@@ -163,7 +163,7 @@ visualization:
       defaultValue: false
       pedagogicalPromptPt: "Substitui S2 por uma contradição direta de S1 ('O telescópio NÃO captou nenhuma luz de galáxias remotas') e observe o cosseno saltar para > 0,96!"
   guidedExperimentPt: >-
-    Ative **"Ativar armadilha da negação e inversão lógica"**: como o LSA é um modelo *bag-of-words* sem sintaxe nem escopo de negação, duas frases **logicamente contraditórias** (*"A vacina reduziu os casos"* vs. *"A vacina não reduziu os casos"*) recebem similaridade quase perfeita (~0,97), provando que coesão vetorial LSA mede **proximidade de tópico**, não **consistência lógica**!
+    Ative **"Armadilha da negação"**. S1 afirma que o telescópio captou a luz de galáxias remotas e S2 nega essa captação. O cosseno do par S1–S2 é **0,999** na simulação. A proximidade temática pode permanecer alta mesmo quando as afirmações se contradizem.
 
 practicalImplications:
   useCasesPt:
@@ -172,13 +172,13 @@ practicalImplications:
     - "Combinação com `lsa_givenness_mean` (informação dada vs. nova) e `lsa_span_mean` (projeção no subespaço anterior)."
   pitfalls:
     - kind: surface-illusion
-      titlePt: "Cegueira total à negação, contradição e ordem das palavras"
+      titlePt: "Ordem das palavras e escopo da negação"
       explanationMarkdownPt: >-
-        Modelos LSA tratam a frase como um saco de palavras não ordenado. *"O cão mordeu o carteiro"*, *"O carteiro mordeu o cão"* e *"O cão não mordeu o carteiro"* geram vetores praticamente idênticos e cosseno próximo de `1,0`.
+        As frases *"O cão mordeu o carteiro"* e *"O carteiro mordeu o cão"* têm os mesmos tokens e geram o mesmo vetor. Em *"O cão não mordeu o carteiro"*, *não* participa da média, mas o modelo não representa explicitamente o alcance da negação.
     - kind: oov-coverage
-      titlePt: "Dependência temporal e temática do corpus de treinamento (120M tokens)"
+      titlePt: "Palavras fora do vocabulário do BrWaC"
       explanationMarkdownPt: >-
-        O espaço LSA embutido no NILC-Metrix foi treinado antes de neologismos recentes (*COVID-19*, *Pix*, *LLM*, *chatbots*). Palavras fora do vocabulário do modelo não contribuem para o vetor da sentença; se uma frase tiver só palavras OOV, seu vetor vira nulo e o cosseno zera.
+        Em `tools/lsa.py`, cada token elegível fora do vocabulário recebe um vetor de 300 componentes iguais a `0,001`. Duas sentenças com pelo menos um token elegível cada e apenas palavras desconhecidas produzem cosseno `1`. Quando nenhum token supera dois caracteres, o vetor da sentença é nulo e o cosseno retorna `0`.
     - kind: length-bias
       titlePt: "Sentenças muito longas tendem a inflar o cosseno"
       explanationMarkdownPt: >-

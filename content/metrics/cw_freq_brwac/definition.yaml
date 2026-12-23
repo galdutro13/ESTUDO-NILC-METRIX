@@ -82,7 +82,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Conservação de florestas tropicais"
   controlNotePt: >-
-    Os dois trechos tratam da preservação florestal em extensão semelhante: o Texto A usa palavras de conteúdo altamente frequentes na web brasileira (Zipf 4,4–5,8), enquanto o Texto B emprega terminologia ecológica especializada (Zipf 2,0–3,3) somada a 2 termos OOV que recebem `0,0` no denominador oficial.
+    Os dois trechos tratam da preservação florestal em extensão semelhante: o Texto A usa palavras de conteúdo altamente frequentes na web brasileira (Zipf 4,18–5,68), enquanto o Texto B emprega terminologia ecológica especializada (Zipf 1,92–5,34 entre os termos cobertos) somada a 2 termos OOV que recebem `0,0` no denominador oficial.
   samples:
     - id: low
       labelPt: "Texto A — Vocabulário de alta frequência Zipf (Menor complexidade)"
@@ -118,7 +118,7 @@ contrastingExamples:
       labelPt: "Texto B — Vocabulário ecológico raro + OOV recebendo 0 (Alta complexidade)"
       domainPt: "Artigo de ecologia florestal"
       rawText: "A fitofisionomia ombrófila preserva serapilheira úmida, regula evapotranspiração local e mitiga fragmentação antrópica em biomas megadiversos."
-      deltaNotePt: "Termos técnicos de baixa frequência Zipf (1,9–3,7) + 2 termos OOV entrando como 0,0 derrubam a média oficial de 3,04 para 2,57!"
+      deltaNotePt: "Termos cobertos (Zipf 1,92–5,34) + 2 termos OOV entrando como 0,0 derrubam a média oficial de 3,04 para 2,57!"
       annotations:
         sentences:
           - index: 0

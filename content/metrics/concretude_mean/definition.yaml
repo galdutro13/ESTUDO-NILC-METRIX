@@ -37,7 +37,7 @@ intuition:
   oneLinerPt: >-
     Mede o quão tangíveis e perceptíveis pelos sentidos (escala de 1 a 7) são, em média, as palavras de conteúdo de um texto — palavras mais concretas facilitam a formação de imagens mentais e a compreensão.
   bodyMarkdownPt: >-
-    Compare ler *"árvore, folha, chuva, rio, pedra"* com ler *"paradigma, legitimidade, pressuposto, abstração, contingência"*. Ambos os conjuntos podem ter exatamente o mesmo número de letras e sílabas (e portanto o mesmo Índice de Flesch!), mas o cérebro processa muito mais depressa palavras concretas que evocam referentes sensoriais diretos (*Teoria da Codificação Dual* de Paivio).
+    Compare ler *"árvore, folha, chuva, rio, pedra"* com ler *"paradigma, legitimidade, pressuposto, abstração, contingência"*. Os dois conjuntos têm cinco palavras cada. O primeiro tem 24 letras e 11 sílabas pelo CECI, e o segundo, 53 letras e 22 sílabas. O cérebro processa muito mais depressa palavras concretas que evocam referentes sensoriais diretos (*Teoria da Codificação Dual* de Paivio).
 
     No NILC-Metrix, cada palavra de conteúdo lematizada recebe um escore de **1 (muito abstrato)** a **7 (muito concreto)** consultado no banco psicolinguístico brasileiro de 26.874 palavras (construído a partir de avaliações humanas de falantes nativos e expandido computacionalmente). **Quanto maior a concretude média, menor tende a ser a complexidade cognitiva do texto**.
   cognitiveMechanismPt: >-
@@ -143,7 +143,7 @@ contrastingExamples:
       labelPt: "Texto B — Discurso abstrato com termos OOV (Baixa concretude / Alta complexidade)"
       domainPt: "Política climática e governança"
       rawText: "A governança climática exige consensos institucionais para rever estratégias e frustrar expectativas imediatistas. A descarbonização estrutural depende de legitimidade jurídica, accountability fiscal e metas verificáveis de resiliência socioambiental."
-      deltaNotePt: "Vocabulário conceitual (2,4–3,9) rebaixa a média; além disso, 4 termos técnicos ('governança', 'descarbonização', 'accountability', 'socioambiental') ficam fora do repositório (OOV)!"
+      deltaNotePt: "Vocabulário conceitual (2,24–3,86) rebaixa a média; além disso, 4 termos técnicos ('governança', 'descarbonização', 'accountability', 'socioambiental') ficam fora do repositório (OOV)!"
       annotations:
         sentences:
           - index: 0

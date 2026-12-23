@@ -613,14 +613,14 @@ def enrich_sample(
         didactic_score = round(mean_official, 4)
 
     elif metric_id == "content_words_ambiguity":
-        # Réplica exata de guten.py:3566-3586: média de sentidos no TeP sobre palavras encontradas
-        cw_tokens = [tok for tok in all_tokens if tok.get("isContentWord") is True]
-        senses = [float(tok["lexiconScore"]) for tok in cw_tokens if tok.get("lexiconScore") is not None]
+        # ambiguity.py:67-77 descarta lemas ausentes, mas a consulta ao TeP pode retornar zero.
+        cw_tokens = [tok for tok in all_tokens if tok.get("isContentWord") is True and tok.get("pos") != "PDEN"]
+        senses = [float(tok.get("lexiconScore") or 0) for tok in cw_tokens if tok.get("lemma") is not None]
         mean_senses = sum(senses) / len(senses) if senses else 0.0
         computed_metrics = {
             "totalContentWords": float(len(cw_tokens)),
-            "coveredInTep": float(len(senses)),
-            "oovInTep": float(len(cw_tokens) - len(senses)),
+            "coveredInTep": float(len(senses) - senses.count(0)),
+            "oovInTep": float(senses.count(0)),
             "totalSenses": float(sum(senses)),
         }
         oracle_score = round(mean_senses, 4)

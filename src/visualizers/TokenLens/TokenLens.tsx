@@ -83,9 +83,6 @@ const ASSIM_TRAP_TOKENS: TokenAnnotation[] = [
 const RARE_INFLECTION_MAP: Record<string, string> = {
   compra: 'comprara',
   pode: 'pudera',
-  devolver: 'devolvêsseis',
-  receber: 'receberdes',
-  pagar: 'pagaríeis',
 };
 
 const CONN_STYLE: Record<string, { label: string; badge: string }> = {
@@ -189,7 +186,9 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
             {ignorePos ? 0 : current.posFiltered}
           </div>
           <div className="text-[11px] text-[#4E5460]">
-            {ignorePos ? 'ignore_pos=True liberou "se" pronome!' : 'ignore_pos=False filtra "se"/PROPESS'}
+            {current.posFiltered === 0
+              ? 'Sem “se” pronominal neste texto'
+              : ignorePos ? 'ignore_pos=True incluiu “se” pronome' : 'ignore_pos=False filtra “se” pronome'}
           </div>
         </div>
         <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
@@ -197,10 +196,10 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
             Perdidos por bugs em macmorpho.py
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
-            {fixTagsetBugs ? 0 : current.bugMissed}
+            {current.bugMissed}
           </div>
           <div className="text-[11px] text-[#4E5460]">
-            {fixTagsetBugs ? 'Bugs corrigidos na simulação!' : 'PROAJD + locuções KS'}
+            {ignorePos ? 'Etiquetas ignoradas' : fixTagsetBugs ? 'Bugs corrigidos na simulação!' : 'PROAJD + locuções KS'}
           </div>
         </div>
       </div>
@@ -229,10 +228,10 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
               cls = 'border-indigo-400 bg-indigo-100 text-indigo-950 font-semibold';
               badge = `${tok.pos} ✓`;
             } else if (isBug) {
-              cls = fixTagsetBugs
+              cls = ignorePos || fixTagsetBugs
                 ? 'border-teal-500 bg-teal-100 text-teal-950 font-semibold'
                 : 'border-dashed border-rose-500 bg-rose-50 text-rose-950 font-semibold';
-              badge = fixTagsetBugs ? `${tok.pos} ✓ corrigido` : `${tok.pos} ✗ BUG`;
+              badge = ignorePos ? '✓ por forma' : fixTagsetBugs ? `${tok.pos} ✓ corrigido` : `${tok.pos} ✗ BUG`;
             } else if (isPosFilt) {
               cls = ignorePos
                 ? 'border-dashed border-amber-500 bg-amber-100 text-amber-950 font-semibold'
@@ -243,7 +242,7 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
             return (
               <span
                 key={tok.id}
-                title={tok.morphNote ?? `${tok.text} (${tok.pos})`}
+                title={ignorePos || (isBug && fixTagsetBugs) ? badge : tok.morphNote ?? `${tok.text} (${tok.pos})`}
                 className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm ${cls}`}
               >
                 <span>{tok.text}</span>
@@ -331,9 +330,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
           });
         } else if (
           treatAuxAsFunction &&
-          (tok.text.toLowerCase() === 'está' ||
-            tok.text.toLowerCase() === 'houve' ||
-            tok.pos === 'VAUX')
+          (tok.text.toLowerCase() === 'está' || tok.pos === 'VAUX')
         ) {
           expanded.push({
             ...tok,
@@ -626,7 +623,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                 onChange={(e) => setTreatAuxAsFunction(e.target.checked)}
                 className="h-4 w-4 accent-[#1D4ED8]"
               />
-              <span>Tratar auxiliares (está/houve) como funcionais (UD vs. nlpnet)</span>
+              <span>Tratar a cópula “está” como funcional (AUX em UD)</span>
             </label>
           </>
         )}
@@ -658,8 +655,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
             />
             <AlertTriangle className="h-4 w-4 text-rose-700" />
             <span>
-              Simular armadilha da lematização (flexões verbais raras: comprara / devolvêsseis /
-              pagaríeis)
+              Simular armadilha da lematização (flexões verbais raras: comprara / pudera)
             </span>
           </label>
         )}
@@ -906,7 +902,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         {rareInflectionTrap && sampleIdx === 0 && (
           <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
             <strong>Armadilha da lematização (`aic.py:50-52`):</strong> mesmo trocando verbos
-            cotidianos por formas raras (<em>comprara, pudera, devolvêsseis, pagaríeis</em>), os
+            cotidianos por formas raras (<em>comprara, pudera</em>), os
             lemas no DELAF continuam idênticos e <code>simple_word_ratio</code> permanece cravado em{' '}
             <strong>0,917</strong>!
           </div>

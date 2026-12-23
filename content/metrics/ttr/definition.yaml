@@ -84,7 +84,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Transporte público e mobilidade urbana"
   controlNotePt: >-
-    Os dois textos possuem exatamente o mesmo comprimento (~50 palavras) e discutem o mesmo tema (ônibus e trânsito na cidade), isolando a diversidade lexical sem confundir com diferença de tamanho de texto.
+    Os textos têm 46 e 42 palavras e discutem o mesmo tema (ônibus e trânsito na cidade). Ambos são menores que a janela de 100 palavras, de modo que a MATTR coincide com a TTR clássica em cada exemplo.
   samples:
     - id: low
       labelPt: "Texto A — Alta repetição lexical (Baixa TTR)"
@@ -106,10 +106,10 @@ visualization:
       labelPt: "Tamanho do recorte do texto (N tokens)"
       kind: slider
       min: 20
-      max: 300
+      max: 250
       step: 10
       defaultValue: 180
-      pedagogicalPromptPt: "Arraste N de 20 até 300 sobre o mesmo texto contínuo e compare o colapso da TTR clássica com a estabilidade da MATTR (w=100)."
+      pedagogicalPromptPt: "Arraste N de 20 até 250 sobre o mesmo texto contínuo e compare a TTR clássica com a MATTR (w=100)."
     - id: windowW
       labelPt: "Janela da MATTR (w)"
       kind: slider
@@ -119,7 +119,7 @@ visualization:
       defaultValue: 100
       pedagogicalPromptPt: "No NILC-Metrix oficial, w = 100. Observe como janelas menores produzem escores sistematicamente maiores."
   guidedExperimentPt: >-
-    Arraste o tamanho do texto (N) de 30 até 300 palavras: a curva da TTR clássica cai continuamente mesmo mantendo a mesma densidade estilística, enquanto a curva MATTR (usada no código oficial do NILC-Metrix) estabiliza assim que N ultrapassa a janela w = 100!
+    Arraste o tamanho do texto (N) de 30 até 250 palavras. A TTR clássica tende a cair, com aumentos locais quando aparecem formas inéditas. Compare essa curva com a MATTR do NILC-Metrix quando N ultrapassa a janela de 100 palavras.
 
 practicalImplications:
   useCasesPt:

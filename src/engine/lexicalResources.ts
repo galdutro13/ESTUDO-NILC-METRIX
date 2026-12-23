@@ -157,21 +157,24 @@ export function computeTepAmbiguity(
   let excluded = 0;
 
   for (const tok of cw) {
-    if (typeof tok.lexiconScore !== 'number') {
-      oov += 1;
-      continue;
-    }
-    const lemma = (tok.lemma ?? tok.text).toLowerCase();
+    if (tok.pos === 'PDEN' || tok.lemma == null) continue;
+    const lemma = tok.lemma.toLowerCase();
     if (excludeLightVerbs && tok.pos === 'V' && LIGHT_VERBS.has(lemma)) {
       excluded += 1;
       continue;
     }
-    sumSenses += tok.lexiconScore;
-    covered += 1;
+    // O TeP retorna zero se o lema não tiver sentidos na classe consultada.
+    if (tok.lexiconScore == null || tok.lexiconScore === 0) {
+      oov += 1;
+    } else {
+      sumSenses += tok.lexiconScore;
+      covered += 1;
+    }
   }
 
+  const total = covered + oov;
   return {
-    meanSenses: covered > 0 ? sumSenses / covered : 0,
+    meanSenses: total ? sumSenses / total : 0,
     totalSenses: sumSenses,
     coveredWords: covered,
     oovWords: oov,
@@ -277,8 +280,8 @@ export function computeLogicOperatorsStats(
     if (tok.highlightTag === 'logic-op') {
       count += 1;
     } else if (tok.highlightTag === 'logic-op-bug-missed') {
-      bugMissed += 1;
-      if (fixTagsetBugs) count += 1;
+      if (ignorePos || fixTagsetBugs) count += 1;
+      else bugMissed += 1;
     } else if (tok.highlightTag === 'pos-filtered') {
       posFiltered += 1;
       if (ignorePos) count += 1;

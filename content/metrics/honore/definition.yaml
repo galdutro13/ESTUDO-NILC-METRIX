@@ -29,7 +29,7 @@ audit:
     discrepancyNotePt: >-
       Nota taxonômica e de código: em `metrixdoc.html`, o NILC-Metrix lista `honore` (assim como `brunet`) na categoria "Índices de Leiturabilidade", embora viva em `tokens.py` (com o nome de classe grafado `HoroneStatistic`). A fórmula oficial usa `log(N, 10)` (logaritmo na base 10) e impõe `if divisor == 0: divisor = 0.1` (`tokens.py:300-304`), criando um salto não-monotônico quando $V_1 = V$.
   codeHighlightPt: >-
-    Em `tokens.py:300-304`, a classe `HoroneStatistic` calcula `divisor = 1 - len(one_time_tokens) / len(types)` e substitui `0` por `0.1` antes de avaliar `100 * log(len(tokens), 10) / divisor`. Assim, um texto curto onde 100% das palavras são *hapax* ($V_1 = V$) recebe um valor **menor** do que um texto do mesmo tamanho com uma única repetição!
+    Em `tokens.py:300-304`, a classe `HoroneStatistic` calcula `divisor = 1 - len(one_time_tokens) / len(types)` e substitui `0` por `0.1` antes de avaliar `100 * log(len(tokens), 10) / divisor`. Assim, um texto de 12 palavras onde 100% das palavras são *hapax* ($V_1 = V$) recebe um valor **menor** do que um texto do mesmo tamanho com uma única repetição!
 
 intuition:
   oneLinerPt: >-
@@ -144,7 +144,7 @@ practicalImplications:
     - kind: surface-illusion
       titlePt: "Salto descontínuo e não-monotônico quando V_1 = V"
       explanationMarkdownPt: >-
-        Em `tokens.py:301-302`, quando todas as palavras são únicas ($V_1 = V$), o código troca `divisor = 0` por `0.1`. Isso equivale a tratar $V_1 / V = 1{,}00$ como se fosse $0{,}90$! No golden oficial `menino_colou` ($N=12, V=12, V_1=12$), `honore` retorna `1079,18` — menos do que retornaria se o autor repetisse uma palavra (`1295,02`)!
+        Em `tokens.py:301-302`, quando todas as palavras são únicas ($V_1 = V$), o código troca `divisor = 0` por `0.1`. Isso equivale a tratar $V_1 / V = 1{,}00$ como se fosse $0{,}90$! No golden oficial `menino_colou` ($N=12, V=12, V_1=12$), `honore` retorna `1079,18` — menos do que retornaria se uma das 12 palavras fosse substituída pela repetição de outra ($V=11$, $V_1=10$, `1187,10`).
     - kind: length-bias
       titlePt: "Instabilidade severa em textos curtos (N < 100)"
       explanationMarkdownPt: >-

@@ -67,7 +67,7 @@ tracks:
     learningObjectivesPt:
       - Contrastar ignore_pos=True em conn_ratio e tmp_pos_conn_ratio com ignore_pos=False em logic_operators.
       - Auditar o impacto real dos bugs de macmorpho.py ('PROAJD' e locuções KS) na revocação de logic_operators.
-      - Compreender a fronteira entre as 154 métricas open-source e as 46 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity).
+      - Compreender a fronteira entre as 152 métricas open-source e as 48 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity).
     metricIds:
       - conn_ratio
       - logic_operators

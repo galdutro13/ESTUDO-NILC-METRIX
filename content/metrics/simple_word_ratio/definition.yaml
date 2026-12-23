@@ -86,7 +86,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Direitos do consumidor em compras pela internet"
   controlNotePt: >-
-    Os dois textos explicam a mesma regra do Código de Defesa do Consumidor (prazo de 7 dias para desistir de compra online), mas o Texto A utiliza vocabulário cotidiano presente no dicionário básico, enquanto o Texto B adota terminologia jurídica especializada ausente da lista de Biderman.
+    Os dois textos tratam de desistência de compra e restituição do valor pago. Só o Texto A menciona a compra pela internet e o prazo de sete dias. O Texto A utiliza vocabulário cotidiano presente no dicionário básico, enquanto o Texto B adota terminologia jurídica especializada ausente da lista de Biderman.
   samples:
     - id: low
       labelPt: "Texto A — Vocabulário básico cotidiano (Alta proporção simples)"
@@ -160,9 +160,9 @@ visualization:
       labelPt: "Simular armadilha da lematização (flexões verbais raras do mesmo lema)"
       kind: toggle
       defaultValue: false
-      pedagogicalPromptPt: "Troca 'compra/pode/devolver/receber' por formas arcaicas/raras ('comprara/pudera/devolvêsseis/receberdes'): como o lema não muda, simple_word_ratio permanece IDÊNTICO!"
+      pedagogicalPromptPt: "Troca 'compra/pode' por formas do mais-que-perfeito ('comprara/pudera'): como o lema não muda, simple_word_ratio permanece IDÊNTICO!"
   guidedExperimentPt: >-
-    No Texto A, ative **"Simular armadilha da lematização"**: as formas verbais cotidianas viram conjugações literárias raras (*comprara, pudera, devolvêsseis, pagaríeis*), mas o escore `simple_word_ratio` **não cai nem 0,001** porque a consulta é feita sobre o infinitivo lematizado — exatamente a limitação apontada pelos autores em `aic.py:50-52`!
+    No Texto A, ative **"Simular armadilha da lematização"**: as formas verbais cotidianas viram conjugações literárias raras (*comprara, pudera*), mas o escore `simple_word_ratio` **não cai nem 0,001** porque a consulta é feita sobre o infinitivo lematizado — exatamente a limitação apontada pelos autores em `aic.py:50-52`!
 
 practicalImplications:
   useCasesPt:

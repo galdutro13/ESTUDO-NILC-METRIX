@@ -60,7 +60,7 @@ formalDefinition:
   variables:
     - symbolLatex: "\\vec{v}(S_i)"
       namePt: "Vetor LSA da sentença atual"
-      descriptionPt: "Soma/projeção dos tokens em minúsculas da sentença $S_i$ no modelo LSA do NILC."
+      descriptionPt: "Média dos vetores dos tokens com mais de dois caracteres da sentença $S_i$."
     - symbolLatex: "\\vec{v}\\!\\left(\\bigcup_{k=1}^{i-1} S_k\\right)"
       namePt: "Vetor LSA acumulado do texto anterior"
       descriptionPt: "Projeção da concatenação `list(chain.from_iterable(tokens[:i]))` (`lsa.py:267`), representando toda a memória lexical prévia."
@@ -165,13 +165,13 @@ practicalImplications:
     - kind: surface-illusion
       titlePt: "Concatenação cumulativa difere da projeção ortogonal SVD clássica"
       explanationMarkdownPt: >-
-        No código do NILC-Metrix (`lsa.py:265-270`), o vetor de passado é uma soma simples de todos os tokens anteriores (`tokens[:i]`). Se o texto abordar dois tópicos distintos em $S_1$ e $S_2$, o centroide acumulado cai **no meio dos dois** — o que difere da projeção sobre o subespaço linear $\\text{span}(S_1, S_2)$ definida por Hempelmann et al. (2005).
+        Em `metrics/lsa.py:265–269` e `tools/lsa.py:64–68`, o NILC-Metrix calcula a média dos vetores de todos os tokens anteriores com mais de dois caracteres. Assim, cada sentença contribui proporcionalmente ao número desses tokens. Para duas sentenças com o mesmo número positivo de tokens elegíveis, o centroide é o ponto médio dos vetores das duas sentenças. O laboratório representa cada sentença pela soma ilustrativa dos vetores de seus tokens.
     - kind: length-bias
       titlePt: "Tendência de saturação em textos longos"
       explanationMarkdownPt: >-
         Quanto mais sentenças se acumulam em `tokens[:i]`, mais o vetor de passado se aproxima do "vetor médio do documento inteiro". Por isso, em resumos extensos como `alienista_enredo` (33 sentenças), `lsa_givenness_mean` (`0,908`) supera claramente `lsa_adj_mean` (`0,844`).
     - kind: parser-limitation
-      titlePt: "Herda a cegueira do LSA à negação e à ordem das palavras"
+      titlePt: "Ordem das palavras e escopo da negação"
       explanationMarkdownPt: >-
         Uma sentença que contradiz frontalmente todo o parágrafo anterior usando o mesmo vocabulário continua recebendo *givenness* artificialmente alto por ser um modelo *bag-of-words*.
   whenNotToUsePt: >-
@@ -186,4 +186,4 @@ relations:
     rationalePt: "`adj_stem_ovl` exige coincidência morfológica local de lemas; `lsa_givenness_mean` capta continuidade semântica distribuída mesmo sem repetir nenhum lema."
   - targetMetricId: logic_operators
     type: contrasts-with
-    rationalePt: "Vetores LSA ignoram negações e condicionais (`não`, `se`, `nenhum`), que são explicitamente contabilizados em `logic_operators`."
+    rationalePt: "O LSA inclui tokens como `não` e `nenhum` na média vetorial, mas não representa o escopo da negação. Já `logic_operators` procura operadores por forma e etiqueta gramatical."

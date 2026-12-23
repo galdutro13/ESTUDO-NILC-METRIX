@@ -218,6 +218,19 @@ describe('Motor Didático NILC-Metrix — Fidelidade às Fórmulas Oficiais', ()
     expect(noLight.meanSenses).toBeLessThan(official.meanSenses);
   });
 
+  it('inclui lemas sem sentidos no TeP e descarta ocorrências sem lema DELAF', () => {
+    const sample = getMetricById('content_words_ambiguity')!.contrastingExamples.samples[1];
+    const tokens = sample.annotations.sentences.flatMap((s) => s.tokens);
+    const result = computeTepAmbiguity([
+      ...tokens,
+      { id: 17, text: 'xyz', pos: 'N', isContentWord: true, lexiconScore: null },
+    ]);
+    expect(result.totalSenses).toBe(19);
+    expect(result.oovWords).toBe(2);
+    expect(result.meanSenses).toBeCloseTo(19 / 14, 10);
+    expect(sample.oracleScore).toBeCloseTo(19 / 14, 4);
+  });
+
   it('reproduz verbal_time_moods_diversity (contagem binária 0..10 de guten_palavras.py)', () => {
     const vtm = getMetricById('verbal_time_moods_diversity')!;
     const lowToks = vtm.contrastingExamples.samples[0].annotations.sentences.flatMap((s) => s.tokens);
@@ -228,10 +241,10 @@ describe('Motor Didático NILC-Metrix — Fidelidade às Fórmulas Oficiais', ()
 
   it('reproduz a descontinuidade de Honoré (divisor=0.1 em V1=V) e o golden menino_colou', () => {
     const atGuard = computeHonoreParametric(12, 1.0, true);
-    const beforeGuard = computeHonoreParametric(12, 11 / 12, true);
+    const beforeGuard = computeHonoreParametric(12, 10 / 11, true);
     expect(atGuard.guardTriggered).toBe(true);
     expect(atGuard.score).toBeCloseTo(1079.18125, 4);
-    // Salto não-monotônico: 11/12 hapax dá score MAIOR que 12/12 hapax!
+    expect(beforeGuard.score).toBeCloseTo(1100 * Math.log10(12), 8);
     expect(beforeGuard.score).toBeGreaterThan(atGuard.score);
   });
 
@@ -285,6 +298,11 @@ describe('Motor Didático NILC-Metrix — Fidelidade às Fórmulas Oficiais', ()
     const logicFixed = computeLogicOperatorsStats(logicHigh, { fixTagsetBugs: true });
     expect(logicOff.ratio).toBeCloseTo(logic.contrastingExamples.samples[1].oracleScore, 4);
     expect(logicFixed.count).toBe(logicOff.count + 2);
+    for (const fixTagsetBugs of [false, true]) {
+      const byForm = computeLogicOperatorsStats(logicHigh, { ignorePos: true, fixTagsetBugs });
+      expect(byForm.ratio).toBe(6 / 19);
+      expect(byForm.bugMissed).toBe(0);
+    }
 
     const minBrwac = getMetricById('min_cw_freq_brwac')!;
     const sentsHigh = minBrwac.contrastingExamples.samples[1].annotations.sentences.map((s) => s.tokens);

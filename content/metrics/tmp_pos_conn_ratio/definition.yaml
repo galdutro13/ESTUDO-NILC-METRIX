@@ -81,7 +81,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Fermentação e preparo artesanal de pão"
   controlNotePt: >-
-    Os dois textos descrevem a mesma receita de panificação em ~34 palavras: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).
+    Os dois textos descrevem a mesma receita de panificação em 29 e 31 palavras, respectivamente: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).
   samples:
     - id: low
       labelPt: "Texto A — Descrição estática sem conectivos temporais (0,000)"
@@ -126,10 +126,10 @@ contrastingExamples:
               - { id: 28, text: "pães", pos: "N", highlightTag: "other" }
               - { id: 29, text: "caseiros", pos: "ADJ", highlightTag: "other" }
     - id: high
-      labelPt: "Texto B — Sequência cronológica explícita (0,167)"
+      labelPt: "Texto B — Sequência cronológica explícita (0,161)"
       domainPt: "Guia procedimental passo a passo"
       rawText: "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa. Deixe descansar e dobre outra vez antes de assar. Assim o miolo cresce e finalmente surge a casca dourada."
-      deltaNotePt: "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 30 palavras."
+      deltaNotePt: "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 31 palavras. A locução ‘outra vez’ conta como um conectivo e duas palavras."
       annotations:
         sentences:
           - index: 0
@@ -154,23 +154,24 @@ contrastingExamples:
               - { id: 14, text: "descansar", pos: "V", highlightTag: "other" }
               - { id: 15, text: "e", pos: "KC", highlightTag: "other" }
               - { id: 16, text: "dobre", pos: "V", highlightTag: "other" }
-              - { id: 17, text: "outra vez", pos: "LOC-ADV", highlightTag: "conn-tmp", morphNote: "reiteração temporal" }
-              - { id: 18, text: "antes", pos: "ADV", highlightTag: "other" }
-              - { id: 19, text: "de", pos: "PREP", highlightTag: "other" }
-              - { id: 20, text: "assar", pos: "V", highlightTag: "other" }
+              - { id: 17, text: "outra", pos: "PROADJ", highlightTag: "other", morphNote: "início de outra vez" }
+              - { id: 18, text: "vez", pos: "N", highlightTag: "conn-tmp", morphNote: "outra vez · reiteração temporal" }
+              - { id: 19, text: "antes", pos: "ADV", highlightTag: "other" }
+              - { id: 20, text: "de", pos: "PREP", highlightTag: "other" }
+              - { id: 21, text: "assar", pos: "V", highlightTag: "other" }
           - index: 2
             text: "Assim o miolo cresce e finalmente surge a casca dourada."
             tokens:
-              - { id: 21, text: "Assim", pos: "ADV", highlightTag: "conn-tmp", morphNote: "presente na lista temporal_pos!" }
-              - { id: 22, text: "o", pos: "ART", highlightTag: "other" }
-              - { id: 23, text: "miolo", pos: "N", highlightTag: "other" }
-              - { id: 24, text: "cresce", pos: "V", highlightTag: "other" }
-              - { id: 25, text: "e", pos: "KC", highlightTag: "other" }
-              - { id: 26, text: "finalmente", pos: "ADV", highlightTag: "conn-tmp", morphNote: "fechamento temporal" }
-              - { id: 27, text: "surge", pos: "V", highlightTag: "other" }
-              - { id: 28, text: "a", pos: "ART", highlightTag: "other" }
-              - { id: 29, text: "casca", pos: "N", highlightTag: "other" }
-              - { id: 30, text: "dourada", pos: "ADJ", highlightTag: "other" }
+              - { id: 22, text: "Assim", pos: "ADV", highlightTag: "conn-tmp", morphNote: "presente na lista temporal_pos!" }
+              - { id: 23, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 24, text: "miolo", pos: "N", highlightTag: "other" }
+              - { id: 25, text: "cresce", pos: "V", highlightTag: "other" }
+              - { id: 26, text: "e", pos: "KC", highlightTag: "other" }
+              - { id: 27, text: "finalmente", pos: "ADV", highlightTag: "conn-tmp", morphNote: "fechamento temporal" }
+              - { id: 28, text: "surge", pos: "V", highlightTag: "other" }
+              - { id: 29, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 30, text: "casca", pos: "N", highlightTag: "other" }
+              - { id: 31, text: "dourada", pos: "ADJ", highlightTag: "other" }
 
 visualization:
   primaryFamily: token-lens

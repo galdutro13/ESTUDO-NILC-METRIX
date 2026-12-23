@@ -111,7 +111,7 @@ visualization:
       defaultValue: false
       pedagogicalPromptPt: "Divide uma sentença ao meio em um ponto de abreviação (como 'Jeffrey C. Hall' em nobel_circadiano), derrubando a média artificialmente sem alterar o texto!"
   guidedExperimentPt: >-
-    Arraste o comprimento da sentença outlier de 10 até 60 palavras e compare a linha da **Média** com a linha da **Mediana**: a mediana permanece intacta enquanto `words_per_sentence` quase dobra. Em seguida, ative o **erro do sentenciador em abreviação** para ver como um falso ponto final reduz instantaneamente o índice.
+    Arraste o comprimento da sentença outlier de 10 até 60 palavras e compare a linha da **Média** com a linha da **Mediana**: a mediana permanece intacta enquanto `words_per_sentence` passa de 7,2 para 17,2 palavras por sentença. Em seguida, ative o **erro do sentenciador em abreviação** para ver como um falso ponto final reduz instantaneamente o índice.
 
 practicalImplications:
   useCasesPt:

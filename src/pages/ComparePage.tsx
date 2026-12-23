@@ -239,7 +239,7 @@ export function ComparePage() {
           <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950">
             <strong>Comparação empírica indisponível nos 12 goldens open-source:</strong> uma das
             métricas selecionadas (<code className="font-code">verbal_time_moods_diversity</code>)
-            depende do parser proprietário PALAVRAS e não integra a suíte aberta de 154 métricas.
+            depende do parser proprietário PALAVRAS e não integra a suíte aberta de 152 métricas.
             A comparação conceitual e de fórmulas acima permanece completa; escolha duas métricas
             open-source para visualizar a correlação de Pearson nos 12 textos oficiais.
           </div>

@@ -176,7 +176,7 @@ visualization:
 practicalImplications:
   useCasesPt:
     - "Avaliar carga condicional e negativa em editais, contratos, questões de prova e redações argumentativas."
-    - "Complementar `lsa_adj_mean` e `lsa_givenness_mean`, que são estruturalmente cegos à presença de negações (`não`, `nem`, `nunca`)."
+    - "Complementar `lsa_adj_mean` e `lsa_givenness_mean`, que não representam explicitamente o escopo das negações (`não`, `nem`, `nunca`)."
   pitfalls:
     - kind: parser-limitation
       titlePt: "Bugs reais em `macmorpho.py:91-115` reduzem a revocação"
@@ -202,4 +202,4 @@ relations:
     rationalePt: "Separa conectivos de organização temporal da carga condicional e negativa do discurso."
   - targetMetricId: lsa_adj_mean
     type: contrasts-with
-    rationalePt: "Captura justamente as palavras de negação (`não`, `nem`, `nunca`) às quais os vetores *bag-of-words* do LSA são cegos."
+    rationalePt: "O LSA incorpora os vetores de `não`, `nem` e `nunca` sem representar explicitamente o escopo lógico desses operadores."

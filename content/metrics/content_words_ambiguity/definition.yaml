@@ -29,9 +29,9 @@ audit:
     oracleSource: nilcmetrix-source-port
     validatedAt: "2026-12-23"
     discrepancyNotePt: >-
-      Em `guten.py:3566-3586`, o código consulta o número de sentidos (synsets) no **TeP 2.0** (*Thesaurus Eletrônico do Português*) separadamente por classe (`A`, `ADV` sem `PDEN`, `N`, `V`) via `get_meanings_count` (`ambiguity.py:48-74`) e divide pela quantidade de palavras efetivamente encontradas no TeP. Note nos *golden snapshots* o **paradoxo inverso**: textos difíceis têm *menos* ambiguidade lexical no TeP!
+      Em `guten.py:3566-3586`, o código consulta o número de sentidos (synsets) no **TeP 2.0** (*Thesaurus Eletrônico do Português*) separadamente por classe (`A`, `ADV` sem `PDEN`, `N`, `V`) via `get_meanings_count` (`ambiguity.py:48-74`) e divide pela quantidade de ocorrências com lema DELAF, inclusive as que recebem zero sentidos no TeP. Note nos *golden snapshots* o **paradoxo inverso**: textos difíceis têm *menos* ambiguidade lexical no TeP!
   codeHighlightPt: >-
-    Em `guten.py:3571-3584`, `ContentWordsAmbiguity` exclui explicitamente palavras denotativas (`PDEN`) e calcula `(sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words` sobre lemas cobertos no TeP 2.0.
+    Em `guten.py:3571-3584`, `ContentWordsAmbiguity` exclui explicitamente palavras denotativas (`PDEN`) e calcula `(sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words` sobre as ocorrências lematizadas. Em `database.py:288–303`, a consulta ao TeP retorna zero quando não há registros para o lema e a classe.
 
 intuition:
   oneLinerPt: >-
@@ -54,11 +54,11 @@ intuition:
       tone: low
 
 formalDefinition:
-  latexFormula: "\\text{content\\_words\\_ambiguity} = \\frac{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\sum_{w \\in W_c^{\\text{TeP}}} \\text{sentidos}_{\\text{TeP}}(\\text{lema}(w),\\, c)}{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\left|W_c^{\\text{TeP}}\\right|}"
+  latexFormula: "\\text{content\\_words\\_ambiguity} = \\frac{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\sum_{w \\in W_c^{\\text{DELAF}}} \\text{sentidos}_{\\text{TeP}}(\\text{lema}(w),\\, c)}{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\left|W_c^{\\text{DELAF}}\\right|}"
   variables:
-    - symbolLatex: "W_c^{\\text{TeP}}"
-      namePt: "Palavras de classe c encontradas no TeP 2.0"
-      descriptionPt: "Apenas adjetivos (`A`), advérbios (`ADV`, excluindo `PDEN`), substantivos (`N`) e verbos (`V`) cujo lema DELAF existe no TeP."
+    - symbolLatex: "W_c^{\\text{DELAF}}"
+      namePt: "Ocorrências de classe c com lema no DELAF"
+      descriptionPt: "Apenas adjetivos (`A`), advérbios (`ADV`, excluindo `PDEN`), substantivos (`N`) e verbos (`V`) para os quais o DELAF retornou um lema."
     - symbolLatex: "\\text{sentidos}_{\\text{TeP}}"
       namePt: "Número de synsets no TeP 2.0"
       descriptionPt: "Retornado por `db_helper.get_tep_words_count(stem, tep_tag)` (ex.: *ser* = 12, *pegar* = 17, *prova* = 9, *menino* = 1)."
@@ -69,11 +69,11 @@ formalDefinition:
       highlightSelector: pos
     - stepNumber: 2
       titlePt: "Lematizar com DELAF e consultar contagem de synsets no TeP 2.0"
-      detailPt: "Falhas de POS ou lematização (como 'pego' não virar 'pegar' na docstring de guten.py:3562) excluem a palavra."
+      detailPt: "Exclui ocorrências sem lema DELAF. Para cada lema obtido, conta os sentidos na classe consultada, inclusive quando a contagem é zero."
       highlightSelector: lookup
     - stepNumber: 3
-      titlePt: "Somar sentidos e dividir pelas palavras cobertas no TeP"
-      detailPt: "Retorna a média global de sentidos por palavra de conteúdo encontrada."
+      titlePt: "Somar sentidos e dividir pelas ocorrências lematizadas"
+      detailPt: "Retorna a média global de sentidos por ocorrência lematizada ou zero se não houver nenhuma."
       highlightSelector: formula
 
 contrastingExamples:
@@ -117,10 +117,10 @@ contrastingExamples:
               - { id: 24, text: "ponto", lemma: "ponto", pos: "N", isContentWord: true, lexiconScore: 12 }
               - { id: 25, text: "central", lemma: "central", pos: "ADJ", isContentWord: true, lexiconScore: 4 }
     - id: high
-      labelPt: "Texto B — Laudo técnico monossêmico (BAIXA ambiguidade no TeP: 1,58)"
+      labelPt: "Texto B — Laudo técnico monossêmico (BAIXA ambiguidade no TeP: 1,36)"
       domainPt: "Laudo cardiológico especializado"
       rawText: "O cardiologista diagnosticou hipertensão arterial persistente, solicitou ecocardiograma imediato, prescreveu anti-hipertensivo oral e detalhou prognóstico favorável."
-      deltaNotePt: "Termos técnicos raros possuem apenas 1 ou 2 sentidos no TeP (ou são OOV) — gerando escore de 'ambiguidade' baixíssimo apesar da alta dificuldade!"
+      deltaNotePt: "Nas anotações, 'ecocardiograma' e 'anti-hipertensivo' têm lema e zero sentidos no TeP. As 14 ocorrências lematizadas somam 19 sentidos (19/14 ≈ 1,36)."
       annotations:
         sentences:
           - index: 0
@@ -153,7 +153,7 @@ visualization:
       defaultValue: false
       pedagogicalPromptPt: "Observe como apenas 4 verbos cotidianos são responsáveis por inflar dramaticamente a 'ambiguidade' do Texto A!"
   guidedExperimentPt: >-
-    No Texto A (muito mais fácil para humanos!), a "ambiguidade" no TeP chega a **8,53 sentidos/palavra**, enquanto no laudo cardiológico técnico (Texto B) fica em **1,58**. Ative **"Remover verbos leves hiperpolissêmicos"** para ver o peso desproporcional de *dar, fazer, passar* e *pegar* — ilustrando a advertência oficial de `guten.py:3546-3547`: *"o que é ambíguo para a máquina não é necessariamente ambíguo para o ser humano"*.
+    No Texto A (muito mais fácil para humanos!), a "ambiguidade" no TeP chega a **8,53 sentidos/palavra**, enquanto no laudo cardiológico técnico (Texto B) fica em **1,36**. Ative **"Remover verbos leves hiperpolissêmicos"** para ver o peso desproporcional de *dar, fazer, passar* e *pegar* — ilustrando a advertência oficial de `guten.py:3546-3547`: *"o que é ambíguo para a máquina não é necessariamente ambíguo para o ser humano"*.
 
 practicalImplications:
   useCasesPt:
@@ -172,7 +172,7 @@ practicalImplications:
     - kind: oov-coverage
       titlePt: "Cobertura limitada do TeP 2.0 e ausência de desambiguação contextual (WSD)"
       explanationMarkdownPt: >-
-        O cálculo nunca verifica se a frase gera ambiguidade real em contexto — apenas conta entradas estáticas no tesauro. Termos técnicos ausentes do TeP são omitidos do denominador.
+        O cálculo nunca verifica se a frase gera ambiguidade real em contexto — apenas conta entradas estáticas no tesauro. Um lema ausente do TeP entra no denominador com zero sentidos.
   whenNotToUsePt: >-
     Nunca apresente `content_words_ambiguity` a leigos como medida de "ambiguidade de interpretação humana" ou "falta de clareza" sem explicar a forte correlação positiva com a frequência lexical (`cw_freq_brwac`).
 

@@ -175,7 +175,7 @@ visualization:
       defaultValue: true
       pedagogicalPromptPt: "Observe que todo filho mais à direita recebe peso 0, enquanto irmãos à esquerda recebem 1, 2..."
   guidedExperimentPt: >-
-    Percorra as folhas do Texto A e depois do Texto B com o controle passo a passo: observe que em ambos há **exatamente 6 palavras**, mas no Texto B os modificadores antes do verbo acumulam ramos com peso `1` e `2` desde o topo da árvore, elevando o escore médio de Yngve!
+    Percorra as folhas do Texto A e depois do Texto B com o controle passo a passo: observe que em ambos há **exatamente 6 palavras**, mas no Texto B os modificadores antes do verbo acumulam pesos `1` em vários níveis da árvore binária, elevando o escore médio de Yngve!
 
 practicalImplications:
   useCasesPt:

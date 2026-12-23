@@ -168,7 +168,8 @@ export function splitSyllablesPt(word: string): string[] {
  * auditada em `nilc-nlp/nilcmetrix/text_metrics/metrics/basic_counts.py:73-74`.
  */
 export function computeFleschPt(asl: number, asw: number): number {
-  return 248.835 - 1.015 * asl - 84.6 * asw;
+  // Coeficientes em milésimos para preservar o arredondamento de casos como −100,895.
+  return (248835 - 1015 * asl - 84600 * asw) / 1000;
 }
 
 export function classifyFleschBand(score: number): {
@@ -185,7 +186,10 @@ export function tokenizePortugueseWords(text: string): string[] {
   return text.match(WORD_REGEX) ?? [];
 }
 
-export function analyzeFleschText(text: string): FleschAnalysis {
+export function analyzeFleschText(
+  text: string,
+  catalogSyllables?: ReadonlyMap<string, string[]>
+): FleschAnalysis {
   const rawSentences = text
     .trim()
     .split(SENTENCE_SPLIT_REGEX)
@@ -196,7 +200,10 @@ export function analyzeFleschText(text: string): FleschAnalysis {
     const words = tokenizePortugueseWords(sent);
     return {
       text: sent,
-      tokens: words.map((w) => ({ text: w, syllables: splitSyllablesPt(w) })),
+      tokens: words.map((w) => ({
+        text: w,
+        syllables: catalogSyllables?.get(w) ?? splitSyllablesPt(w),
+      })),
     };
   });
 

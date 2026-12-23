@@ -29,7 +29,7 @@ audit:
     oracleSource: nilcmetrix-source-port
     validatedAt: "2026-12-23"
     discrepancyNotePt: >-
-      Duas discrepâncias importantes entre a docstring e o código real: (1) a docstring afirma usar "radicais" (`menin` de `menino/menina`) e dividir pela "quantidade de sentenças", mas `resource_pool.py:422` chama `stemmer.get_lemma(token[0])` (lematizador DELAF **sem passar a etiqueta POS**!) e `coref.py:68-74` divide pelo número de **pares adjacentes** ($S - 1$); (2) além de substantivos/pronomes, inclui verbos, adjetivos e advérbios (todas as palavras de conteúdo).
+      Duas discrepâncias importantes entre a docstring e o código real: (1) a docstring afirma usar "radicais" (`menin` de `menino/menina`) e dividir pela "quantidade de sentenças", mas `resource_pool.py:422` chama `stemmer.get_lemma(token[0])` (lematizador DELAF **sem passar a etiqueta POS**!) e `coref.py:68-74` divide pelo número de **pares adjacentes** ($S - 1$); (2) o filtro `is_content_word` inclui substantivos, verbos, adjetivos e advérbios, mas exclui pronomes.
   codeHighlightPt: >-
     Em `coref.py:265-266` + `resource_pool.py:419-424`, `AdjacentStemOverlap` seleciona palavras de conteúdo (`is_content_word`), reduz cada uma via `stemmer.get_lemma(token[0])` (com o comentário `# TODO: add 'tag' to stemmer.get_lemma call`) e herda `AdjacentOverlapBase`, dividindo o total de coincidências em pares vizinhos por $S - 1$.
 
@@ -39,7 +39,7 @@ intuition:
   bodyMarkdownPt: >-
     No português brasileiro — uma língua morfologicamente rica em gênero, número e dezenas de flexões verbais —, a métrica `adj_arg_ovl` sofre de cegueira severa: se a sentença 1 diz *"A médica avaliou o paciente"* e a sentença 2 continua *"Os médicos trataram pacientes"*, `adj_arg_ovl` enxerga **zero** sobreposição porque nenhuma string coincide letra por letra!
 
-    A métrica **`adj_stem_ovl`** tenta curar essa cegueira de duas maneiras simultâneas: amplia o escopo de referentes (substantivos/pronomes) para **todas as palavras de conteúdo** (substantivos, verbos, adjetivos e advérbios) e normaliza cada palavra antes da comparação. Assim, *médica* e *médicos* convergem para o lema `médico`, e *paciente* e *pacientes* convergem para `paciente`, restaurando os arcos de continuidade coesiva.
+    A métrica **`adj_stem_ovl`** tenta curar essa cegueira de duas maneiras simultâneas: troca o filtro de referentes (substantivos/pronomes) pelo de **palavras de conteúdo** e normaliza cada palavra antes da comparação. Assim, *médica* e *médicos* convergem para o lema `médico`, e *paciente* e *pacientes* convergem para `paciente`, restaurando os arcos de continuidade coesiva.
 
     A auditoria do código-fonte revela, porém, duas sutilezas metodológicas essenciais: apesar do nome histórico *stem overlap*, o NILC-Metrix executa um **lematizador DELAF sem desambiguação de POS** (`resource_pool.py:422`), o que pode fundir homógrafos de classes diferentes ou falhar em derivações (*tratar* vs. *tratamento* continuam separados); além disso, a métrica continua **100% cega a sinônimos** (*médica* vs. *doutora*).
   cognitiveMechanismPt: >-

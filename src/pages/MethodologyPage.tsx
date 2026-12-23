@@ -120,16 +120,16 @@ export function MethodologyPage() {
                 'Busca apenas os tokens literais "eu" e "nós" sobre os 10 pronomes pessoais retos, devolvendo 0,0 mesmo em relatos cheios de verbos na 1ª pessoa sem pronome explícito.',
             },
             {
-              title: 'Fronteira de reprodutibilidade: 154 métricas open-source vs. 46 dependentes do PALAVRAS',
+              title: 'Fronteira de reprodutibilidade: 152 métricas open-source vs. 48 dependentes do PALAVRAS',
               ref: 'text_metrics/metrics/guten_palavras.py:3318-3405 (verbal_time_moods_diversity)',
               detail:
-                'Métricas de guten_palavras.py e aic_palavras.py exigem o parser proprietário PALAVRAS e ficam ausentes dos 12 golden snapshots open-source — além de contar tempos-modos de forma binária (0..10), ignorando tempos compostos do PT-BR. Nota sobre goldens: há um 13º JSON em tests/goldens/ (juridico_abstrato.json), mas sem texto-fonte correspondente em tests/inputs/; por reprodutibilidade, o atlas congela apenas os 12 pares texto+golden completos.',
+                'As 27 métricas de aic_palavras.py, as 20 de guten_palavras.py e words_before_main_verb de constituents.py exigem o PALAVRAS e ficam ausentes dos 12 golden snapshots open-source. Nota sobre goldens: há um 13º JSON em tests/goldens/ (juridico_abstrato.json), mas sem texto-fonte correspondente em tests/inputs/; por reprodutibilidade, o atlas congela apenas os 12 pares texto+golden completos.',
             },
             {
               title: 'honore (HoroneStatistic) usa log10(N) e salto não-monotônico divisor = 0,1 em V1 = V',
               ref: 'text_metrics/metrics/tokens.py:250-307',
               detail:
-                'Quando 100% das palavras são hapax (V1 == V), o código troca divisor = 0 por 0.1 para evitar divisão por zero, derrubando R para o patamar de V1/V = 0,90 (em menino_colou: 1079,18 vs. 1295,02 com 1 repetição!).',
+                'Quando 100% das palavras são hapax (V1 == V), o código troca divisor = 0 por 0.1 para evitar divisão por zero, derrubando R para o patamar de V1/V = 0,90 (em menino_colou: 1079,18 vs. 1187,10 com 1 repetição em 12 palavras, V=11 e V1=10).',
             },
             {
               title: 'frazier implementa agregação max-trigram (Roark et al., 2007), não média por palavra',

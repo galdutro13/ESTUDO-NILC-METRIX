@@ -1458,7 +1458,7 @@
       "learningObjectivesPt": [
         "Contrastar ignore_pos=True em conn_ratio e tmp_pos_conn_ratio com ignore_pos=False em logic_operators.",
         "Auditar o impacto real dos bugs de macmorpho.py ('PROAJD' e locuções KS) na revocação de logic_operators.",
-        "Compreender a fronteira entre as 154 métricas open-source e as 46 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity)."
+        "Compreender a fronteira entre as 152 métricas open-source e as 48 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity)."
       ],
       "metricIds": [
         "conn_ratio",
@@ -2462,7 +2462,7 @@
             "pedagogicalPromptPt": "Divide uma sentença ao meio em um ponto de abreviação (como 'Jeffrey C. Hall' em nobel_circadiano), derrubando a média artificialmente sem alterar o texto!"
           }
         ],
-        "guidedExperimentPt": "Arraste o comprimento da sentença outlier de 10 até 60 palavras e compare a linha da **Média** com a linha da **Mediana**: a mediana permanece intacta enquanto `words_per_sentence` quase dobra. Em seguida, ative o **erro do sentenciador em abreviação** para ver como um falso ponto final reduz instantaneamente o índice."
+        "guidedExperimentPt": "Arraste o comprimento da sentença outlier de 10 até 60 palavras e compare a linha da **Média** com a linha da **Mediana**: a mediana permanece intacta enquanto `words_per_sentence` passa de 7,2 para 17,2 palavras por sentença. Em seguida, ative o **erro do sentenciador em abreviação** para ver como um falso ponto final reduz instantaneamente o índice."
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -2589,7 +2589,7 @@
         "oracleValidation": {
           "oracleSource": "nilcmetrix-source-port",
           "validatedAt": "2026-12-23",
-          "discrepancyNotePt": "O NILC-Metrix utiliza o divisor silábico CECI (porta em Python do verificador gramatical ReGra, Martins et al., 1998). Em simulações ao vivo no navegador, encontros vocálicos raros (hiatos vs. ditongos crescentes) podem divergir em até ~1 sílaba em palavras longas, causando variação residual inferior a 0,8 ponto."
+          "discrepancyNotePt": "O NILC-Metrix utiliza o divisor silábico CECI (porta em Python do verificador gramatical ReGra, Martins et al., 1998). Os textos A e B usam as divisões silábicas do catálogo. Para outros textos, o navegador estima as sílabas e o resultado pode divergir do CECI."
         },
         "codeHighlightPt": "No código oficial (`basic_counts.py:73-74`), a constante original do inglês (206,835) foi elevada em 42 pontos para 248,835 (Martins et al., 1996) porque palavras em português possuem, em média, mais sílabas do que em inglês."
       },
@@ -3598,7 +3598,7 @@
         {
           "targetMetricId": "concretude_mean",
           "type": "complements",
-          "rationalePt": "Duas palavras de 3 sílabas ('cadeira' vs. 'entropia') pesam igualmente no Flesch, mas divergem radicalmente em concretude psicolinguística."
+          "rationalePt": "O CECI separa 'cadeira' em 3 sílabas e 'entropia' em 4. A diferença de concretude não entra diretamente na fórmula de Flesch."
         },
         {
           "targetMetricId": "dep_distance",
@@ -4150,7 +4150,7 @@
         {
           "targetMetricId": "words_per_sentence",
           "type": "uses-as-input",
-          "rationalePt": "O segundo termo aditivo da fórmula (`0,0496 × ASL`) é exatamente `words_per_sentence`."
+          "rationalePt": "No segundo termo aditivo (`0,0496 × ASL`), o fator ASL corresponde a `words_per_sentence`."
         }
       ],
       "officialBenchmarks": [
@@ -4311,7 +4311,7 @@
       },
       "contrastingExamples": {
         "themePt": "Direitos do consumidor em compras pela internet",
-        "controlNotePt": "Os dois textos explicam a mesma regra do Código de Defesa do Consumidor (prazo de 7 dias para desistir de compra online), mas o Texto A utiliza vocabulário cotidiano presente no dicionário básico, enquanto o Texto B adota terminologia jurídica especializada ausente da lista de Biderman.",
+        "controlNotePt": "Os dois textos tratam de desistência de compra e restituição do valor pago. Só o Texto A menciona a compra pela internet e o prazo de sete dias. O Texto A utiliza vocabulário cotidiano presente no dicionário básico, enquanto o Texto B adota terminologia jurídica especializada ausente da lista de Biderman.",
         "samples": [
           {
             "id": "low",
@@ -4697,10 +4697,10 @@
             "labelPt": "Simular armadilha da lematização (flexões verbais raras do mesmo lema)",
             "kind": "toggle",
             "defaultValue": false,
-            "pedagogicalPromptPt": "Troca 'compra/pode/devolver/receber' por formas arcaicas/raras ('comprara/pudera/devolvêsseis/receberdes'): como o lema não muda, simple_word_ratio permanece IDÊNTICO!"
+            "pedagogicalPromptPt": "Troca 'compra/pode' por formas do mais-que-perfeito ('comprara/pudera'): como o lema não muda, simple_word_ratio permanece IDÊNTICO!"
           }
         ],
-        "guidedExperimentPt": "No Texto A, ative **\"Simular armadilha da lematização\"**: as formas verbais cotidianas viram conjugações literárias raras (*comprara, pudera, devolvêsseis, pagaríeis*), mas o escore `simple_word_ratio` **não cai nem 0,001** porque a consulta é feita sobre o infinitivo lematizado — exatamente a limitação apontada pelos autores em `aic.py:50-52`!"
+        "guidedExperimentPt": "No Texto A, ative **\"Simular armadilha da lematização\"**: as formas verbais cotidianas viram conjugações literárias raras (*comprara, pudera*), mas o escore `simple_word_ratio` **não cai nem 0,001** porque a consulta é feita sobre o infinitivo lematizado — exatamente a limitação apontada pelos autores em `aic.py:50-52`!"
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -4891,7 +4891,7 @@
       },
       "contrastingExamples": {
         "themePt": "Transporte público e mobilidade urbana",
-        "controlNotePt": "Os dois textos possuem exatamente o mesmo comprimento (~50 palavras) e discutem o mesmo tema (ônibus e trânsito na cidade), isolando a diversidade lexical sem confundir com diferença de tamanho de texto.",
+        "controlNotePt": "Os textos têm 46 e 42 palavras e discutem o mesmo tema (ônibus e trânsito na cidade). Ambos são menores que a janela de 100 palavras, de modo que a MATTR coincide com a TTR clássica em cada exemplo.",
         "samples": [
           {
             "id": "low",
@@ -5941,10 +5941,10 @@
             "labelPt": "Tamanho do recorte do texto (N tokens)",
             "kind": "slider",
             "min": 20,
-            "max": 300,
+            "max": 250,
             "step": 10,
             "defaultValue": 180,
-            "pedagogicalPromptPt": "Arraste N de 20 até 300 sobre o mesmo texto contínuo e compare o colapso da TTR clássica com a estabilidade da MATTR (w=100)."
+            "pedagogicalPromptPt": "Arraste N de 20 até 250 sobre o mesmo texto contínuo e compare a TTR clássica com a MATTR (w=100)."
           },
           {
             "id": "windowW",
@@ -5957,7 +5957,7 @@
             "pedagogicalPromptPt": "No NILC-Metrix oficial, w = 100. Observe como janelas menores produzem escores sistematicamente maiores."
           }
         ],
-        "guidedExperimentPt": "Arraste o tamanho do texto (N) de 30 até 300 palavras: a curva da TTR clássica cai continuamente mesmo mantendo a mesma densidade estilística, enquanto a curva MATTR (usada no código oficial do NILC-Metrix) estabiliza assim que N ultrapassa a janela w = 100!"
+        "guidedExperimentPt": "Arraste o tamanho do texto (N) de 30 até 250 palavras. A TTR clássica tende a cair, com aumentos locais quando aparecem formas inéditas. Compare essa curva com a MATTR do NILC-Metrix quando N ultrapassa a janela de 100 palavras."
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -7576,7 +7576,7 @@
           "validatedAt": "2026-12-23",
           "discrepancyNotePt": "Nota taxonômica e de código: em `metrixdoc.html`, o NILC-Metrix lista `honore` (assim como `brunet`) na categoria \"Índices de Leiturabilidade\", embora viva em `tokens.py` (com o nome de classe grafado `HoroneStatistic`). A fórmula oficial usa `log(N, 10)` (logaritmo na base 10) e impõe `if divisor == 0: divisor = 0.1` (`tokens.py:300-304`), criando um salto não-monotônico quando $V_1 = V$."
         },
-        "codeHighlightPt": "Em `tokens.py:300-304`, a classe `HoroneStatistic` calcula `divisor = 1 - len(one_time_tokens) / len(types)` e substitui `0` por `0.1` antes de avaliar `100 * log(len(tokens), 10) / divisor`. Assim, um texto curto onde 100% das palavras são *hapax* ($V_1 = V$) recebe um valor **menor** do que um texto do mesmo tamanho com uma única repetição!"
+        "codeHighlightPt": "Em `tokens.py:300-304`, a classe `HoroneStatistic` calcula `divisor = 1 - len(one_time_tokens) / len(types)` e substitui `0` por `0.1` antes de avaliar `100 * log(len(tokens), 10) / divisor`. Assim, um texto de 12 palavras onde 100% das palavras são *hapax* ($V_1 = V$) recebe um valor **menor** do que um texto do mesmo tamanho com uma única repetição!"
       },
       "intuition": {
         "oneLinerPt": "Mede a riqueza vocabular pela fração de *hapax legomena* ($V_1$, palavras usadas uma única vez): quanto maior a proporção de palavras inéditas não repetidas, maior tende a ser $R$ — até bater na singularidade em $V_1 = V$.",
@@ -8154,7 +8154,7 @@
           {
             "kind": "surface-illusion",
             "titlePt": "Salto descontínuo e não-monotônico quando V_1 = V",
-            "explanationMarkdownPt": "Em `tokens.py:301-302`, quando todas as palavras são únicas ($V_1 = V$), o código troca `divisor = 0` por `0.1`. Isso equivale a tratar $V_1 / V = 1{,}00$ como se fosse $0{,}90$! No golden oficial `menino_colou` ($N=12, V=12, V_1=12$), `honore` retorna `1079,18` — menos do que retornaria se o autor repetisse uma palavra (`1295,02`)!"
+            "explanationMarkdownPt": "Em `tokens.py:301-302`, quando todas as palavras são únicas ($V_1 = V$), o código troca `divisor = 0` por `0.1`. Isso equivale a tratar $V_1 / V = 1{,}00$ como se fosse $0{,}90$! No golden oficial `menino_colou` ($N=12, V=12, V_1=12$), `honore` retorna `1079,18` — menos do que retornaria se uma das 12 palavras fosse substituída pela repetição de outra ($V=11$, $V_1=10$, `1187,10`)."
           },
           {
             "kind": "length-bias",
@@ -8338,7 +8338,7 @@
       },
       "contrastingExamples": {
         "themePt": "Conservação de florestas tropicais",
-        "controlNotePt": "Os dois trechos tratam da preservação florestal em extensão semelhante: o Texto A usa palavras de conteúdo altamente frequentes na web brasileira (Zipf 4,4–5,8), enquanto o Texto B emprega terminologia ecológica especializada (Zipf 2,0–3,3) somada a 2 termos OOV que recebem `0,0` no denominador oficial.",
+        "controlNotePt": "Os dois trechos tratam da preservação florestal em extensão semelhante: o Texto A usa palavras de conteúdo altamente frequentes na web brasileira (Zipf 4,18–5,68), enquanto o Texto B emprega terminologia ecológica especializada (Zipf 1,92–5,34 entre os termos cobertos) somada a 2 termos OOV que recebem `0,0` no denominador oficial.",
         "samples": [
           {
             "id": "low",
@@ -8522,7 +8522,7 @@
             "rawText": "A fitofisionomia ombrófila preserva serapilheira úmida, regula evapotranspiração local e mitiga fragmentação antrópica em biomas megadiversos.",
             "oracleScore": 2.5738,
             "didacticScore": 2.5738,
-            "deltaNotePt": "Termos técnicos de baixa frequência Zipf (1,9–3,7) + 2 termos OOV entrando como 0,0 derrubam a média oficial de 3,04 para 2,57!",
+            "deltaNotePt": "Termos cobertos (Zipf 1,92–5,34) + 2 termos OOV entrando como 0,0 derrubam a média oficial de 3,04 para 2,57!",
             "computedMetrics": {
               "totalContentWords": 13.0,
               "coveredWords": 11.0,
@@ -8839,7 +8839,7 @@
           },
           {
             "rangeLabel": "min Zipf > 2,5",
-            "meaningPt": "Vocabulário consistentemente familiar em todas as sentenças, sem termos obscuros nem OOV (ex.: `menino_colou` = 2,842; `dialogo_travessao` = 3,006; `pau_brasil_urbano` = 3,010).",
+            "meaningPt": "Média elevada dos mínimos sentenciais, ainda compatível com OOV em algumas sentenças (ex.: `menino_colou` = 2,842; `dialogo_travessao` = 3,006; `pau_brasil_urbano` = 3,010).",
             "tone": "low"
           }
         ]
@@ -8886,7 +8886,7 @@
       },
       "contrastingExamples": {
         "themePt": "Mesma média lexical (cw_freq_brwac parecida), mas gargalo raro em cada sentença",
-        "controlNotePt": "Os dois textos descrevem a conservação de árvores nativas em 3 sentenças curtas com vocabulário-base muito parecido. No Texto A, nenhuma palavra cai abaixo de Zipf `3,4` (`min_cw_freq_brwac = 3,733`). No Texto B, apenas **um termo técnico/OOV por sentença** (`Paubrasilia`, `fitogeográfico`, `polinizadores`) é inserido: a média geral `cw_freq_brwac` cai apenas moderadamente, mas `min_cw_freq_brwac` despenca para `0,733`!",
+        "controlNotePt": "Os dois textos descrevem a conservação de árvores nativas em 3 sentenças curtas com vocabulário-base muito parecido. No Texto A, nenhuma palavra cai abaixo de Zipf `3,4` (`min_cw_freq_brwac = 3,733`). No Texto B, apenas **um termo técnico/OOV por sentença** (`Paubrasilia`, `táxons`, `polinizadores`) é inserido: a média geral `cw_freq_brwac` cai apenas moderadamente, mas `min_cw_freq_brwac` despenca para `0,733`!",
         "samples": [
           {
             "id": "low",
@@ -9082,7 +9082,7 @@
             "rawText": "Paubrasilia cresce bem na floresta úmida. O projeto protege táxons raros na costa. Escolas plantam mudas para polinizadores no parque.",
             "oracleScore": 0.7333,
             "didacticScore": 0.7333,
-            "deltaNotePt": "Apenas 3 palavras mudaram ('Paubrasilia' OOV → 0,0; 'táxons' OOV → 0,0; 'polinizadores' Zipf 2,2): a média cw_freq_brwac ainda fica em 3,76, mas min_cw_freq_brwac despenca para (0 + 0 + 2,2)/3 = 0,733!",
+            "deltaNotePt": "Três termos determinam os mínimos ('Paubrasilia' OOV → 0,0; 'táxons' OOV → 0,0; 'polinizadores' Zipf 2,2): a média cw_freq_brwac ainda fica em 3,76, mas min_cw_freq_brwac despenca para (0 + 0 + 2,2)/3 = 0,733!",
             "computedMetrics": {
               "sentenceCount": 3.0,
               "oovWords": 2.0,
@@ -9410,9 +9410,9 @@
         "oracleValidation": {
           "oracleSource": "nilcmetrix-source-port",
           "validatedAt": "2026-12-23",
-          "discrepancyNotePt": "Em `guten.py:3566-3586`, o código consulta o número de sentidos (synsets) no **TeP 2.0** (*Thesaurus Eletrônico do Português*) separadamente por classe (`A`, `ADV` sem `PDEN`, `N`, `V`) via `get_meanings_count` (`ambiguity.py:48-74`) e divide pela quantidade de palavras efetivamente encontradas no TeP. Note nos *golden snapshots* o **paradoxo inverso**: textos difíceis têm *menos* ambiguidade lexical no TeP!"
+          "discrepancyNotePt": "Em `guten.py:3566-3586`, o código consulta o número de sentidos (synsets) no **TeP 2.0** (*Thesaurus Eletrônico do Português*) separadamente por classe (`A`, `ADV` sem `PDEN`, `N`, `V`) via `get_meanings_count` (`ambiguity.py:48-74`) e divide pela quantidade de ocorrências com lema DELAF, inclusive as que recebem zero sentidos no TeP. Note nos *golden snapshots* o **paradoxo inverso**: textos difíceis têm *menos* ambiguidade lexical no TeP!"
         },
-        "codeHighlightPt": "Em `guten.py:3571-3584`, `ContentWordsAmbiguity` exclui explicitamente palavras denotativas (`PDEN`) e calcula `(sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words` sobre lemas cobertos no TeP 2.0."
+        "codeHighlightPt": "Em `guten.py:3571-3584`, `ContentWordsAmbiguity` exclui explicitamente palavras denotativas (`PDEN`) e calcula `(sum(adjectives) + sum(adverbs) + sum(nouns) + sum(verbs)) / total_words` sobre as ocorrências lematizadas. Em `database.py:288–303`, a consulta ao TeP retorna zero quando não há registros para o lema e a classe."
       },
       "intuition": {
         "oneLinerPt": "Calcula o número médio de acepções (sentidos/synsets) que as palavras de conteúdo do texto possuem no **TeP 2.0** (*Thesaurus Eletrônico do Português*) — revelando um famoso paradoxo entre ambiguidade de dicionário e dificuldade real.",
@@ -9437,12 +9437,12 @@
         ]
       },
       "formalDefinition": {
-        "latexFormula": "\\text{content\\_words\\_ambiguity} = \\frac{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\sum_{w \\in W_c^{\\text{TeP}}} \\text{sentidos}_{\\text{TeP}}(\\text{lema}(w),\\, c)}{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\left|W_c^{\\text{TeP}}\\right|}",
+        "latexFormula": "\\text{content\\_words\\_ambiguity} = \\frac{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\sum_{w \\in W_c^{\\text{DELAF}}} \\text{sentidos}_{\\text{TeP}}(\\text{lema}(w),\\, c)}{\\sum_{c \\in \\{A, \\text{ADV}, N, V\\}} \\left|W_c^{\\text{DELAF}}\\right|}",
         "variables": [
           {
-            "symbolLatex": "W_c^{\\text{TeP}}",
-            "namePt": "Palavras de classe c encontradas no TeP 2.0",
-            "descriptionPt": "Apenas adjetivos (`A`), advérbios (`ADV`, excluindo `PDEN`), substantivos (`N`) e verbos (`V`) cujo lema DELAF existe no TeP."
+            "symbolLatex": "W_c^{\\text{DELAF}}",
+            "namePt": "Ocorrências de classe c com lema no DELAF",
+            "descriptionPt": "Apenas adjetivos (`A`), advérbios (`ADV`, excluindo `PDEN`), substantivos (`N`) e verbos (`V`) para os quais o DELAF retornou um lema."
           },
           {
             "symbolLatex": "\\text{sentidos}_{\\text{TeP}}",
@@ -9460,13 +9460,13 @@
           {
             "stepNumber": 2,
             "titlePt": "Lematizar com DELAF e consultar contagem de synsets no TeP 2.0",
-            "detailPt": "Falhas de POS ou lematização (como 'pego' não virar 'pegar' na docstring de guten.py:3562) excluem a palavra.",
+            "detailPt": "Exclui ocorrências sem lema DELAF. Para cada lema obtido, conta os sentidos na classe consultada, inclusive quando a contagem é zero.",
             "highlightSelector": "lookup"
           },
           {
             "stepNumber": 3,
-            "titlePt": "Somar sentidos e dividir pelas palavras cobertas no TeP",
-            "detailPt": "Retorna a média global de sentidos por palavra de conteúdo encontrada.",
+            "titlePt": "Somar sentidos e dividir pelas ocorrências lematizadas",
+            "detailPt": "Retorna a média global de sentidos por ocorrência lematizada ou zero se não houver nenhuma.",
             "highlightSelector": "formula"
           }
         ]
@@ -9686,12 +9686,12 @@
           },
           {
             "id": "high",
-            "labelPt": "Texto B — Laudo técnico monossêmico (BAIXA ambiguidade no TeP: 1,58)",
+            "labelPt": "Texto B — Laudo técnico monossêmico (BAIXA ambiguidade no TeP: 1,36)",
             "domainPt": "Laudo cardiológico especializado",
             "rawText": "O cardiologista diagnosticou hipertensão arterial persistente, solicitou ecocardiograma imediato, prescreveu anti-hipertensivo oral e detalhou prognóstico favorável.",
-            "oracleScore": 1.5833,
-            "didacticScore": 1.5833,
-            "deltaNotePt": "Termos técnicos raros possuem apenas 1 ou 2 sentidos no TeP (ou são OOV) — gerando escore de 'ambiguidade' baixíssimo apesar da alta dificuldade!",
+            "oracleScore": 1.3571,
+            "didacticScore": 1.3571,
+            "deltaNotePt": "Nas anotações, 'ecocardiograma' e 'anti-hipertensivo' têm lema e zero sentidos no TeP. As 14 ocorrências lematizadas somam 19 sentidos (19/14 ≈ 1,36).",
             "computedMetrics": {
               "totalContentWords": 14.0,
               "coveredInTep": 12.0,
@@ -9847,7 +9847,7 @@
             "pedagogicalPromptPt": "Observe como apenas 4 verbos cotidianos são responsáveis por inflar dramaticamente a 'ambiguidade' do Texto A!"
           }
         ],
-        "guidedExperimentPt": "No Texto A (muito mais fácil para humanos!), a \"ambiguidade\" no TeP chega a **8,53 sentidos/palavra**, enquanto no laudo cardiológico técnico (Texto B) fica em **1,58**. Ative **\"Remover verbos leves hiperpolissêmicos\"** para ver o peso desproporcional de *dar, fazer, passar* e *pegar* — ilustrando a advertência oficial de `guten.py:3546-3547`: *\"o que é ambíguo para a máquina não é necessariamente ambíguo para o ser humano\"*."
+        "guidedExperimentPt": "No Texto A (muito mais fácil para humanos!), a \"ambiguidade\" no TeP chega a **8,53 sentidos/palavra**, enquanto no laudo cardiológico técnico (Texto B) fica em **1,36**. Ative **\"Remover verbos leves hiperpolissêmicos\"** para ver o peso desproporcional de *dar, fazer, passar* e *pegar* — ilustrando a advertência oficial de `guten.py:3546-3547`: *\"o que é ambíguo para a máquina não é necessariamente ambíguo para o ser humano\"*."
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -9869,7 +9869,7 @@
           {
             "kind": "oov-coverage",
             "titlePt": "Cobertura limitada do TeP 2.0 e ausência de desambiguação contextual (WSD)",
-            "explanationMarkdownPt": "O cálculo nunca verifica se a frase gera ambiguidade real em contexto — apenas conta entradas estáticas no tesauro. Termos técnicos ausentes do TeP são omitidos do denominador."
+            "explanationMarkdownPt": "O cálculo nunca verifica se a frase gera ambiguidade real em contexto — apenas conta entradas estáticas no tesauro. Um lema ausente do TeP entra no denominador com zero sentidos."
           }
         ],
         "whenNotToUsePt": "Nunca apresente `content_words_ambiguity` a leigos como medida de \"ambiguidade de interpretação humana\" ou \"falta de clareza\" sem explicar a forte correlação positiva com a frequência lexical (`cw_freq_brwac`)."
@@ -10639,7 +10639,7 @@
       },
       "contrastingExamples": {
         "themePt": "Relato de expedição de pesquisa de campo",
-        "controlNotePt": "Os dois relatos descrevem a mesma coleta de campo em 28 palavras: o Texto A narra em 3ª pessoa explícita (*eles, ela, ele*), enquanto o Texto B usa 1ª pessoa explícita (*eu, nós*) alternada com um pronome de 3ª pessoa (*eles*), gerando contraste nítido (`0,00` vs. `0,75`). No laboratório, testaremos também o relato real em 1ª pessoa com sujeito oculto (*pro-drop*) e *\"a gente\"*!",
+        "controlNotePt": "Os dois relatos descrevem a mesma coleta de campo em 25 palavras cada: o Texto A narra em 3ª pessoa explícita (*eles, ela, ele*), enquanto o Texto B usa 1ª pessoa explícita (*eu, nós*) alternada com um pronome de 3ª pessoa (*eles*), gerando contraste nítido (`0,00` vs. `0,75`). No laboratório, testaremos também o relato real em 1ª pessoa com sujeito oculto (*pro-drop*) e *\"a gente\"*!",
         "samples": [
           {
             "id": "low",
@@ -11048,7 +11048,7 @@
             "labelPt": "Contabilizar 'a gente' e verbos flexionados na 1ª pessoa",
             "kind": "toggle",
             "defaultValue": false,
-            "pedagogicalPromptPt": "Veja a métrica saltar de 0,000 para 0,857 ao corrigir o ponto cego do português brasileiro!"
+            "pedagogicalPromptPt": "Veja a métrica saltar de 0,000 para 0,750 ao corrigir o ponto cego do português brasileiro!"
           }
         ],
         "guidedExperimentPt": "Ative **\"Testar relato em 1ª pessoa com sujeito oculto e 'a gente'\"**: o trecho *\"Cheguei cedo ao acampamento, anotei os dados e a gente enviou tudo enquanto eles dormiam\"* está claramente em 1ª pessoa, mas `first_person_pronouns` devolve **`0,000`** (`0/1`)! Em seguida, ative a correção morfológica para ver quantos marcadores de 1ª pessoa o algoritmo deixou passar."
@@ -11063,7 +11063,7 @@
           {
             "kind": "parser-limitation",
             "titlePt": "Cegueira total ao sujeito nulo (*pro-drop*) do português",
-            "explanationMarkdownPt": "No próprio Teste 1 da docstring oficial (`aic.py:114-132`), um relato pessoal com **9 verbos na 1ª pessoa** (*estou, somos, viajamos, temos, evitamos, fazemos*) e **3 possessivos** (*meu, minha, nosso*) obteve `0,0` por omitir o pronome sujeito!"
+            "explanationMarkdownPt": "No próprio Teste 1 da docstring oficial (`aic.py:114-132`), um relato pessoal com **9 verbos na 1ª pessoa** (*estou, somos, viajamos, temos, evitamos, fazemos*) e **4 possessivos** (*meu, minha, nosso, nossa*) obteve `0,0` por omitir o pronome sujeito!"
           },
           {
             "kind": "genre-sensitivity",
@@ -11170,7 +11170,7 @@
       },
       "intuition": {
         "oneLinerPt": "Mede quantas palavras, em média, compõem os sintagmas nominais de alto nível (NPs) em cada sentença, capturando o grau de expansão nominal e empacotamento de modificadores.",
-        "bodyMarkdownPt": "Compare *\"O remédio funcionou\"* (sintagma nominal de 2 palavras: `[O remédio]`) com *\"O novo composto farmacêutico desenvolvido pela equipe universitária para doenças autoimunes raras funcionou\"* (um único sintagma nominal de **13 palavras** ocupando o sujeito!). A expansão pesada de sintagmas nominais — empilhando adjetivos, sintagmas preposicionais, apostos e orações relativas dentro de um único bloco nominal — é uma marca clássica da prosa científica, jornalística e administrativa.\nDiferente de métricas antigas que contavam NPs aninhados em duplicidade (como a comentada `np_ratio` em `constituents.py`), `mean_noun_phrase` no NILC-Metrix extrai **apenas os NPs de topo (*top-level NPs*)** da árvore de constituintes do `LX-Parser`, evita contar sub-sintagmas internos duas vezes e calcula a média por sentença.",
+        "bodyMarkdownPt": "Compare *\"O remédio funcionou\"* (sintagma nominal de 2 palavras: `[O remédio]`) com *\"O novo composto farmacêutico desenvolvido pela equipe universitária para doenças autoimunes raras funcionou\"* (um único sintagma nominal de **12 palavras** ocupando o sujeito!). A expansão pesada de sintagmas nominais — empilhando adjetivos, sintagmas preposicionais, apostos e orações relativas dentro de um único bloco nominal — é uma marca clássica da prosa científica, jornalística e administrativa.\nDiferente de métricas antigas que contavam NPs aninhados em duplicidade (como a comentada `np_ratio` em `constituents.py`), `mean_noun_phrase` no NILC-Metrix extrai **apenas os NPs de topo (*top-level NPs*)** da árvore de constituintes do `LX-Parser`, evita contar sub-sintagmas internos duas vezes e calcula a média por sentença.",
         "cognitiveMechanismPt": "Sintagmas nominais muito longos concentram múltiplos atributos e relações semânticas antes ou depois do verbo, aumentando a densidade proposicional e a carga de manutenção de referentes complexos na memória de trabalho.",
         "interpretationBands": [
           {
@@ -11238,7 +11238,7 @@
       },
       "contrastingExamples": {
         "themePt": "Descoberta e aprovação de novos medicamentos",
-        "controlNotePt": "Os dois trechos tratam da mesma aprovação farmacêutica em 2 sentenças: o Texto A emprega sintagmas nominais breves de 1 a 2 palavras, enquanto o Texto B empacota modificadores preposicionais, adjetivos e relativas dentro de longos NPs de topo (até 11 palavras).",
+        "controlNotePt": "Os dois trechos tratam da mesma aprovação farmacêutica em 2 sentenças: o Texto A emprega sintagmas nominais breves de 1 a 2 palavras, enquanto o Texto B empacota modificadores preposicionais e adjetivos dentro de longos NPs de topo (até 11 palavras).",
         "samples": [
           {
             "id": "low",
@@ -11525,7 +11525,7 @@
             "labelPt": "Simular erro real do LX-Parser (caso 'Jeffrey C. Hall' de guten.py)",
             "kind": "toggle",
             "defaultValue": false,
-            "pedagogicalPromptPt": "Na própria docstring oficial (`nobel_circadiano`), quebrar a abreviação 'C.' e rotular 'Ao' como NP derrubou mean_noun_phrase de 10,80 para 7,39!"
+            "pedagogicalPromptPt": "Compare a recontagem dos sintagmas transcritos em `guten.py` para três e quatro sentenças com o resultado oficial de `nobel_circadiano`."
           },
           {
             "id": "showGlobalMeanDiff",
@@ -11535,7 +11535,7 @@
             "pedagogicalPromptPt": "Mostra como sentenças com poucos NPs pesam tanto quanto sentenças com muitos NPs."
           }
         ],
-        "guidedExperimentPt": "Compare os blocos `[NP]` do Texto A e do Texto B e depois ative **\"Simular erro real do LX-Parser (caso `Jeffrey C. Hall`)\"**: observe exatamente o bug documentado pelos autores em `guten.py:5425-5462`, onde uma falsa quebra de sentença em uma inicial de nome derrubou o valor obtido em mais de 3 pontos!"
+        "guidedExperimentPt": "Compare os blocos `[NP]` do Texto A e do Texto B e depois ative **\"Simular erro real do LX-Parser (caso `Jeffrey C. Hall`)\"**: observe como a quebra de sentença em uma inicial de nome altera a média das médias."
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -11547,7 +11547,7 @@
           {
             "kind": "parser-limitation",
             "titlePt": "Erros de anexo do LX-Parser fundem ou fragmentam NPs de topo",
-            "explanationMarkdownPt": "Se o `LX-Parser` acopla erroneamente um sintagma preposicional ou uma oração relativa inteira dentro de um NP, um único erro cria um NP artificial de 25–34 palavras (veja `nobel_circadiano` nos *goldens*: `max_noun_phrase = 34`!). Inversamente, quebras falsas de abreviações reduzem o escore de `10,80` para `7,39`."
+            "explanationMarkdownPt": "Se o `LX-Parser` acopla erroneamente um sintagma preposicional ou uma oração relativa inteira dentro de um NP, um único erro cria um NP artificial de 25–34 palavras (veja `nobel_circadiano` nos *goldens*: `max_noun_phrase = 34`!). No mesmo exemplo, a recontagem das palavras nos nove NPs transcritos para três sentenças resulta em `10,17`. O resultado oficial do parser com quatro sentenças é `7,39583`."
           },
           {
             "kind": "length-bias",
@@ -12584,7 +12584,7 @@
             "pedagogicalPromptPt": "Observe que todo filho mais à direita recebe peso 0, enquanto irmãos à esquerda recebem 1, 2..."
           }
         ],
-        "guidedExperimentPt": "Percorra as folhas do Texto A e depois do Texto B com o controle passo a passo: observe que em ambos há **exatamente 6 palavras**, mas no Texto B os modificadores antes do verbo acumulam ramos com peso `1` e `2` desde o topo da árvore, elevando o escore médio de Yngve!"
+        "guidedExperimentPt": "Percorra as folhas do Texto A e depois do Texto B com o controle passo a passo: observe que em ambos há **exatamente 6 palavras**, mas no Texto B os modificadores antes do verbo acumulam pesos `1` em vários níveis da árvore binária, elevando o escore médio de Yngve!"
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -14520,7 +14520,7 @@
       "practicalImplications": {
         "useCasesPt": [
           "Avaliar carga condicional e negativa em editais, contratos, questões de prova e redações argumentativas.",
-          "Complementar `lsa_adj_mean` e `lsa_givenness_mean`, que são estruturalmente cegos à presença de negações (`não`, `nem`, `nunca`)."
+          "Complementar `lsa_adj_mean` e `lsa_givenness_mean`, que não representam explicitamente o escopo das negações (`não`, `nem`, `nunca`)."
         ],
         "pitfalls": [
           {
@@ -14555,7 +14555,7 @@
         {
           "targetMetricId": "lsa_adj_mean",
           "type": "contrasts-with",
-          "rationalePt": "Captura justamente as palavras de negação (`não`, `nem`, `nunca`) às quais os vetores *bag-of-words* do LSA são cegos."
+          "rationalePt": "O LSA incorpora os vetores de `não`, `nem` e `nunca` sem representar explicitamente o escopo lógico desses operadores."
         }
       ],
       "officialBenchmarks": [
@@ -14709,7 +14709,7 @@
       },
       "contrastingExamples": {
         "themePt": "Fermentação e preparo artesanal de pão",
-        "controlNotePt": "Os dois textos descrevem a mesma receita de panificação em ~34 palavras: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).",
+        "controlNotePt": "Os dois textos descrevem a mesma receita de panificação em 29 e 31 palavras, respectivamente: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).",
         "samples": [
           {
             "id": "low",
@@ -14916,15 +14916,15 @@
           },
           {
             "id": "high",
-            "labelPt": "Texto B — Sequência cronológica explícita (0,167)",
+            "labelPt": "Texto B — Sequência cronológica explícita (0,161)",
             "domainPt": "Guia procedimental passo a passo",
             "rawText": "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa. Deixe descansar e dobre outra vez antes de assar. Assim o miolo cresce e finalmente surge a casca dourada.",
-            "oracleScore": 0.16667,
-            "didacticScore": 0.16667,
-            "deltaNotePt": "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 30 palavras.",
+            "oracleScore": 0.16129,
+            "didacticScore": 0.16129,
+            "deltaNotePt": "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 31 palavras. A locução ‘outra vez’ conta como um conectivo e duas palavras.",
             "computedMetrics": {
               "temporalConnectives": 5.0,
-              "totalWords": 30.0
+              "totalWords": 31.0
             },
             "annotations": {
               "sentences": [
@@ -15038,25 +15038,32 @@
                     },
                     {
                       "id": 17,
-                      "text": "outra vez",
-                      "pos": "LOC-ADV",
-                      "highlightTag": "conn-tmp",
-                      "morphNote": "reiteração temporal"
+                      "text": "outra",
+                      "pos": "PROADJ",
+                      "highlightTag": "other",
+                      "morphNote": "início de outra vez"
                     },
                     {
                       "id": 18,
+                      "text": "vez",
+                      "pos": "N",
+                      "highlightTag": "conn-tmp",
+                      "morphNote": "outra vez · reiteração temporal"
+                    },
+                    {
+                      "id": 19,
                       "text": "antes",
                       "pos": "ADV",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 19,
+                      "id": 20,
                       "text": "de",
                       "pos": "PREP",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 20,
+                      "id": 21,
                       "text": "assar",
                       "pos": "V",
                       "highlightTag": "other"
@@ -15068,63 +15075,63 @@
                   "text": "Assim o miolo cresce e finalmente surge a casca dourada.",
                   "tokens": [
                     {
-                      "id": 21,
+                      "id": 22,
                       "text": "Assim",
                       "pos": "ADV",
                       "highlightTag": "conn-tmp",
                       "morphNote": "presente na lista temporal_pos!"
                     },
                     {
-                      "id": 22,
+                      "id": 23,
                       "text": "o",
                       "pos": "ART",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 23,
+                      "id": 24,
                       "text": "miolo",
                       "pos": "N",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 24,
+                      "id": 25,
                       "text": "cresce",
                       "pos": "V",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 25,
+                      "id": 26,
                       "text": "e",
                       "pos": "KC",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 26,
+                      "id": 27,
                       "text": "finalmente",
                       "pos": "ADV",
                       "highlightTag": "conn-tmp",
                       "morphNote": "fechamento temporal"
                     },
                     {
-                      "id": 27,
+                      "id": 28,
                       "text": "surge",
                       "pos": "V",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 28,
+                      "id": 29,
                       "text": "a",
                       "pos": "ART",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 29,
+                      "id": 30,
                       "text": "casca",
                       "pos": "N",
                       "highlightTag": "other"
                     },
                     {
-                      "id": 30,
+                      "id": 31,
                       "text": "dourada",
                       "pos": "ADJ",
                       "highlightTag": "other"
@@ -15276,7 +15283,7 @@
         "oracleValidation": {
           "oracleSource": "nilcmetrix-palavras-doc",
           "validatedAt": "2026-12-23",
-          "discrepancyNotePt": "**Nota de reprodutibilidade (PALAVRAS)**: das 200 métricas documentadas no NILC-Metrix, 46 (incluindo `verbal_time_moods_diversity`, em `guten_palavras.py`) dependem do parser proprietário **PALAVRAS** (`rp.palavras_flat(t)`). Por isso, esta métrica **não consta nos 12 *golden snapshots* da suíte open-source (154 métricas)**; o exemplo contrastante B reproduz a estrutura exata do teste oficial auditado na docstring de `guten_palavras.py:3341-3349` (escore oficial: `6` de `10`)."
+          "discrepancyNotePt": "**Nota de reprodutibilidade (PALAVRAS)**: das 200 métricas documentadas no NILC-Metrix, 48 (incluindo `verbal_time_moods_diversity`, em `guten_palavras.py`) dependem do parser proprietário **PALAVRAS** (`rp.palavras_flat(t)`). Por isso, esta métrica **não consta nos 12 *golden snapshots* da suíte open-source (152 métricas)**; o exemplo contrastante B reproduz a estrutura exata do teste oficial auditado na docstring de `guten_palavras.py:3341-3349` (escore oficial: `6` de `10`)."
         },
         "codeHighlightPt": "Em `guten_palavras.py:3357-3405`, o código aplica 10 regexes sobre a saída textual do PALAVRAS (`V.*PR.*IND`, `V.*IMPF.*IND`, `V.*PS.*IND`, `V.*MQP.*IND`, `V.*FUT.*IND`, `V.*COND`, `V.*PR.*SUBJ`, `V.*IMPF.*SUBJ`, `V.*FUT.*SUBJ`, `V.*IMP `) e retorna `sum([1 for i in tenses if i > 0])` — um inteiro binário de 0 a 10!"
       },
@@ -15721,7 +15728,7 @@
           {
             "kind": "parser-limitation",
             "titlePt": "Dependência exclusiva do parser proprietário PALAVRAS (0/12 goldens open-source)",
-            "explanationMarkdownPt": "Como `guten_palavras.py` exige `rp.palavras_flat(t)`, a métrica não pode ser executada na imagem Docker open-source padrão do NILC-Metrix (`run-nilcmetrix-min.sh`, 154 métricas) sem licença/instalação separada do PALAVRAS — limitando sua reprodutibilidade em pipelines modernos."
+            "explanationMarkdownPt": "Como `guten_palavras.py` exige `rp.palavras_flat(t)`, a métrica não pode ser executada na imagem Docker open-source padrão do NILC-Metrix (`run-nilcmetrix-min.sh`, 152 métricas) sem licença/instalação separada do PALAVRAS — limitando sua reprodutibilidade em pipelines modernos."
           },
           {
             "kind": "length-bias",
@@ -16004,7 +16011,8 @@
                     {
                       "id": 21,
                       "text": "todos",
-                      "pos": "PROADJ"
+                      "pos": "PROADJ",
+                      "highlightTag": "arg"
                     },
                     {
                       "id": 22,
@@ -16192,7 +16200,8 @@
                     {
                       "id": 6,
                       "text": "Esse",
-                      "pos": "PROADJ"
+                      "pos": "PROADJ",
+                      "highlightTag": "arg"
                     },
                     {
                       "id": 7,
@@ -16484,13 +16493,13 @@
         "oracleValidation": {
           "oracleSource": "nilcmetrix-source-port",
           "validatedAt": "2026-12-23",
-          "discrepancyNotePt": "Duas discrepâncias importantes entre a docstring e o código real: (1) a docstring afirma usar \"radicais\" (`menin` de `menino/menina`) e dividir pela \"quantidade de sentenças\", mas `resource_pool.py:422` chama `stemmer.get_lemma(token[0])` (lematizador DELAF **sem passar a etiqueta POS**!) e `coref.py:68-74` divide pelo número de **pares adjacentes** ($S - 1$); (2) além de substantivos/pronomes, inclui verbos, adjetivos e advérbios (todas as palavras de conteúdo)."
+          "discrepancyNotePt": "Duas discrepâncias importantes entre a docstring e o código real: (1) a docstring afirma usar \"radicais\" (`menin` de `menino/menina`) e dividir pela \"quantidade de sentenças\", mas `resource_pool.py:422` chama `stemmer.get_lemma(token[0])` (lematizador DELAF **sem passar a etiqueta POS**!) e `coref.py:68-74` divide pelo número de **pares adjacentes** ($S - 1$); (2) o filtro `is_content_word` inclui substantivos, verbos, adjetivos e advérbios, mas exclui pronomes."
         },
         "codeHighlightPt": "Em `coref.py:265-266` + `resource_pool.py:419-424`, `AdjacentStemOverlap` seleciona palavras de conteúdo (`is_content_word`), reduz cada uma via `stemmer.get_lemma(token[0])` (com o comentário `# TODO: add 'tag' to stemmer.get_lemma call`) e herda `AdjacentOverlapBase`, dividindo o total de coincidências em pares vizinhos por $S - 1$."
       },
       "intuition": {
         "oneLinerPt": "Estende a sobreposição referencial de `adj_arg_ovl` para lemas de todas as palavras de conteúdo em sentenças adjacentes — recuperando conexões flexionadas do português (*médica/médicos*, *exames/exame*), mas ainda cego a sinônimos.",
-        "bodyMarkdownPt": "No português brasileiro — uma língua morfologicamente rica em gênero, número e dezenas de flexões verbais —, a métrica `adj_arg_ovl` sofre de cegueira severa: se a sentença 1 diz *\"A médica avaliou o paciente\"* e a sentença 2 continua *\"Os médicos trataram pacientes\"*, `adj_arg_ovl` enxerga **zero** sobreposição porque nenhuma string coincide letra por letra!\nA métrica **`adj_stem_ovl`** tenta curar essa cegueira de duas maneiras simultâneas: amplia o escopo de referentes (substantivos/pronomes) para **todas as palavras de conteúdo** (substantivos, verbos, adjetivos e advérbios) e normaliza cada palavra antes da comparação. Assim, *médica* e *médicos* convergem para o lema `médico`, e *paciente* e *pacientes* convergem para `paciente`, restaurando os arcos de continuidade coesiva.\nA auditoria do código-fonte revela, porém, duas sutilezas metodológicas essenciais: apesar do nome histórico *stem overlap*, o NILC-Metrix executa um **lematizador DELAF sem desambiguação de POS** (`resource_pool.py:422`), o que pode fundir homógrafos de classes diferentes ou falhar em derivações (*tratar* vs. *tratamento* continuam separados); além disso, a métrica continua **100% cega a sinônimos** (*médica* vs. *doutora*).",
+        "bodyMarkdownPt": "No português brasileiro — uma língua morfologicamente rica em gênero, número e dezenas de flexões verbais —, a métrica `adj_arg_ovl` sofre de cegueira severa: se a sentença 1 diz *\"A médica avaliou o paciente\"* e a sentença 2 continua *\"Os médicos trataram pacientes\"*, `adj_arg_ovl` enxerga **zero** sobreposição porque nenhuma string coincide letra por letra!\nA métrica **`adj_stem_ovl`** tenta curar essa cegueira de duas maneiras simultâneas: troca o filtro de referentes (substantivos/pronomes) pelo de **palavras de conteúdo** e normaliza cada palavra antes da comparação. Assim, *médica* e *médicos* convergem para o lema `médico`, e *paciente* e *pacientes* convergem para `paciente`, restaurando os arcos de continuidade coesiva.\nA auditoria do código-fonte revela, porém, duas sutilezas metodológicas essenciais: apesar do nome histórico *stem overlap*, o NILC-Metrix executa um **lematizador DELAF sem desambiguação de POS** (`resource_pool.py:422`), o que pode fundir homógrafos de classes diferentes ou falhar em derivações (*tratar* vs. *tratamento* continuam separados); além disso, a métrica continua **100% cega a sinônimos** (*médica* vs. *doutora*).",
         "cognitiveMechanismPt": "A reativação morfológica de um mesmo lexema em frases consecutivas reduz o custo de integração referencial na memória de trabalho, mesmo quando há variação de número, gênero ou tempo verbal.",
         "interpretationBands": [
           {
@@ -17111,13 +17120,13 @@
         "oracleValidation": {
           "oracleSource": "nilcmetrix-source-port",
           "validatedAt": "2026-12-23",
-          "discrepancyNotePt": "O espaço LSA oficial do NILC-Metrix foi treinado por SVD sobre 120.813.620 tokens de quatro corpora brasileiros (Wikipédia PT, PLN-BR, LácioWeb e Revista Pesquisa FAPESP). No laboratório interativo estático, os vetores semânticos são pré-projetados em um subespaço ilustrativo fiel à geometria do cosseno, enquanto os benchmarks oficiais em `golden_snapshots.json` exibem os escores exatos do modelo completo de 120M tokens."
+          "discrepancyNotePt": "A versão auditada carrega o modelo LSA do BrWaC com 300 dimensões (`config.py:28` e `tools/lsa.py`). Os resultados de referência vêm de `golden_snapshots.json`. O laboratório calcula os cossenos com vetores ilustrativos de quatro dimensões. A projeção em duas dimensões pode alterar os ângulos."
         },
         "codeHighlightPt": "Em `lsa.py:42-52, 87-95`, cada sentença em minúsculas é mapeada para um vetor denso `v = space.get_vector(s)` (combinação dos vetores LSA das palavras da frase) e calcula-se a média das similaridades do cosseno `compute_similarity(v1, v2)` entre todos os pares consecutivos `(s_i, s_{i+1})`."
       },
       "intuition": {
         "oneLinerPt": "Mede a proximidade semântica média entre sentenças vizinhas calculando o cosseno do ângulo entre seus vetores em um espaço de Análise Semântica Latente (LSA), mesmo quando nenhuma palavra se repete literalmente.",
-        "bodyMarkdownPt": "Vimos em `adj_arg_ovl` que trocar *\"represa\"* por *\"reservatório\"* e *\"água\"* por *\"recurso hídrico\"* derruba a coesão referencial a zero. A **Análise Semântica Latente (LSA)** supera essa barreira apoiando-se na hipótese distribucional: palavras que coocorrem em contextos parecidos em milhões de documentos (*médico, exame, hospital, diagnóstico, terapia*) apontam para direções próximas em um espaço vetorial de tópicos latentes (obtido por Decomposição em Valores Singulares — SVD).\nAo representar cada sentença como um vetor nesse espaço, o **cosseno do ângulo $\\theta$** entre duas sentenças consecutivas varia de `0` (campos semânticos ortogonais, sem relação temática) até `1` (direções praticamente colineares, fortíssima continuidade temática). Valores mais altos indicam maior continuidade semântica local.",
+        "bodyMarkdownPt": "Vimos em `adj_arg_ovl` que trocar *\"represa\"* por *\"reservatório\"* e *\"água\"* por *\"recurso hídrico\"* derruba a coesão referencial a zero. A **Análise Semântica Latente (LSA)** supera essa barreira apoiando-se na hipótese distribucional: palavras que coocorrem em contextos parecidos em milhões de documentos (*médico, exame, hospital, diagnóstico, terapia*) apontam para direções próximas em um espaço vetorial de tópicos latentes (obtido por Decomposição em Valores Singulares — SVD).\nAo representar cada sentença como um vetor nesse espaço, o **cosseno do ângulo $\\theta$** entre duas sentenças consecutivas varia de `−1` (sentidos opostos) a `1` (mesmo sentido), com `0` para vetores ortogonais. Se algum vetor é nulo, o NILC-Metrix retorna `0` por convenção. Valores mais altos indicam maior continuidade semântica local.",
         "cognitiveMechanismPt": "Aproxima a coerência conceitual de fundo (ativação de redes semânticas e conhecimento de mundo compartilhado entre frases consecutivas), reduzindo a necessidade de reconstrução abrupta do modelo situacional.",
         "interpretationBands": [
           {
@@ -17143,7 +17152,7 @@
           {
             "symbolLatex": "\\vec{v}_{s_i}",
             "namePt": "Vetor LSA da sentença i",
-            "descriptionPt": "Projeção do saco de palavras (*bag-of-words*) da sentença $s_i$ no espaço reduzido por SVD (Wikipédia + PLN-BR + LácioWeb + FAPESP)."
+            "descriptionPt": "Projeção do saco de palavras (*bag-of-words*) da sentença $s_i$ no espaço reduzido por SVD (BrWaC)."
           },
           {
             "symbolLatex": "\\cos(\\vec{v}_{s_i}, \\vec{v}_{s_{i+1}})",
@@ -17166,13 +17175,13 @@
           {
             "stepNumber": 2,
             "titlePt": "Projetar cada sentença no espaço LSA (SVD)",
-            "detailPt": "Obtém o vetor denso `v_i` combinando os pesos TF-IDF/SVD das palavras conhecidas no modelo.",
+            "detailPt": "Calcula a média dos vetores dos tokens com mais de dois caracteres, incluindo o vetor substituto para palavras desconhecidas.",
             "highlightSelector": "projection"
           },
           {
             "stepNumber": 3,
             "titlePt": "Calcular o cosseno entre cada par adjacente (S_i, S_{i+1})",
-            "detailPt": "Computa o produto interno normalizado para cada transição vizinha (diagonal secundária da matriz).",
+            "detailPt": "Computa o produto interno normalizado para cada transição vizinha (primeira superdiagonal da matriz).",
             "highlightSelector": "matrix"
           },
           {
@@ -17827,7 +17836,7 @@
             "pedagogicalPromptPt": "Substitui S2 por uma contradição direta de S1 ('O telescópio NÃO captou nenhuma luz de galáxias remotas') e observe o cosseno saltar para > 0,96!"
           }
         ],
-        "guidedExperimentPt": "Ative **\"Ativar armadilha da negação e inversão lógica\"**: como o LSA é um modelo *bag-of-words* sem sintaxe nem escopo de negação, duas frases **logicamente contraditórias** (*\"A vacina reduziu os casos\"* vs. *\"A vacina não reduziu os casos\"*) recebem similaridade quase perfeita (~0,97), provando que coesão vetorial LSA mede **proximidade de tópico**, não **consistência lógica**!"
+        "guidedExperimentPt": "Ative **\"Armadilha da negação\"**. S1 afirma que o telescópio captou a luz de galáxias remotas e S2 nega essa captação. O cosseno do par S1–S2 é **0,999** na simulação. A proximidade temática pode permanecer alta mesmo quando as afirmações se contradizem."
       },
       "practicalImplications": {
         "useCasesPt": [
@@ -17838,13 +17847,13 @@
         "pitfalls": [
           {
             "kind": "surface-illusion",
-            "titlePt": "Cegueira total à negação, contradição e ordem das palavras",
-            "explanationMarkdownPt": "Modelos LSA tratam a frase como um saco de palavras não ordenado. *\"O cão mordeu o carteiro\"*, *\"O carteiro mordeu o cão\"* e *\"O cão não mordeu o carteiro\"* geram vetores praticamente idênticos e cosseno próximo de `1,0`."
+            "titlePt": "Ordem das palavras e escopo da negação",
+            "explanationMarkdownPt": "As frases *\"O cão mordeu o carteiro\"* e *\"O carteiro mordeu o cão\"* têm os mesmos tokens e geram o mesmo vetor. Em *\"O cão não mordeu o carteiro\"*, *não* participa da média, mas o modelo não representa explicitamente o alcance da negação."
           },
           {
             "kind": "oov-coverage",
-            "titlePt": "Dependência temporal e temática do corpus de treinamento (120M tokens)",
-            "explanationMarkdownPt": "O espaço LSA embutido no NILC-Metrix foi treinado antes de neologismos recentes (*COVID-19*, *Pix*, *LLM*, *chatbots*). Palavras fora do vocabulário do modelo não contribuem para o vetor da sentença; se uma frase tiver só palavras OOV, seu vetor vira nulo e o cosseno zera."
+            "titlePt": "Palavras fora do vocabulário do BrWaC",
+            "explanationMarkdownPt": "Em `tools/lsa.py`, cada token elegível fora do vocabulário recebe um vetor de 300 componentes iguais a `0,001`. Duas sentenças com pelo menos um token elegível cada e apenas palavras desconhecidas produzem cosseno `1`. Quando nenhum token supera dois caracteres, o vetor da sentença é nulo e o cosseno retorna `0`."
           },
           {
             "kind": "length-bias",
@@ -17978,7 +17987,7 @@
           {
             "symbolLatex": "\\vec{v}(S_i)",
             "namePt": "Vetor LSA da sentença atual",
-            "descriptionPt": "Soma/projeção dos tokens em minúsculas da sentença $S_i$ no modelo LSA do NILC."
+            "descriptionPt": "Média dos vetores dos tokens com mais de dois caracteres da sentença $S_i$."
           },
           {
             "symbolLatex": "\\vec{v}\\!\\left(\\bigcup_{k=1}^{i-1} S_k\\right)",
@@ -18758,7 +18767,7 @@
           {
             "kind": "surface-illusion",
             "titlePt": "Concatenação cumulativa difere da projeção ortogonal SVD clássica",
-            "explanationMarkdownPt": "No código do NILC-Metrix (`lsa.py:265-270`), o vetor de passado é uma soma simples de todos os tokens anteriores (`tokens[:i]`). Se o texto abordar dois tópicos distintos em $S_1$ e $S_2$, o centroide acumulado cai **no meio dos dois** — o que difere da projeção sobre o subespaço linear $\\\\text{span}(S_1, S_2)$ definida por Hempelmann et al. (2005)."
+            "explanationMarkdownPt": "Em `metrics/lsa.py:265–269` e `tools/lsa.py:64–68`, o NILC-Metrix calcula a média dos vetores de todos os tokens anteriores com mais de dois caracteres. Assim, cada sentença contribui proporcionalmente ao número desses tokens. Para duas sentenças com o mesmo número positivo de tokens elegíveis, o centroide é o ponto médio dos vetores das duas sentenças. O laboratório representa cada sentença pela soma ilustrativa dos vetores de seus tokens."
           },
           {
             "kind": "length-bias",
@@ -18767,7 +18776,7 @@
           },
           {
             "kind": "parser-limitation",
-            "titlePt": "Herda a cegueira do LSA à negação e à ordem das palavras",
+            "titlePt": "Ordem das palavras e escopo da negação",
             "explanationMarkdownPt": "Uma sentença que contradiz frontalmente todo o parágrafo anterior usando o mesmo vocabulário continua recebendo *givenness* artificialmente alto por ser um modelo *bag-of-words*."
           }
         ],
@@ -18787,7 +18796,7 @@
         {
           "targetMetricId": "logic_operators",
           "type": "contrasts-with",
-          "rationalePt": "Vetores LSA ignoram negações e condicionais (`não`, `se`, `nenhum`), que são explicitamente contabilizados em `logic_operators`."
+          "rationalePt": "O LSA inclui tokens como `não` e `nenhum` na média vetorial, mas não representa o escopo da negação. Já `logic_operators` procura operadores por forma e etiqueta gramatical."
         }
       ],
       "officialBenchmarks": [
@@ -18880,7 +18889,7 @@
       },
       "intuition": {
         "oneLinerPt": "Mede o quão tangíveis e perceptíveis pelos sentidos (escala de 1 a 7) são, em média, as palavras de conteúdo de um texto — palavras mais concretas facilitam a formação de imagens mentais e a compreensão.",
-        "bodyMarkdownPt": "Compare ler *\"árvore, folha, chuva, rio, pedra\"* com ler *\"paradigma, legitimidade, pressuposto, abstração, contingência\"*. Ambos os conjuntos podem ter exatamente o mesmo número de letras e sílabas (e portanto o mesmo Índice de Flesch!), mas o cérebro processa muito mais depressa palavras concretas que evocam referentes sensoriais diretos (*Teoria da Codificação Dual* de Paivio).\nNo NILC-Metrix, cada palavra de conteúdo lematizada recebe um escore de **1 (muito abstrato)** a **7 (muito concreto)** consultado no banco psicolinguístico brasileiro de 26.874 palavras (construído a partir de avaliações humanas de falantes nativos e expandido computacionalmente). **Quanto maior a concretude média, menor tende a ser a complexidade cognitiva do texto**.",
+        "bodyMarkdownPt": "Compare ler *\"árvore, folha, chuva, rio, pedra\"* com ler *\"paradigma, legitimidade, pressuposto, abstração, contingência\"*. Os dois conjuntos têm cinco palavras cada. O primeiro tem 24 letras e 11 sílabas pelo CECI, e o segundo, 53 letras e 22 sílabas. O cérebro processa muito mais depressa palavras concretas que evocam referentes sensoriais diretos (*Teoria da Codificação Dual* de Paivio).\nNo NILC-Metrix, cada palavra de conteúdo lematizada recebe um escore de **1 (muito abstrato)** a **7 (muito concreto)** consultado no banco psicolinguístico brasileiro de 26.874 palavras (construído a partir de avaliações humanas de falantes nativos e expandido computacionalmente). **Quanto maior a concretude média, menor tende a ser a complexidade cognitiva do texto**.",
         "cognitiveMechanismPt": "Segundo a Teoria da Codificação Dual (Paivio), palavras concretas ativam simultaneamente representações verbais e sensório-motoras/visuais, acelerando o acesso lexical e a retenção na memória episódica em comparação a conceitos puramente abstratos.",
         "interpretationBands": [
           {
@@ -19250,7 +19259,7 @@
             "rawText": "A governança climática exige consensos institucionais para rever estratégias e frustrar expectativas imediatistas. A descarbonização estrutural depende de legitimidade jurídica, accountability fiscal e metas verificáveis de resiliência socioambiental.",
             "oracleScore": 2.8924,
             "didacticScore": 2.8924,
-            "deltaNotePt": "Vocabulário conceitual (2,4–3,9) rebaixa a média; além disso, 4 termos técnicos ('governança', 'descarbonização', 'accountability', 'socioambiental') ficam fora do repositório (OOV)!",
+            "deltaNotePt": "Vocabulário conceitual (2,24–3,86) rebaixa a média; além disso, 4 termos técnicos ('governança', 'descarbonização', 'accountability', 'socioambiental') ficam fora do repositório (OOV)!",
             "computedMetrics": {
               "totalContentWords": 21.0,
               "coveredWords": 17.0,
@@ -19654,7 +19663,7 @@
       },
       "intuition": {
         "oneLinerPt": "Estima a faixa etária média em que as palavras de conteúdo do texto são aprendidas na vida (escala 1–7), dissociando conceitos **abstratos mas infantis** (*fada, amor, medo*) de objetos **concretos mas tardios** (*bisturi, pipeta, válvula*).",
-        "bodyMarkdownPt": "Na psicologia cognitiva da leitura, **Idade de Aquisição (*Age of Acquisition*, AoA)** é frequentemente um preditor ainda mais forte da velocidade de reconhecimento lexical do que a própria concretude ou a frequência em corpora adultos. Palavras aprendidas nos primeiros anos de vida ocupam posições centrais nas redes semânticas do leitor e são acessadas mais rapidamente mesmo na idade adulta.\nQuando estudada em par dialético com **`concretude_mean`**, `idade_aquisicao_mean` revela uma **dupla dissociação clássica**: - Palavras como *fada*, *bruxa*, *sonho*, *medo* e *mentira* são **altamente abstratas** (baixa concretude), mas aprendidas muito cedo na infância (AoA baixa, faixas 2–3). - Palavras como *bisturi*, *pipeta*, *centrífuga*, *válvula* e *estetoscópio* designam objetos físicos tangíveis (**altíssima concretude**), porém só entram no vocabulário no ensino médio ou na universidade (AoA alta, faixas 5–7)!\nA atenção metodológica no NILC-Metrix é dupla: primeiro, sua escala tem **direção invertida** em relação a `concretude_mean` (quanto *maior* a AoA, *mais complexo* o texto); segundo, como exclui palavras OOV do denominador (`guten.py:1706-1711`), termos ultratécnicos ausentes do léxico de 26.874 entradas somem silenciosamente da média — exatamente o oposto do que `cw_freq_brwac` faz!",
+        "bodyMarkdownPt": "Na psicologia cognitiva da leitura, **Idade de Aquisição (*Age of Acquisition*, AoA)** é frequentemente um preditor ainda mais forte da velocidade de reconhecimento lexical do que a própria concretude ou a frequência em corpora adultos. Palavras aprendidas nos primeiros anos de vida ocupam posições centrais nas redes semânticas do leitor e são acessadas mais rapidamente mesmo na idade adulta.\nQuando estudada em par dialético com **`concretude_mean`**, `idade_aquisicao_mean` revela uma **dupla dissociação clássica**: - Palavras como *fada*, *bruxa*, *sonho*, *medo* e *mentira* são **altamente abstratas** (baixa concretude), mas aprendidas muito cedo na infância (AoA baixa, faixas 2–3). - Palavras como *bisturi*, *pipeta*, *centrífuga*, *válvula* e *estetoscópio* designam objetos físicos tangíveis (**altíssima concretude**), mas podem ter aquisição relativamente tardia (faixas 5–7, a partir de 9 anos).\nA atenção metodológica no NILC-Metrix é dupla: primeiro, sua escala tem **direção invertida** em relação a `concretude_mean` (quanto *maior* a AoA, *mais complexo* o texto); segundo, como exclui palavras OOV do denominador (`guten.py:1706-1711`), termos ultratécnicos ausentes do léxico de 26.874 entradas somem silenciosamente da média — exatamente o oposto do que `cw_freq_brwac` faz!",
         "cognitiveMechanismPt": "Palavras adquiridas precocemente consolidam representações fonológicas e semânticas mais resistentes ao ruído e mais rápidas na leitura silenciosa (*AoA effect*, Brysbaert & Ellis), independentemente de terem referente físico palpável.",
         "interpretationBands": [
           {
@@ -19669,7 +19678,7 @@
           },
           {
             "rangeLabel": "> 4,8",
-            "meaningPt": "Vocabulário de aquisição tardia (adolescência/universidade; ex.: `trump_guantanamo` = 5,34; `bone_uniforme` = 5,36; `nobel_circadiano` = 5,49).",
+            "meaningPt": "Vocabulário de aquisição relativamente tardia (ex.: `trump_guantanamo` = 5,34; `bone_uniforme` = 5,36; `nobel_circadiano` = 5,49).",
             "tone": "high"
           }
         ]

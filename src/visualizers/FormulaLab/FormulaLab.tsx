@@ -42,7 +42,21 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
 
   const sliderScore = computeFleschPt(asl, asw);
   const sliderBand = classifyFleschBand(sliderScore);
-  const liveAnalysis = useMemo(() => analyzeFleschText(sandboxText), [sandboxText]);
+  const catalogSyllables = useMemo(() => {
+    const syllables = new Map<string, string[]>();
+    for (const sample of [sampleLow, sampleHigh]) {
+      for (const { tokens } of sample.annotations.sentences) {
+        for (const token of tokens) {
+          if (token.syllables) syllables.set(token.text, token.syllables);
+        }
+      }
+    }
+    return syllables;
+  }, [sampleLow, sampleHigh]);
+  const liveAnalysis = useMemo(
+    () => analyzeFleschText(sandboxText, catalogSyllables),
+    [sandboxText, catalogSyllables]
+  );
 
   // Geometria do mapa de calor ASL x ASW (SVG + d3-scale)
   const width = 520;
@@ -81,9 +95,9 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
   const applyPresetText = (text: string, isTrap: boolean) => {
     setTrapActive(isTrap);
     setSandboxText(text);
-    const res = analyzeFleschText(text);
+    const res = analyzeFleschText(text, catalogSyllables);
     setAsl(Math.min(42, Math.max(4, Math.round(res.asl))));
-    setAsw(Math.min(3.8, Math.max(1.3, Number(res.asw.toFixed(2)))));
+    setAsw(Math.min(3.8, Math.max(1.3, Number(res.asw.toFixed(3)))));
   };
 
   return (
@@ -112,7 +126,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
               </span>
             </div>
             <p className="mt-2 font-code text-xs text-[#4E5460]">
-              248,835 − 1,015×({asl}) − 84,6×({formatPtNumber(asw, 2)}) ={' '}
+              248,835 − 1,015×({asl}) − 84,6×({formatPtNumber(asw, 3)}) ={' '}
               <strong>{formatPtNumber(sliderScore, 2)}</strong>
             </p>
           </div>
@@ -146,7 +160,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                   Sílabas por palavra (ASW)
                 </label>
                 <span className="font-code font-semibold text-[#BE123C]">
-                  {formatPtNumber(asw, 2)}
+                  {formatPtNumber(asw, 3)}
                 </span>
               </div>
               <input
@@ -154,7 +168,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 type="range"
                 min={1.3}
                 max={3.8}
-                step={0.05}
+                step={0.001}
                 value={asw}
                 onChange={(e) => setAsw(Number(e.target.value))}
                 className="mt-1 w-full accent-[#BE123C]"
@@ -326,7 +340,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
       <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-semibold text-[#181A1F]">
-            Teste ao vivo no navegador (silabificação PT-BR + cálculo instantâneo)
+            Teste ao vivo (sílabas do catálogo nos exemplos e estimativa para palavras novas)
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -1163,7 +1177,7 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 type="range"
                 min={20}
                 max={100}
-                step={1}
+                step="any"
                 value={hapaxPct}
                 onChange={(e) => setHapaxPct(Number(e.target.value))}
                 className="mt-1 w-full accent-[#BE123C]"
@@ -1175,12 +1189,12 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 type="button"
                 onClick={() => {
                   setNTokens(12);
-                  setHapaxPct(92);
+                  setHapaxPct(100 * (10 / 11));
                   setUseGuard(true);
                 }}
                 className="rounded-lg border border-[#E4DEC9] bg-white px-2.5 py-1 text-xs font-medium text-[#181A1F] hover:bg-[#F3EFE7]"
               >
-                11/12 hapax (N=12)
+                10/11 hapax (N=12)
               </button>
               <button
                 type="button"

@@ -28,7 +28,7 @@ audit:
     oracleSource: nilcmetrix-source-port
     validatedAt: "2026-12-23"
     discrepancyNotePt: >-
-      O NILC-Metrix utiliza o divisor silábico CECI (porta em Python do verificador gramatical ReGra, Martins et al., 1998). Em simulações ao vivo no navegador, encontros vocálicos raros (hiatos vs. ditongos crescentes) podem divergir em até ~1 sílaba em palavras longas, causando variação residual inferior a 0,8 ponto.
+      O NILC-Metrix utiliza o divisor silábico CECI (porta em Python do verificador gramatical ReGra, Martins et al., 1998). Os textos A e B usam as divisões silábicas do catálogo. Para outros textos, o navegador estima as sílabas e o resultado pode divergir do CECI.
   codeHighlightPt: >-
     No código oficial (`basic_counts.py:73-74`), a constante original do inglês (206,835) foi elevada em 42 pontos para 248,835 (Martins et al., 1996) porque palavras em português possuem, em média, mais sílabas do que em inglês.
 
@@ -169,7 +169,7 @@ relations:
     rationalePt: "Flesch enxerga apenas sílabas; simple_word_ratio consulta o dicionário de Biderman para capturar vocabulário técnico curto."
   - targetMetricId: concretude_mean
     type: complements
-    rationalePt: "Duas palavras de 3 sílabas ('cadeira' vs. 'entropia') pesam igualmente no Flesch, mas divergem radicalmente em concretude psicolinguística."
+    rationalePt: "O CECI separa 'cadeira' em 3 sílabas e 'entropia' em 4. A diferença de concretude não entra diretamente na fórmula de Flesch."
   - targetMetricId: dep_distance
     type: contrasts-with
     rationalePt: "ASL conta apenas quantas palavras há na sentença; dep_distance revela como essas palavras se encaixam sintaticamente."

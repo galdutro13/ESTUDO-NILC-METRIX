@@ -92,7 +92,7 @@ export const DEPENDENCY_LABEL: Record<string, string> = {
   'constituency-parser': 'Parser de Constituência (LX-Parser)',
   'psycholinguistic-lexicon': 'Repositório Psicolinguístico (26.874 lemas)',
   'connective-lexicon': 'Lista de Conectivos (PostgreSQL)',
-  'lsa-embeddings': 'Espaço Vetorial LSA (120M tokens)',
+  'lsa-embeddings': 'Espaço Vetorial LSA (BrWaC, 300 dimensões)',
   'simple-words-lexicon': 'Lista de Palavras Simples (Biderman)',
   'brwac-frequency-lexicon': 'Léxico de Frequência BrWaC (2,69 bi tokens)',
   'tep-thesaurus': 'TeP 2.0 (Thesaurus Eletrônico do Português)',

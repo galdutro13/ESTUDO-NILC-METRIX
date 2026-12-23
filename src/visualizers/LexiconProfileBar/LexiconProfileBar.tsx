@@ -219,7 +219,7 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
             >
               {idx === 0
                 ? 'Texto A (Cotidiano · 8,53 sentidos!)'
-                : 'Texto B (Laudo técnico · 1,58 sentidos!)'}
+                : 'Texto B (Laudo técnico · 1,36 sentidos!)'}
             </button>
           ))}
         </div>
@@ -260,10 +260,10 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
         </div>
         <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
           <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
-            Palavras cobertas / OOV no TeP
+            Ocorrências com lema (incluindo OOV no TeP)
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
-            {current.coveredWords} / {current.oovWords} OOV
+            {current.coveredWords + current.oovWords} ({current.oovWords} OOV)
           </div>
         </div>
       </div>
@@ -290,15 +290,14 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
                 </span>
               );
             }
-            const isOov = tok.lexiconScore === null || tok.lexiconScore === undefined;
-            if (isOov) {
+            if (tok.lemma == null || !tok.lexiconScore) {
               return (
                 <span
                   key={tok.id}
                   className="inline-flex flex-col items-center rounded-lg border border-dashed border-slate-400 bg-slate-100 px-2.5 py-1 text-sm text-slate-600"
                 >
                   <span>{tok.text}</span>
-                  <span className="font-code text-[10px]">OOV TeP</span>
+                  <span className="font-code text-[10px]">{tok.lemma == null ? 'Sem lema · excluída' : 'OOV TeP · 0 sentidos'}</span>
                 </span>
               );
             }
@@ -614,7 +613,7 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
         </div>
         <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
           <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
-            Palavras OOV zerando sentenças
+            {excludeOov ? 'Palavras OOV excluídas' : 'Palavras OOV zerando sentenças'}
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
             {current.oovWords} OOV
@@ -859,7 +858,7 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
         </div>
         <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
           <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
-            Termos OOV ignorados
+            {applyOovImputation ? 'Termos OOV imputados' : 'Termos OOV ignorados'}
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
             {officialProfile.oovWords}

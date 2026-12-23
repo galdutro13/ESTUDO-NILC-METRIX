@@ -41,7 +41,7 @@ intuition:
 
     Quando estudada em par dialético com **`concretude_mean`**, `idade_aquisicao_mean` revela uma **dupla dissociação clássica**:
     - Palavras como *fada*, *bruxa*, *sonho*, *medo* e *mentira* são **altamente abstratas** (baixa concretude), mas aprendidas muito cedo na infância (AoA baixa, faixas 2–3).
-    - Palavras como *bisturi*, *pipeta*, *centrífuga*, *válvula* e *estetoscópio* designam objetos físicos tangíveis (**altíssima concretude**), porém só entram no vocabulário no ensino médio ou na universidade (AoA alta, faixas 5–7)!
+    - Palavras como *bisturi*, *pipeta*, *centrífuga*, *válvula* e *estetoscópio* designam objetos físicos tangíveis (**altíssima concretude**), mas podem ter aquisição relativamente tardia (faixas 5–7, a partir de 9 anos).
 
     A atenção metodológica no NILC-Metrix é dupla: primeiro, sua escala tem **direção invertida** em relação a `concretude_mean` (quanto *maior* a AoA, *mais complexo* o texto); segundo, como exclui palavras OOV do denominador (`guten.py:1706-1711`), termos ultratécnicos ausentes do léxico de 26.874 entradas somem silenciosamente da média — exatamente o oposto do que `cw_freq_brwac` faz!
   cognitiveMechanismPt: >-
@@ -54,7 +54,7 @@ intuition:
       meaningPt: "Faixa intermediária típica de narrativas gerais e divulgação acessível (ex.: `macacos_rapel` = 4,17; `pau_brasil` = 4,47; `alienista_enredo` = 4,52)."
       tone: mid
     - rangeLabel: "> 4,8"
-      meaningPt: "Vocabulário de aquisição tardia (adolescência/universidade; ex.: `trump_guantanamo` = 5,34; `bone_uniforme` = 5,36; `nobel_circadiano` = 5,49)."
+      meaningPt: "Vocabulário de aquisição relativamente tardia (ex.: `trump_guantanamo` = 5,34; `bone_uniforme` = 5,36; `nobel_circadiano` = 5,49)."
       tone: high
 
 formalDefinition:

@@ -81,7 +81,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Relato de expedição de pesquisa de campo"
   controlNotePt: >-
-    Os dois relatos descrevem a mesma coleta de campo em 28 palavras: o Texto A narra em 3ª pessoa explícita (*eles, ela, ele*), enquanto o Texto B usa 1ª pessoa explícita (*eu, nós*) alternada com um pronome de 3ª pessoa (*eles*), gerando contraste nítido (`0,00` vs. `0,75`). No laboratório, testaremos também o relato real em 1ª pessoa com sujeito oculto (*pro-drop*) e *"a gente"*!
+    Os dois relatos descrevem a mesma coleta de campo em 25 palavras cada: o Texto A narra em 3ª pessoa explícita (*eles, ela, ele*), enquanto o Texto B usa 1ª pessoa explícita (*eu, nós*) alternada com um pronome de 3ª pessoa (*eles*), gerando contraste nítido (`0,00` vs. `0,75`). No laboratório, testaremos também o relato real em 1ª pessoa com sujeito oculto (*pro-drop*) e *"a gente"*!
   samples:
     - id: low
       labelPt: "Texto A — Narrativa em 3ª pessoa explícita (0,00)"
@@ -184,7 +184,7 @@ visualization:
       labelPt: "Contabilizar 'a gente' e verbos flexionados na 1ª pessoa"
       kind: toggle
       defaultValue: false
-      pedagogicalPromptPt: "Veja a métrica saltar de 0,000 para 0,857 ao corrigir o ponto cego do português brasileiro!"
+      pedagogicalPromptPt: "Veja a métrica saltar de 0,000 para 0,750 ao corrigir o ponto cego do português brasileiro!"
   guidedExperimentPt: >-
     Ative **"Testar relato em 1ª pessoa com sujeito oculto e 'a gente'"**: o trecho *"Cheguei cedo ao acampamento, anotei os dados e a gente enviou tudo enquanto eles dormiam"* está claramente em 1ª pessoa, mas `first_person_pronouns` devolve **`0,000`** (`0/1`)! Em seguida, ative a correção morfológica para ver quantos marcadores de 1ª pessoa o algoritmo deixou passar.
 
@@ -197,7 +197,7 @@ practicalImplications:
     - kind: parser-limitation
       titlePt: "Cegueira total ao sujeito nulo (*pro-drop*) do português"
       explanationMarkdownPt: >-
-        No próprio Teste 1 da docstring oficial (`aic.py:114-132`), um relato pessoal com **9 verbos na 1ª pessoa** (*estou, somos, viajamos, temos, evitamos, fazemos*) e **3 possessivos** (*meu, minha, nosso*) obteve `0,0` por omitir o pronome sujeito!
+        No próprio Teste 1 da docstring oficial (`aic.py:114-132`), um relato pessoal com **9 verbos na 1ª pessoa** (*estou, somos, viajamos, temos, evitamos, fazemos*) e **4 possessivos** (*meu, minha, nosso, nossa*) obteve `0,0` por omitir o pronome sujeito!
     - kind: genre-sensitivity
       titlePt: "Invisibilidade de 'a gente' na fala brasileira"
       explanationMarkdownPt: >-

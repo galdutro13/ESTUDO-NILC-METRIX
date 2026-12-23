@@ -36,7 +36,7 @@ intuition:
   oneLinerPt: >-
     Mede quantas palavras, em média, compõem os sintagmas nominais de alto nível (NPs) em cada sentença, capturando o grau de expansão nominal e empacotamento de modificadores.
   bodyMarkdownPt: >-
-    Compare *"O remédio funcionou"* (sintagma nominal de 2 palavras: `[O remédio]`) com *"O novo composto farmacêutico desenvolvido pela equipe universitária para doenças autoimunes raras funcionou"* (um único sintagma nominal de **13 palavras** ocupando o sujeito!). A expansão pesada de sintagmas nominais — empilhando adjetivos, sintagmas preposicionais, apostos e orações relativas dentro de um único bloco nominal — é uma marca clássica da prosa científica, jornalística e administrativa.
+    Compare *"O remédio funcionou"* (sintagma nominal de 2 palavras: `[O remédio]`) com *"O novo composto farmacêutico desenvolvido pela equipe universitária para doenças autoimunes raras funcionou"* (um único sintagma nominal de **12 palavras** ocupando o sujeito!). A expansão pesada de sintagmas nominais — empilhando adjetivos, sintagmas preposicionais, apostos e orações relativas dentro de um único bloco nominal — é uma marca clássica da prosa científica, jornalística e administrativa.
 
     Diferente de métricas antigas que contavam NPs aninhados em duplicidade (como a comentada `np_ratio` em `constituents.py`), `mean_noun_phrase` no NILC-Metrix extrai **apenas os NPs de topo (*top-level NPs*)** da árvore de constituintes do `LX-Parser`, evita contar sub-sintagmas internos duas vezes e calcula a média por sentença.
   cognitiveMechanismPt: >-
@@ -85,7 +85,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Descoberta e aprovação de novos medicamentos"
   controlNotePt: >-
-    Os dois trechos tratam da mesma aprovação farmacêutica em 2 sentenças: o Texto A emprega sintagmas nominais breves de 1 a 2 palavras, enquanto o Texto B empacota modificadores preposicionais, adjetivos e relativas dentro de longos NPs de topo (até 11 palavras).
+    Os dois trechos tratam da mesma aprovação farmacêutica em 2 sentenças: o Texto A emprega sintagmas nominais breves de 1 a 2 palavras, enquanto o Texto B empacota modificadores preposicionais e adjetivos dentro de longos NPs de topo (até 11 palavras).
   samples:
     - id: low
       labelPt: "Texto A — Sintagmas nominais breves (Média 2,00)"
@@ -158,14 +158,14 @@ visualization:
       labelPt: "Simular erro real do LX-Parser (caso 'Jeffrey C. Hall' de guten.py)"
       kind: toggle
       defaultValue: false
-      pedagogicalPromptPt: "Na própria docstring oficial (`nobel_circadiano`), quebrar a abreviação 'C.' e rotular 'Ao' como NP derrubou mean_noun_phrase de 10,80 para 7,39!"
+      pedagogicalPromptPt: "Compare a recontagem dos sintagmas transcritos em `guten.py` para três e quatro sentenças com o resultado oficial de `nobel_circadiano`."
     - id: showGlobalMeanDiff
       labelPt: "Destacar diferença: Média das médias por sentença vs. Média global"
       kind: toggle
       defaultValue: true
       pedagogicalPromptPt: "Mostra como sentenças com poucos NPs pesam tanto quanto sentenças com muitos NPs."
   guidedExperimentPt: >-
-    Compare os blocos `[NP]` do Texto A e do Texto B e depois ative **"Simular erro real do LX-Parser (caso `Jeffrey C. Hall`)"**: observe exatamente o bug documentado pelos autores em `guten.py:5425-5462`, onde uma falsa quebra de sentença em uma inicial de nome derrubou o valor obtido em mais de 3 pontos!
+    Compare os blocos `[NP]` do Texto A e do Texto B e depois ative **"Simular erro real do LX-Parser (caso `Jeffrey C. Hall`)"**: observe como a quebra de sentença em uma inicial de nome altera a média das médias.
 
 practicalImplications:
   useCasesPt:
@@ -176,7 +176,7 @@ practicalImplications:
     - kind: parser-limitation
       titlePt: "Erros de anexo do LX-Parser fundem ou fragmentam NPs de topo"
       explanationMarkdownPt: >-
-        Se o `LX-Parser` acopla erroneamente um sintagma preposicional ou uma oração relativa inteira dentro de um NP, um único erro cria um NP artificial de 25–34 palavras (veja `nobel_circadiano` nos *goldens*: `max_noun_phrase = 34`!). Inversamente, quebras falsas de abreviações reduzem o escore de `10,80` para `7,39`.
+        Se o `LX-Parser` acopla erroneamente um sintagma preposicional ou uma oração relativa inteira dentro de um NP, um único erro cria um NP artificial de 25–34 palavras (veja `nobel_circadiano` nos *goldens*: `max_noun_phrase = 34`!). No mesmo exemplo, a recontagem das palavras nos nove NPs transcritos para três sentenças resulta em `10,17`. O resultado oficial do parser com quatro sentenças é `7,39583`.
     - kind: length-bias
       titlePt: "Média das médias por sentença diverge da média global"
       explanationMarkdownPt: >-

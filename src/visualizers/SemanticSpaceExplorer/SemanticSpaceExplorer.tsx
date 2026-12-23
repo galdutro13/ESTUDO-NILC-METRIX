@@ -366,7 +366,7 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
         </div>
         <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
           <div className="text-xs uppercase tracking-wide text-[#4E5460]">
-            Ângulo vetorial θ
+            Ângulo θ dos vetores em 4D
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
             {formatPtNumber(angleDeg, 1)}°
@@ -456,7 +456,7 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
         {/* Plano vetorial 2D */}
         <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-6 flex flex-col justify-between">
           <div className="text-xs font-semibold text-[#181A1F]">
-            Projeção 2D dos vetores de sentença (círculo unitário)
+            Projeção 2D ilustrativa (os ângulos podem diferir dos calculados em 4D)
           </div>
 
           <svg viewBox="0 0 270 270" className="mx-auto my-2 w-full max-w-[280px] h-auto">

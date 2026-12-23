@@ -27,7 +27,7 @@ audit:
     oracleSource: nilcmetrix-palavras-doc
     validatedAt: "2026-12-23"
     discrepancyNotePt: >-
-      **Nota de reprodutibilidade (PALAVRAS)**: das 200 métricas documentadas no NILC-Metrix, 46 (incluindo `verbal_time_moods_diversity`, em `guten_palavras.py`) dependem do parser proprietário **PALAVRAS** (`rp.palavras_flat(t)`). Por isso, esta métrica **não consta nos 12 *golden snapshots* da suíte open-source (154 métricas)**; o exemplo contrastante B reproduz a estrutura exata do teste oficial auditado na docstring de `guten_palavras.py:3341-3349` (escore oficial: `6` de `10`).
+      **Nota de reprodutibilidade (PALAVRAS)**: das 200 métricas documentadas no NILC-Metrix, 48 (incluindo `verbal_time_moods_diversity`, em `guten_palavras.py`) dependem do parser proprietário **PALAVRAS** (`rp.palavras_flat(t)`). Por isso, esta métrica **não consta nos 12 *golden snapshots* da suíte open-source (152 métricas)**; o exemplo contrastante B reproduz a estrutura exata do teste oficial auditado na docstring de `guten_palavras.py:3341-3349` (escore oficial: `6` de `10`).
   codeHighlightPt: >-
     Em `guten_palavras.py:3357-3405`, o código aplica 10 regexes sobre a saída textual do PALAVRAS (`V.*PR.*IND`, `V.*IMPF.*IND`, `V.*PS.*IND`, `V.*MQP.*IND`, `V.*FUT.*IND`, `V.*COND`, `V.*PR.*SUBJ`, `V.*IMPF.*SUBJ`, `V.*FUT.*SUBJ`, `V.*IMP `) e retorna `sum([1 for i in tenses if i > 0])` — um inteiro binário de 0 a 10!
 
@@ -189,7 +189,7 @@ practicalImplications:
     - kind: parser-limitation
       titlePt: "Dependência exclusiva do parser proprietário PALAVRAS (0/12 goldens open-source)"
       explanationMarkdownPt: >-
-        Como `guten_palavras.py` exige `rp.palavras_flat(t)`, a métrica não pode ser executada na imagem Docker open-source padrão do NILC-Metrix (`run-nilcmetrix-min.sh`, 154 métricas) sem licença/instalação separada do PALAVRAS — limitando sua reprodutibilidade em pipelines modernos.
+        Como `guten_palavras.py` exige `rp.palavras_flat(t)`, a métrica não pode ser executada na imagem Docker open-source padrão do NILC-Metrix (`run-nilcmetrix-min.sh`, 152 métricas) sem licença/instalação separada do PALAVRAS — limitando sua reprodutibilidade em pipelines modernos.
     - kind: length-bias
       titlePt: "Contagem binária sem normalização por comprimento do texto"
       explanationMarkdownPt: >-

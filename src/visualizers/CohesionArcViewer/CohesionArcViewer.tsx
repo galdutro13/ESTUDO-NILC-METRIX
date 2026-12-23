@@ -11,10 +11,11 @@ interface CohesionArcViewerProps {
   metric: MetricRecord;
 }
 
-const SYNONYM_REPLACEMENTS: Record<number, Record<string, string>> = {
-  1: { represa: 'manancial', água: 'líquido' },
-  2: { estação: 'planta', água: 'recurso' },
-  3: { técnicos: 'analistas', água: 'suprimento' },
+// IDs do Texto A. Os determinantes acompanham o gênero de cada substituto.
+const SYNONYM_REPLACEMENTS: Record<number, string> = {
+  6: 'O', 7: 'líquido', 8: 'do', 9: 'manancial',
+  16: 'planta', 19: 'o', 20: 'recurso',
+  28: 'analistas', 30: 'o', 31: 'suprimento',
 };
 
 const LEMMA_COLORS: Record<string, string> = {
@@ -94,7 +95,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
                 matchBy === 'lemma' ? 'bg-[#0F766E] text-white' : 'text-[#4E5460]'
               }`}
             >
-              Lema DELAF (adj_stem_ovl)
+              Lema DELAF ({scopeMode === 'all' ? 'stem_ovl' : 'adj_stem_ovl'})
             </button>
             <button
               type="button"
@@ -133,7 +134,9 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
-            {matchBy === 'lemma' ? 'adj_stem_ovl (lemas DELAF)' : 'Apenas forma exata'}
+            {matchBy === 'lemma'
+              ? `${scopeMode === 'all' ? 'stem_ovl' : 'adj_stem_ovl'} (lemas DELAF)`
+              : 'Apenas forma exata'}
           </div>
           <div className="mt-1 font-code text-2xl font-bold">
             {formatPtNumber(current.score, 3)}
@@ -266,7 +269,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               ? 'Sem lematizar, "médica/médicos", "paciente/pacientes" e "exames/exame" ficam invisíveis (0,000).'
               : sampleIdx === 1
                 ? 'Mesmo com lematizador DELAF, sinônimos ("doutora" ↔ "especialistas") ainda zeram a métrica.'
-                : 'O lematizador DELAF (sem POS) recupera os 3 elos flexionados em 2 pares adjacentes (1,500).'}
+                : `O lematizador DELAF (sem POS) recupera ${current.matches} elos flexionados em ${current.pairs} pares ${scopeMode === 'all' ? 'possíveis' : 'adjacentes'} (${formatPtNumber(current.score, 3)}).`}
           </p>
         </div>
       </div>
@@ -291,11 +294,10 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
   const effectiveSentences: SentenceAnnotation[] = useMemo(() => {
     return sample.annotations.sentences.map((sent) => {
       if (sampleIdx === 0 && replaceWithSynonyms) {
-        const repMap = SYNONYM_REPLACEMENTS[sent.index] ?? {};
         return {
           ...sent,
           tokens: sent.tokens.map((tok) => {
-            const replacement = repMap[tok.text.toLowerCase()];
+            const replacement = SYNONYM_REPLACEMENTS[tok.id];
             return replacement ? { ...tok, text: replacement } : tok;
           }),
         };

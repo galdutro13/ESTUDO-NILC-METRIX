@@ -602,7 +602,7 @@ const NOBEL_EXPECTED_NPS = [
       { text: 'os anos 1970', size: 3 },
       { text: 'genes ligados ao ritmo biológico, como o timeless (TIM) e o period (PER)', size: 13 },
       { text: 'eles', size: 1 },
-      { text: 'pioneiros em estabelecer conexões diretas entre DNA e comportamento', size: 8 },
+      { text: 'pioneiros em estabelecer conexões diretas entre DNA e comportamento', size: 9 },
     ],
   },
 ];
@@ -613,7 +613,7 @@ const NOBEL_LXPARSER_BROKEN_NPS = [
     nps: [
       { text: 'Três geneticistas norte-americanos', size: 3 },
       { text: 'o Nobel', size: 2 },
-      { text: 'o mecanismo por trás do ciclo circadiano... temperatura corporal', size: 34 },
+      NOBEL_EXPECTED_NPS[0].nps[2],
     ],
   },
   {
@@ -623,7 +623,7 @@ const NOBEL_LXPARSER_BROKEN_NPS = [
   {
     sentLabel: 'S3 fragmentada!',
     nps: [
-      { text: 'Hall, de 72 anos, Michael Rosbash, de 73, e Michael W. Young, de', size: 12 },
+      { text: 'Hall, de 72 anos, Michael Rosbash, de 73, e Michael W. Young, de', size: 13 },
       { text: '68', size: 1 },
       { text: 'o prêmio de Medicina ou Fisiologia', size: 6 },
     ],
@@ -632,12 +632,23 @@ const NOBEL_LXPARSER_BROKEN_NPS = [
     sentLabel: 'S4 com "Ao" = NP!',
     nps: [
       { text: 'Ao (falso NP!)', size: 1 },
-      { text: 'a partir dos anos 1970, genes ligados... period (PER)', size: 23 },
+      { text: 'a partir dos anos 1970, genes ligados ao ritmo biológico, como o timeless (TIM) e o period (PER)', size: 18 },
       { text: 'eles', size: 1 },
-      { text: 'pioneiros em estabelecer conexões diretas entre DNA e comportamento', size: 8 },
+      { text: 'pioneiros em estabelecer conexões diretas entre DNA e comportamento', size: 9 },
     ],
   },
 ];
+
+// A transcrição de guten.py contém palavras. O golden conta folhas da árvore do parser.
+function countNobelNps(groups: typeof NOBEL_EXPECTED_NPS) {
+  const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+  const sentMeans = groups.map((g) => mean(g.nps.map((n) => n.size)));
+  const sizes = groups.flatMap((g) => g.nps.map((n) => n.size));
+  return { groups, sentMeans, meanOfMeans: mean(sentMeans), globalMean: mean(sizes), maxNp: Math.max(...sizes) };
+}
+
+const nobelStats = countNobelNps(NOBEL_LXPARSER_BROKEN_NPS);
+const nobelExpected = countNobelNps(NOBEL_EXPECTED_NPS);
 
 const NP_PALETTE = [
   'bg-blue-50 border-blue-300 text-blue-950',
@@ -656,16 +667,7 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
     [sample]
   );
 
-  const nobelStats = useMemo(() => {
-    const groups = simulateParserSplit ? NOBEL_LXPARSER_BROKEN_NPS : NOBEL_EXPECTED_NPS;
-    const sentMeans = groups.map(
-      (g) => g.nps.reduce((a, n) => a + n.size, 0) / g.nps.length
-    );
-    const meanOfMeans = sentMeans.reduce((a, b) => a + b, 0) / sentMeans.length;
-    const allSizes = groups.flatMap((g) => g.nps.map((n) => n.size));
-    const globalMean = allSizes.reduce((a, b) => a + b, 0) / allSizes.length;
-    return { groups, sentMeans, meanOfMeans, globalMean, maxNp: Math.max(...allSizes) };
-  }, [simulateParserSplit]);
+  const nobelGolden = metric.officialBenchmarks.find((b) => b.id === 'nobel_circadiano');
 
   return (
     <div className="space-y-5">
@@ -707,12 +709,14 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-rose-300 bg-rose-950 p-3.5 text-white">
               <div className="text-xs uppercase tracking-wide text-rose-200">
-                Obtido pelo LX-Parser (4 sent.)
+                Recontagem dos NPs transcritos (4 sent.)
               </div>
               <div className="mt-1 font-code text-2xl font-bold">
                 {formatPtNumber(nobelStats.meanOfMeans, 2)}
               </div>
-              <div className="text-[11px] text-rose-200">Esperado humano (3 sent.): 10,80</div>
+              <div className="text-[11px] text-rose-200">
+                Recontagem humana (3 sent.): {formatPtNumber(nobelExpected.meanOfMeans, 2)}
+              </div>
             </div>
             <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
               <div className="text-xs uppercase tracking-wide text-[#4E5460]">
@@ -734,6 +738,13 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
           </div>
 
           <div className="space-y-2.5">
+            {nobelGolden && (
+              <p className="text-xs text-[#4E5460]">
+                Obtido pelo LX-Parser (4 sent.): <strong>{formatPtNumber(nobelGolden.officialValue, 5)}</strong>.
+                O resultado oficial usa as folhas das árvores. Os cálculos desta simulação usam
+                as palavras dos sintagmas transcritos em <code>guten.py</code>.
+              </p>
+            )}
             {nobelStats.groups.map((g, gi) => (
               <div key={gi} className="rounded-xl border border-[#E4DEC9] bg-white p-3.5">
                 <div className="mb-2 flex items-center justify-between text-xs">

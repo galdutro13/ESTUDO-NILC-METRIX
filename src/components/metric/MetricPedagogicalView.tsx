@@ -409,9 +409,9 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-amber-950">
-              Das 200 métricas do NILC-Metrix, 46 exigem o parser proprietário{' '}
+              Das 200 métricas do NILC-Metrix, 48 exigem o parser proprietário{' '}
               <strong>PALAVRAS</strong> e por isso não constam nos arquivos{' '}
-              <code className="font-code">tests/goldens/*.json</code> da suíte open-source (154
+              <code className="font-code">tests/goldens/*.json</code> da suíte open-source (152
               métricas). A validação desta ficha utiliza diretamente a especificação algorítmica e
               o teste oficial auditado na docstring de{' '}
               <code className="font-code">

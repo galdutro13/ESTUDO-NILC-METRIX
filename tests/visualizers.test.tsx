@@ -16,6 +16,12 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
   it('reage à armadilha do jargão curto no FormulaLab de Flesch', () => {
     const flesch = getMetricById('flesch')!;
     render(<VisualizerRegistry metric={flesch} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar Texto A' }));
+    expect(screen.getByText('71')).toBeInTheDocument();
+    expect(screen.getAllByText('88,52').length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar Texto B' }));
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getAllByText('-100,90').length).toBeGreaterThanOrEqual(2);
     const trapBtn = screen.getByRole('button', { name: /Armadilha: Jargão curto/i });
     fireEvent.click(trapBtn);
     expect(screen.getByDisplayValue(/O réu tem dolo/i)).toBeInTheDocument();
@@ -36,11 +42,13 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     const coh = getMetricById('adj_arg_ovl')!;
     render(<VisualizerRegistry metric={coh} />);
     expect(screen.getByText('1,667')).toBeInTheDocument();
+    expect(screen.getByText(/Argumentos .*: 5/)).toBeInTheDocument();
     const toggle = screen.getByRole('checkbox', {
       name: /Simular substituição por sinônimos/i,
     });
     fireEvent.click(toggle);
     expect(screen.getByText('0,000')).toBeInTheDocument();
+    expect(screen.getByText('líquido').parentElement?.textContent).toContain('Olíquidodomanancial');
   });
 
   it('recalcula concretude_mean ao imputar OOV no LexiconProfileBar', () => {
@@ -51,7 +59,22 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
       name: /Incluir palavras OOV imputadas/i,
     });
     fireEvent.click(toggle);
-    expect(screen.queryByText('2,892')).not.toBeInTheDocument();
+    expect(screen.getByText('2,722')).toBeInTheDocument();
+    expect(screen.getByText('Termos OOV imputados')).toBeInTheDocument();
+  });
+
+  it('conta outra vez como um conectivo e duas palavras na varredura', () => {
+    const metric = getMetricById('tmp_pos_conn_ratio')!;
+    const sample = metric.contrastingExamples.samples[1];
+    expect(sample.oracleScore).toBeCloseTo(5 / 31, 5);
+    render(<VisualizerRegistry metric={metric} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Texto B' }));
+    expect(screen.getByText('0,161')).toBeInTheDocument();
+    const cursor = screen.getByRole('slider');
+    fireEvent.change(cursor, { target: { value: '17' } });
+    expect(screen.getByText('0,118')).toBeInTheDocument();
+    fireEvent.change(cursor, { target: { value: '18' } });
+    expect(screen.getByText('0,167')).toBeInTheDocument();
   });
 
   it('testa armadilhas interativas da Onda 1 (pro-drop, OOV=0 no BrWaC, verbos leves TeP, PALAVRAS e LX-Parser)', () => {
@@ -86,6 +109,9 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     const r4 = render(<VisualizerRegistry metric={mnp} />);
     fireEvent.click(screen.getByRole('checkbox', { name: /Jeffrey C\. Hall/i }));
     expect(screen.getByText(/Obtido pelo LX-Parser/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recontagem humana .*10,17/)).toBeInTheDocument();
+    expect(screen.getByText('7,39583')).toBeInTheDocument();
+    expect(screen.getByText('7,23')).toBeInTheDocument();
     r4.unmount();
 
     // 5. verbal_time_moods_diversity tempo composto apaga slot MQP_IND (6/10 -> 5/10)
@@ -101,6 +127,8 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     // 1. honore: salto descontínuo em menino_colou (divisor=0.1)
     const hon = getMetricById('honore')!;
     const h1 = render(<VisualizerRegistry metric={hon} />);
+    fireEvent.click(screen.getByRole('button', { name: /10\/11 hapax/i }));
+    expect(screen.getByText('1.187,10')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Golden menino_colou/i }));
     expect(screen.getByText(/1\.079,18/)).toBeInTheDocument();
     h1.unmount();
@@ -125,6 +153,9 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     const st = getMetricById('adj_stem_ovl')!;
     const h4 = render(<VisualizerRegistry metric={st} />);
     expect(screen.getAllByText('1,500').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Todos' }));
+    expect(screen.getByText('stem_ovl (lemas DELAF)')).toBeInTheDocument();
+    expect(screen.getByText(/3 pares possíveis \(1,000\)/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Forma exata/i }));
     expect(screen.getAllByText('0,000').length).toBeGreaterThan(0);
     h4.unmount();
@@ -159,6 +190,7 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     expect(screen.getAllByText('0,733').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('checkbox', { name: /Excluir OOV antes de calcular min/i }));
     expect(screen.getAllByText('3,333').length).toBeGreaterThan(0);
+    expect(screen.getByText('Palavras OOV excluídas')).toBeInTheDocument();
     h8.unmount();
   });
 });

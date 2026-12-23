@@ -52,7 +52,7 @@ intuition:
       meaningPt: "Gargalo lexical moderado, típico de textos jornalísticos e divulgação com terminologia pontual (ex.: `cartomante_enredo` = 1,825; `macacos_rapel` = 2,263)."
       tone: mid
     - rangeLabel: "min Zipf > 2,5"
-      meaningPt: "Vocabulário consistentemente familiar em todas as sentenças, sem termos obscuros nem OOV (ex.: `menino_colou` = 2,842; `dialogo_travessao` = 3,006; `pau_brasil_urbano` = 3,010)."
+      meaningPt: "Média elevada dos mínimos sentenciais, ainda compatível com OOV em algumas sentenças (ex.: `menino_colou` = 2,842; `dialogo_travessao` = 3,006; `pau_brasil_urbano` = 3,010)."
       tone: low
 
 formalDefinition:
@@ -84,7 +84,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Mesma média lexical (cw_freq_brwac parecida), mas gargalo raro em cada sentença"
   controlNotePt: >-
-    Os dois textos descrevem a conservação de árvores nativas em 3 sentenças curtas com vocabulário-base muito parecido. No Texto A, nenhuma palavra cai abaixo de Zipf `3,4` (`min_cw_freq_brwac = 3,733`). No Texto B, apenas **um termo técnico/OOV por sentença** (`Paubrasilia`, `fitogeográfico`, `polinizadores`) é inserido: a média geral `cw_freq_brwac` cai apenas moderadamente, mas `min_cw_freq_brwac` despenca para `0,733`!
+    Os dois textos descrevem a conservação de árvores nativas em 3 sentenças curtas com vocabulário-base muito parecido. No Texto A, nenhuma palavra cai abaixo de Zipf `3,4` (`min_cw_freq_brwac = 3,733`). No Texto B, apenas **um termo técnico/OOV por sentença** (`Paubrasilia`, `táxons`, `polinizadores`) é inserido: a média geral `cw_freq_brwac` cai apenas moderadamente, mas `min_cw_freq_brwac` despenca para `0,733`!
   samples:
     - id: low
       labelPt: "Texto A — Sem gargalos lexicais (min_cw_freq_brwac = 3,733)"
@@ -126,7 +126,7 @@ contrastingExamples:
       labelPt: "Texto B — 1 gargalo raro/OOV por sentença (min_cw_freq_brwac = 0,733!)"
       domainPt: "Divulgação botânica com gargalos técnicos"
       rawText: "Paubrasilia cresce bem na floresta úmida. O projeto protege táxons raros na costa. Escolas plantam mudas para polinizadores no parque."
-      deltaNotePt: "Apenas 3 palavras mudaram ('Paubrasilia' OOV → 0,0; 'táxons' OOV → 0,0; 'polinizadores' Zipf 2,2): a média cw_freq_brwac ainda fica em 3,76, mas min_cw_freq_brwac despenca para (0 + 0 + 2,2)/3 = 0,733!"
+      deltaNotePt: "Três termos determinam os mínimos ('Paubrasilia' OOV → 0,0; 'táxons' OOV → 0,0; 'polinizadores' Zipf 2,2): a média cw_freq_brwac ainda fica em 3,76, mas min_cw_freq_brwac despenca para (0 + 0 + 2,2)/3 = 0,733!"
       annotations:
         sentences:
           - index: 0
