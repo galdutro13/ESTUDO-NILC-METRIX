@@ -86,17 +86,17 @@ const RARE_INFLECTION_MAP: Record<string, string> = {
 };
 
 const CONN_STYLE: Record<string, { label: string; badge: string }> = {
-  'conn-pos': { label: 'Aditivo +', badge: 'bg-teal-100 text-teal-900 border-teal-300' },
+  'conn-pos': { label: 'Aditivo +', badge: 'bg-teal-100 dark:bg-teal-900/65 text-teal-900 dark:text-teal-100 border-teal-300 dark:border-teal-700' },
   'conn-neg': {
     label: 'Adversativo / Concessivo −',
-    badge: 'bg-rose-100 text-rose-900 border-rose-300',
+    badge: 'bg-rose-100 dark:bg-rose-900/65 text-rose-900 dark:text-rose-100 border-rose-300 dark:border-rose-700',
   },
-  'conn-cau': { label: 'Causal', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
-  'conn-log': { label: 'Lógico / Conclusivo', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-  'conn-tmp': { label: 'Temporal +', badge: 'bg-violet-100 text-violet-900 border-violet-300' },
+  'conn-cau': { label: 'Causal', badge: 'bg-amber-100 dark:bg-amber-900/65 text-amber-900 dark:text-amber-100 border-amber-300 dark:border-amber-700' },
+  'conn-log': { label: 'Lógico / Conclusivo', badge: 'bg-indigo-100 dark:bg-indigo-900/65 text-indigo-900 dark:text-indigo-100 border-indigo-300 dark:border-indigo-700' },
+  'conn-tmp': { label: 'Temporal +', badge: 'bg-violet-100 dark:bg-violet-900/65 text-violet-900 dark:text-violet-100 border-violet-300 dark:border-violet-700' },
   'conn-trap': {
     label: 'Falso positivo (ignore_pos)',
-    badge: 'bg-rose-50 text-rose-900 border-rose-400 border-dashed',
+    badge: 'bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-100 border-rose-400 dark:border-rose-600 border-dashed',
   },
 };
 
@@ -122,7 +122,7 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -131,8 +131,8 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -143,21 +143,21 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-amber-300 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/55 px-3 py-1.5 text-xs font-medium text-amber-950 dark:text-amber-100">
             <input
               type="checkbox"
               checked={ignorePos}
               onChange={(e) => setIgnorePos(e.target.checked)}
-              className="h-4 w-4 accent-amber-700"
+              className="h-4 w-4 accent-amber-700 dark:accent-atlas-amber"
             />
             <span>Simular ignore_pos=True (como conn_ratio)</span>
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100">
             <input
               type="checkbox"
               checked={fixTagsetBugs}
               onChange={(e) => setFixTagsetBugs(e.target.checked)}
-              className="h-4 w-4 accent-teal-700"
+              className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
             />
             <span>Corrigir bugs de macmorpho.py (PROAJD e locuções KS)</span>
           </label>
@@ -165,7 +165,7 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             logic_operators ({current.count} / {current.totalWords})
           </div>
@@ -178,41 +178,41 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Falsos positivos evitados por POS
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-teal">
             {ignorePos ? 0 : current.posFiltered}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             {current.posFiltered === 0
               ? 'Sem “se” pronominal neste texto'
               : ignorePos ? 'ignore_pos=True incluiu “se” pronome' : 'ignore_pos=False filtra “se” pronome'}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Perdidos por bugs em macmorpho.py
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
             {current.bugMissed}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             {ignorePos ? 'Etiquetas ignoradas' : fixTagsetBugs ? 'Bugs corrigidos na simulação!' : 'PROAJD + locuções KS'}
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5460]">
-          <span className="font-semibold text-[#181A1F]">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
             Inspeção token a token (forma + etiqueta Mac-Morpho)
           </span>
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded bg-indigo-100 px-2 py-0.5 text-indigo-900">Operador lógico</span>
-            <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-900">Bug macmorpho.py</span>
-            <span className="rounded bg-teal-100 px-2 py-0.5 text-teal-900">Filtrado por POS</span>
+            <span className="rounded bg-indigo-100 dark:bg-indigo-900/65 px-2 py-0.5 text-indigo-900 dark:text-indigo-100">Operador lógico</span>
+            <span className="rounded bg-rose-100 dark:bg-rose-900/65 px-2 py-0.5 text-rose-900 dark:text-rose-100">Bug macmorpho.py</span>
+            <span className="rounded bg-teal-100 dark:bg-teal-900/65 px-2 py-0.5 text-teal-900 dark:text-teal-100">Filtrado por POS</span>
           </div>
         </div>
 
@@ -222,20 +222,20 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
             const isBug = tok.highlightTag === 'logic-op-bug-missed';
             const isPosFilt = tok.highlightTag === 'pos-filtered';
 
-            let cls = 'border-[#E4DEC9] bg-[#FAF8F4] text-[#343944]';
+            let cls = 'border-rule bg-paper text-ink-body';
             let badge = tok.pos ?? '';
             if (isOp) {
-              cls = 'border-indigo-400 bg-indigo-100 text-indigo-950 font-semibold';
+              cls = 'border-indigo-400 dark:border-indigo-600 bg-indigo-100 dark:bg-indigo-900/65 text-indigo-950 dark:text-indigo-100 font-semibold';
               badge = `${tok.pos} ✓`;
             } else if (isBug) {
               cls = ignorePos || fixTagsetBugs
-                ? 'border-teal-500 bg-teal-100 text-teal-950 font-semibold'
-                : 'border-dashed border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+                ? 'border-teal-500 bg-teal-100 dark:bg-teal-900/65 text-teal-950 dark:text-teal-100 font-semibold'
+                : 'border-dashed border-rose-500 bg-rose-50 dark:bg-rose-950/55 text-rose-950 dark:text-rose-100 font-semibold';
               badge = ignorePos ? '✓ por forma' : fixTagsetBugs ? `${tok.pos} ✓ corrigido` : `${tok.pos} ✗ BUG`;
             } else if (isPosFilt) {
               cls = ignorePos
-                ? 'border-dashed border-amber-500 bg-amber-100 text-amber-950 font-semibold'
-                : 'border-teal-400 bg-teal-50 text-teal-900';
+                ? 'border-dashed border-amber-500 bg-amber-100 dark:bg-amber-900/65 text-amber-950 dark:text-amber-100 font-semibold'
+                : 'border-teal-400 dark:border-teal-600 bg-teal-50 dark:bg-teal-950/55 text-teal-900 dark:text-teal-100';
               badge = ignorePos ? 'Falso positivo!' : `${tok.pos} filtrado ✓`;
             }
 
@@ -555,7 +555,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
   return (
     <div className="space-y-5">
       {/* Seletor de texto + controles de reprodução */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap items-center gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -571,8 +571,8 @@ function StandardTokenLens({ metric }: TokenLensProps) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 !isTrapActive && sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A' : 'Texto B'}
@@ -584,7 +584,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#181A1F] bg-white px-3 py-1.5 text-sm font-medium text-[#181A1F] hover:bg-[#F3EFE7]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-ink bg-paper-card px-3 py-1.5 text-sm font-medium text-ink hover:bg-paper-muted"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {playing ? 'Pausar' : 'Animar varredura'}
@@ -595,7 +595,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
               setPlaying(false);
               setCursor(0);
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E4DEC9] bg-white px-2.5 py-1.5 text-sm text-[#4E5460] hover:bg-[#F3EFE7]"
+            className="inline-flex items-center gap-1 rounded-lg border border-rule bg-paper-card px-2.5 py-1.5 text-sm text-ink-muted hover:bg-paper-muted"
             title="Reiniciar varredura"
           >
             <RotateCcw className="h-4 w-4" />
@@ -607,21 +607,21 @@ function StandardTokenLens({ metric }: TokenLensProps) {
       <div className="flex flex-wrap gap-3">
         {preset === 'content-density-pos' && (
           <>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] px-3 py-2 text-sm text-[#181A1F]">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rule bg-paper px-3 py-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={splitContractions}
                 onChange={(e) => setSplitContractions(e.target.checked)}
-                className="h-4 w-4 accent-[#1D4ED8]"
+                className="h-4 w-4 accent-atlas-blue"
               />
               <span>Descontrair preposição+artigo (&quot;no/na&quot; → &quot;em&quot; + &quot;o/a&quot;)</span>
             </label>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] px-3 py-2 text-sm text-[#181A1F]">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rule bg-paper px-3 py-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={treatAuxAsFunction}
                 onChange={(e) => setTreatAuxAsFunction(e.target.checked)}
-                className="h-4 w-4 accent-[#1D4ED8]"
+                className="h-4 w-4 accent-atlas-blue"
               />
               <span>Tratar a cópula “está” como funcional (AUX em UD)</span>
             </label>
@@ -629,7 +629,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {preset === 'connectives-ambiguity' && (
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={showPolysemyTrap}
@@ -638,22 +638,22 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                 setCursor(999);
                 setPlaying(false);
               }}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
-            <AlertTriangle className="h-4 w-4 text-rose-700" />
+            <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
             <span>Testar frase ambígua com ignore_pos=True (&quot;Eu como pouco e ele se queixa...&quot;)</span>
           </label>
         )}
 
         {preset === 'simple-words-biderman' && sampleIdx === 0 && (
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={rareInflectionTrap}
               onChange={(e) => setRareInflectionTrap(e.target.checked)}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
-            <AlertTriangle className="h-4 w-4 text-rose-700" />
+            <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
             <span>
               Simular armadilha da lematização (flexões verbais raras: comprara / pudera)
             </span>
@@ -662,7 +662,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
 
         {preset === 'first-person-prodrop' && (
           <>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
               <input
                 type="checkbox"
                 checked={proDropDemo}
@@ -672,18 +672,18 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                   setCursor(999);
                   setPlaying(false);
                 }}
-                className="h-4 w-4 accent-rose-700"
+                className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
               />
-              <AlertTriangle className="h-4 w-4 text-rose-700" />
+              <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
               <span>Testar relato em 1ª pessoa com sujeito oculto (pro-drop) e &quot;a gente&quot;</span>
             </label>
             {proDropDemo && (
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-sm text-teal-950">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-2 text-sm text-teal-950 dark:text-teal-100">
                 <input
                   type="checkbox"
                   checked={countAGenteAndProDrop}
                   onChange={(e) => setCountAGenteAndProDrop(e.target.checked)}
-                  className="h-4 w-4 accent-teal-700"
+                  className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
                 />
                 <span>Contabilizar &quot;a gente&quot; e verbos pro-drop na 1ª pessoa</span>
               </label>
@@ -692,7 +692,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {preset === 'temporal-connectives' && (
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={assimTrap}
@@ -701,9 +701,9 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                 setCursor(999);
                 setPlaying(false);
               }}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
-            <AlertTriangle className="h-4 w-4 text-rose-700" />
+            <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
             <span>
               Testar armadilha de &quot;assim&quot; conclusivo/concessivo (caso real pau_brasil_urbano)
             </span>
@@ -711,14 +711,14 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {preset === 'verbal-tenses-palavras' && sampleIdx === 1 && (
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={replacePluperfectWithCompound}
               onChange={(e) => setReplacePluperfectWithCompound(e.target.checked)}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
-            <AlertTriangle className="h-4 w-4 text-rose-700" />
+            <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
             <span>Trocar &quot;fizera&quot; (sintético) por &quot;tinha feito&quot; (tempo composto PT-BR)</span>
           </label>
         )}
@@ -726,7 +726,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
 
       {/* Scrubber de progresso */}
       <div className="space-y-1">
-        <div className="flex justify-between text-xs text-[#4E5460]">
+        <div className="flex justify-between text-xs text-ink-muted">
           <span>
             Token inspecionado: <strong>{effectiveCursor}</strong> / {tokens.length}
           </span>
@@ -742,29 +742,29 @@ function StandardTokenLens({ metric }: TokenLensProps) {
             setCursor(Number(e.target.value));
           }}
           aria-label="Posição da varredura de tokens"
-          className="w-full accent-[#181A1F]"
+          className="w-full accent-ink"
         />
       </div>
 
       {/* Painel de contadores sincronizados */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
             {summary.numeratorLabel}
           </div>
-          <div className="mt-1 font-code text-2xl font-semibold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-semibold text-atlas-teal">
             {summary.numerator}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
             {summary.denominatorLabel}
           </div>
-          <div className="mt-1 font-code text-2xl font-semibold text-[#B45309]">
+          <div className="mt-1 font-code text-2xl font-semibold text-atlas-amber">
             {summary.denominator}
           </div>
         </div>
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs font-medium uppercase tracking-wide text-stone-300">
             {summary.primaryLabel}
           </div>
@@ -774,12 +774,12 @@ function StandardTokenLens({ metric }: TokenLensProps) {
 
       {/* Grade interativa dos 10 tempos-modos do PALAVRAS */}
       {preset === 'verbal-tenses-palavras' && verbalState && (
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 space-y-2.5">
+        <div className="rounded-xl border border-rule bg-paper p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold uppercase tracking-wide text-[#181A1F]">
+            <span className="font-semibold uppercase tracking-wide text-ink">
               Matriz fixa dos 10 tempos-modos do parser PALAVRAS (guten_palavras.py)
             </span>
-            <span className="font-code text-[#7E22CE] font-bold">
+            <span className="font-code text-atlas-purple font-bold">
               {verbalState.diversity} / 10 slots acesos
             </span>
           </div>
@@ -791,8 +791,8 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                   key={slot.code}
                   className={`rounded-lg border px-2.5 py-2 text-xs transition-all ${
                     active
-                      ? 'border-[#7E22CE] bg-[#7E22CE] text-white shadow-xs'
-                      : 'border-[#E4DEC9] bg-white text-[#6B7280]'
+                      ? 'border-atlas-purple bg-atlas-purple text-on-ink shadow-xs'
+                      : 'border-rule bg-paper-card text-ink-subtle'
                   }`}
                 >
                   <div className="text-[10px] uppercase opacity-80">{slot.moodPt}</div>
@@ -806,54 +806,54 @@ function StandardTokenLens({ metric }: TokenLensProps) {
       )}
 
       {/* Fluxo visual de tokens */}
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
         <div className="flex flex-wrap gap-2">
           {tokens.map((tok, i) => {
             const seen = i < effectiveCursor;
             const isCurrent = i === effectiveCursor - 1;
             const tag = tok.highlightTag ?? '';
 
-            let chipClass = 'bg-stone-50 text-stone-500 border-stone-200';
+            let chipClass = 'bg-stone-50 dark:bg-paper text-stone-500 dark:text-ink-muted border-stone-200 dark:border-rule';
             let subLabel = tok.morphNote ?? tok.pos ?? '';
 
             if (seen) {
               if (preset === 'content-density-pos') {
                 chipClass = tok.isContentWord
-                  ? 'bg-teal-50 text-teal-950 border-teal-300'
-                  : 'bg-amber-50 text-amber-950 border-amber-300';
+                  ? 'bg-teal-50 dark:bg-teal-950/55 text-teal-950 dark:text-teal-100 border-teal-300 dark:border-teal-700'
+                  : 'bg-amber-50 dark:bg-amber-950/55 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700';
                 subLabel = tok.pos ?? '';
               } else if (preset === 'simple-words-biderman') {
                 if (!tok.isContentWord) {
-                  chipClass = 'bg-white text-[#6B7280] border-transparent';
+                  chipClass = 'bg-paper-card text-ink-subtle border-transparent';
                   subLabel = '';
                 } else if (tag === 'simple') {
-                  chipClass = 'bg-teal-50 text-teal-950 border-teal-300';
+                  chipClass = 'bg-teal-50 dark:bg-teal-950/55 text-teal-950 dark:text-teal-100 border-teal-300 dark:border-teal-700';
                   subLabel = tok.morphNote ?? 'simples';
                 } else {
-                  chipClass = 'bg-rose-50 text-rose-950 border-rose-300';
+                  chipClass = 'bg-rose-50 dark:bg-rose-950/55 text-rose-950 dark:text-rose-100 border-rose-300 dark:border-rose-700';
                   subLabel = tok.morphNote ?? 'complexa/OOV';
                 }
               } else if (preset === 'first-person-prodrop') {
                 if (tag === 'first-person') {
-                  chipClass = 'bg-teal-100 text-teal-950 border-teal-400 font-semibold';
+                  chipClass = 'bg-teal-100 dark:bg-teal-900/65 text-teal-950 dark:text-teal-100 border-teal-400 dark:border-teal-600 font-semibold';
                 } else if (tag === 'other-pronoun') {
-                  chipClass = 'bg-amber-100 text-amber-950 border-amber-400';
+                  chipClass = 'bg-amber-100 dark:bg-amber-900/65 text-amber-950 dark:text-amber-100 border-amber-400 dark:border-amber-600';
                 } else if (tag === 'pro-drop' || tag === 'a-gente') {
                   chipClass = countAGenteAndProDrop
-                    ? 'bg-teal-50 text-teal-950 border-teal-400 border-dashed font-semibold'
-                    : 'bg-rose-50 text-rose-950 border-rose-300 border-dashed';
+                    ? 'bg-teal-50 dark:bg-teal-950/55 text-teal-950 dark:text-teal-100 border-teal-400 dark:border-teal-600 border-dashed font-semibold'
+                    : 'bg-rose-50 dark:bg-rose-950/55 text-rose-950 dark:text-rose-100 border-rose-300 dark:border-rose-700 border-dashed';
                 } else {
-                  chipClass = 'bg-white text-[#4E5460] border-transparent';
+                  chipClass = 'bg-paper-card text-ink-muted border-transparent';
                   subLabel = '';
                 }
               } else if (preset === 'verbal-tenses-palavras') {
                 if (tok.tenseMood) {
-                  chipClass = 'bg-violet-100 text-violet-950 border-violet-400 font-semibold';
+                  chipClass = 'bg-violet-100 dark:bg-violet-900/65 text-violet-950 dark:text-violet-100 border-violet-400 dark:border-violet-600 font-semibold';
                   subLabel = tok.morphNote ?? tok.tenseMood;
                 } else if (tok.pos === 'PCP' || tok.pos === 'V') {
-                  chipClass = 'bg-amber-50 text-amber-950 border-amber-300 border-dashed';
+                  chipClass = 'bg-amber-50 dark:bg-amber-950/55 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700 border-dashed';
                 } else {
-                  chipClass = 'bg-white text-[#4E5460] border-transparent';
+                  chipClass = 'bg-paper-card text-ink-muted border-transparent';
                   subLabel = '';
                 }
               } else if (preset === 'connectives-ambiguity' || preset === 'temporal-connectives') {
@@ -861,14 +861,14 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                   chipClass = CONN_STYLE[tag].badge;
                   subLabel = tok.morphNote ?? CONN_STYLE[tag].label;
                 } else {
-                  chipClass = 'bg-white text-[#181A1F] border-[#E4DEC9]';
+                  chipClass = 'bg-paper-card text-ink border-rule';
                   subLabel = tok.pos ?? '';
                 }
               } else {
                 chipClass =
                   tag === 'new-type'
-                    ? 'bg-amber-50 text-amber-950 border-amber-300'
-                    : 'bg-stone-100 text-stone-700 border-stone-300';
+                    ? 'bg-amber-50 dark:bg-amber-950/55 text-amber-950 dark:text-amber-100 border-amber-300 dark:border-amber-700'
+                    : 'bg-stone-100 dark:bg-paper-muted text-stone-700 dark:text-ink-body border-stone-300 dark:border-rule';
               }
             }
 
@@ -878,7 +878,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
                 title={'trapReasonPt' in tok ? (tok.trapReasonPt as string) : subLabel}
                 className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 transition-all duration-200 ${chipClass} ${
                   !seen ? 'opacity-35' : 'opacity-100'
-                } ${isCurrent ? 'ring-2 ring-[#181A1F] ring-offset-1' : ''}`}
+                } ${isCurrent ? 'ring-2 ring-ink ring-offset-1 dark:ring-offset-paper-card' : ''}`}
               >
                 <span className="text-sm font-medium leading-tight">{tok.text}</span>
                 {subLabel && (
@@ -892,7 +892,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         </div>
 
         {showPolysemyTrap && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
+          <div className="mt-4 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-3 text-sm text-rose-950 dark:text-rose-100">
             <strong>Diagnóstico da armadilha:</strong> apenas <strong>3</strong> ocorrências são
             conectivos/preposições reais, mas <code>ignore_pos=True</code> conta <strong>5</strong>{' '}
             (0,455), incluindo o verbo <code>como</code> e o pronome reflexivo <code>se</code>!
@@ -900,7 +900,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {rareInflectionTrap && sampleIdx === 0 && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
+          <div className="mt-4 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-3 text-sm text-rose-950 dark:text-rose-100">
             <strong>Armadilha da lematização (`aic.py:50-52`):</strong> mesmo trocando verbos
             cotidianos por formas raras (<em>comprara, pudera</em>), os
             lemas no DELAF continuam idênticos e <code>simple_word_ratio</code> permanece cravado em{' '}
@@ -909,7 +909,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {proDropDemo && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
+          <div className="mt-4 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-3 text-sm text-rose-950 dark:text-rose-100">
             <strong>Diagnóstico do português brasileiro:</strong> o relato inteiro está em 1ª pessoa
             (<em>Cheguei, anotei, a gente enviou</em>), mas sem <code>eu</code> ou <code>nós</code>{' '}
             explícitos, o NILC-Metrix retorna <strong>0,000</strong> (<code>0 / 1</code> porque só
@@ -918,7 +918,7 @@ function StandardTokenLens({ metric }: TokenLensProps) {
         )}
 
         {assimTrap && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
+          <div className="mt-4 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-3 text-sm text-rose-950 dark:text-rose-100">
             <strong>Armadilha de &quot;assim&quot; (`connectives.py:277`):</strong> nenhuma das duas
             ocorrências tem valor temporal (a primeira é conclusiva, a segunda é concessiva), mas
             ambas são contadas pela lista estática <code>temporal_pos</code>!

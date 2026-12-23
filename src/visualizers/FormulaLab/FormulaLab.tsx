@@ -76,10 +76,10 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
         const cx = 4 + (i + 0.5) * dx;
         const cy = 1.3 + (j + 0.5) * dy;
         const val = computeFleschPt(cx, cy);
-        let fill = '#FECDD3'; // muito difícil (<25)
-        if (val >= 75) fill = '#99F6E4'; // muito fácil
-        else if (val >= 50) fill = '#D9F99D'; // fácil
-        else if (val >= 25) fill = '#FDE68A'; // difícil
+        let fill = 'var(--color-flesch-very-hard)'; // muito difícil (<25)
+        if (val >= 75) fill = 'var(--color-flesch-easy)'; // muito fácil
+        else if (val >= 50) fill = 'var(--color-flesch-moderate)'; // fácil
+        else if (val >= 25) fill = 'var(--color-flesch-hard)'; // difícil
         cells.push({
           x: xScale(4 + i * dx),
           y: yScale(1.3 + (j + 1) * dy),
@@ -105,27 +105,27 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
       {/* Parte 1: Sliders + Mapa de zonas ASL x ASW */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4">
-            <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+          <div className="rounded-xl border border-rule bg-paper p-4">
+            <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
               Flesch PT-BR calculado nos controles
             </div>
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="font-code text-3xl font-bold text-[#181A1F]">
+              <span className="font-code text-3xl font-bold text-ink">
                 {formatPtNumber(sliderScore, 2)}
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                   sliderBand.tone === 'low'
-                    ? 'bg-teal-100 text-teal-900'
+                    ? 'bg-teal-100 dark:bg-teal-900/65 text-teal-900 dark:text-teal-100'
                     : sliderBand.tone === 'mid'
-                      ? 'bg-amber-100 text-amber-900'
-                      : 'bg-rose-100 text-rose-900'
+                      ? 'bg-amber-100 dark:bg-amber-900/65 text-amber-900 dark:text-amber-100'
+                      : 'bg-rose-100 dark:bg-rose-900/65 text-rose-900 dark:text-rose-100'
                 }`}
               >
                 {sliderBand.labelPt}
               </span>
             </div>
-            <p className="mt-2 font-code text-xs text-[#4E5460]">
+            <p className="mt-2 font-code text-xs text-ink-muted">
               248,835 − 1,015×({asl}) − 84,6×({formatPtNumber(asw, 3)}) ={' '}
               <strong>{formatPtNumber(sliderScore, 2)}</strong>
             </p>
@@ -134,10 +134,10 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-sm">
-                <label htmlFor="flesch-asl" className="font-medium text-[#181A1F]">
+                <label htmlFor="flesch-asl" className="font-medium text-ink">
                   Palavras por sentença (ASL)
                 </label>
-                <span className="font-code font-semibold text-[#0F766E]">{asl}</span>
+                <span className="font-code font-semibold text-atlas-teal">{asl}</span>
               </div>
               <input
                 id="flesch-asl"
@@ -147,19 +147,19 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 step={1}
                 value={asl}
                 onChange={(e) => setAsl(Number(e.target.value))}
-                className="mt-1 w-full accent-[#0F766E]"
+                className="mt-1 w-full accent-atlas-teal"
               />
-              <p className="text-xs text-[#4E5460]">
+              <p className="text-xs text-ink-muted">
                 Contribuição na equação: <code className="font-code">−{formatPtNumber(1.015 * asl, 2)}</code> pts
               </p>
             </div>
 
             <div>
               <div className="flex justify-between text-sm">
-                <label htmlFor="flesch-asw" className="font-medium text-[#181A1F]">
+                <label htmlFor="flesch-asw" className="font-medium text-ink">
                   Sílabas por palavra (ASW)
                 </label>
-                <span className="font-code font-semibold text-[#BE123C]">
+                <span className="font-code font-semibold text-atlas-rose">
                   {formatPtNumber(asw, 3)}
                 </span>
               </div>
@@ -171,9 +171,9 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 step={0.001}
                 value={asw}
                 onChange={(e) => setAsw(Number(e.target.value))}
-                className="mt-1 w-full accent-[#BE123C]"
+                className="mt-1 w-full accent-atlas-rose"
               />
-              <p className="text-xs text-[#4E5460]">
+              <p className="text-xs text-ink-muted">
                 Contribuição na equação: <code className="font-code">−{formatPtNumber(84.6 * asw, 2)}</code> pts (peso 83× maior por unidade!)
               </p>
             </div>
@@ -181,23 +181,23 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-xl border border-[#E4DEC9] bg-white p-3">
-            <div className="mb-1 flex items-center justify-between text-xs text-[#4E5460]">
-              <span className="font-medium text-[#181A1F]">
+          <div className="rounded-xl border border-rule bg-paper-card p-3">
+            <div className="mb-1 flex items-center justify-between text-xs text-ink-muted">
+              <span className="font-medium text-ink">
                 Superfície de resposta (ASL × ASW) — Martins et al. (1996)
               </span>
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#99F6E4]" /> ≥75
+                  <span className="h-2.5 w-2.5 rounded-sm bg-flesch-easy" /> ≥75
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#D9F99D]" /> 50–75
+                  <span className="h-2.5 w-2.5 rounded-sm bg-flesch-moderate" /> 50–75
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#FDE68A]" /> 25–50
+                  <span className="h-2.5 w-2.5 rounded-sm bg-flesch-hard" /> 25–50
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#FECDD3]" /> &lt;25
+                  <span className="h-2.5 w-2.5 rounded-sm bg-flesch-very-hard" /> &lt;25
                 </span>
               </div>
             </div>
@@ -220,7 +220,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 y1={height - pad.bottom}
                 x2={width - pad.right}
                 y2={height - pad.bottom}
-                stroke="#181A1F"
+                stroke="var(--color-ink)"
                 strokeWidth={1}
               />
               <line
@@ -228,26 +228,26 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 y1={pad.top}
                 x2={pad.left}
                 y2={height - pad.bottom}
-                stroke="#181A1F"
+                stroke="var(--color-ink)"
                 strokeWidth={1}
               />
 
               {[10, 20, 30, 40].map((tick) => (
                 <g key={tick} transform={`translate(${xScale(tick)}, ${height - pad.bottom})`}>
-                  <line y2={5} stroke="#181A1F" />
-                  <text y={18} textAnchor="middle" className="fill-[#4E5460] text-[10px]">
+                  <line y2={5} stroke="var(--color-ink)" />
+                  <text y={18} textAnchor="middle" className="fill-ink-muted text-[10px]">
                     {tick}
                   </text>
                 </g>
               ))}
               {[1.5, 2.0, 2.5, 3.0, 3.5].map((tick) => (
                 <g key={tick} transform={`translate(${pad.left}, ${yScale(tick)})`}>
-                  <line x2={-5} stroke="#181A1F" />
+                  <line x2={-5} stroke="var(--color-ink)" />
                   <text
                     x={-9}
                     dy="0.32em"
                     textAnchor="end"
-                    className="fill-[#4E5460] text-[10px]"
+                    className="fill-ink-muted text-[10px]"
                   >
                     {tick.toFixed(1)}
                   </text>
@@ -258,14 +258,14 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 x={(pad.left + width - pad.right) / 2}
                 y={height - 6}
                 textAnchor="middle"
-                className="fill-[#181A1F] text-[11px] font-medium"
+                className="fill-ink text-[11px] font-medium"
               >
                 Palavras por sentença (ASL)
               </text>
               <text
                 transform={`translate(14, ${(pad.top + height - pad.bottom) / 2}) rotate(-90)`}
                 textAnchor="middle"
-                className="fill-[#181A1F] text-[11px] font-medium"
+                className="fill-ink text-[11px] font-medium"
               >
                 Sílabas / palavra (ASW)
               </text>
@@ -275,14 +275,14 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 cx={xScale(sampleLow.computedMetrics.asl)}
                 cy={yScale(sampleLow.computedMetrics.asw)}
                 r={6}
-                fill="#0F766E"
-                stroke="#FFFFFF"
+                fill="var(--color-atlas-teal)"
+                stroke="var(--color-paper-card)"
                 strokeWidth={2}
               />
               <text
                 x={xScale(sampleLow.computedMetrics.asl) + 9}
                 y={yScale(sampleLow.computedMetrics.asw) + 3}
-                className="fill-[#0F766E] text-[10px] font-semibold"
+                className="fill-atlas-teal text-[10px] font-semibold"
               >
                 Texto A (88,5)
               </text>
@@ -291,15 +291,15 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 cx={xScale(Math.min(42, sampleHigh.computedMetrics.asl))}
                 cy={yScale(Math.min(3.8, sampleHigh.computedMetrics.asw))}
                 r={6}
-                fill="#BE123C"
-                stroke="#FFFFFF"
+                fill="var(--color-atlas-rose)"
+                stroke="var(--color-paper-card)"
                 strokeWidth={2}
               />
               <text
                 x={xScale(Math.min(42, sampleHigh.computedMetrics.asl)) - 8}
                 y={yScale(Math.min(3.8, sampleHigh.computedMetrics.asw)) + 15}
                 textAnchor="end"
-                className="fill-[#BE123C] text-[10px] font-semibold"
+                className="fill-atlas-rose text-[10px] font-semibold"
               >
                 Texto B (−100,9)
               </text>
@@ -310,7 +310,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 y1={pad.top}
                 x2={xScale(asl)}
                 y2={height - pad.bottom}
-                stroke="#181A1F"
+                stroke="var(--color-ink)"
                 strokeDasharray="3 3"
                 strokeOpacity={0.5}
               />
@@ -319,7 +319,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 y1={yScale(asw)}
                 x2={width - pad.right}
                 y2={yScale(asw)}
-                stroke="#181A1F"
+                stroke="var(--color-ink)"
                 strokeDasharray="3 3"
                 strokeOpacity={0.5}
               />
@@ -327,8 +327,8 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 cx={xScale(asl)}
                 cy={yScale(asw)}
                 r={7}
-                fill="#181A1F"
-                stroke="#FFFFFF"
+                fill="var(--color-ink)"
+                stroke="var(--color-paper-card)"
                 strokeWidth={2.5}
               />
             </svg>
@@ -337,23 +337,23 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
       </div>
 
       {/* Parte 2: Laboratório de texto editável + Armadilha do jargão curto */}
-      <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 space-y-3">
+      <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-[#181A1F]">
+          <div className="text-sm font-semibold text-ink">
             Teste ao vivo (sílabas do catálogo nos exemplos e estimativa para palavras novas)
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => applyPresetText(sampleLow.rawText, false)}
-              className="rounded-md border border-[#E4DEC9] bg-white px-2.5 py-1 text-xs font-medium text-[#181A1F] hover:bg-[#F3EFE7]"
+              className="rounded-md border border-rule bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted"
             >
               Carregar Texto A
             </button>
             <button
               type="button"
               onClick={() => applyPresetText(sampleHigh.rawText, false)}
-              className="rounded-md border border-[#E4DEC9] bg-white px-2.5 py-1 text-xs font-medium text-[#181A1F] hover:bg-[#F3EFE7]"
+              className="rounded-md border border-rule bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted"
             >
               Carregar Texto B
             </button>
@@ -363,7 +363,7 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
               className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold ${
                 trapActive
                   ? 'border-rose-500 bg-rose-600 text-white'
-                  : 'border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100'
+                  : 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-100 hover:bg-rose-100 dark:hover:bg-rose-900/65'
               }`}
             >
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -380,20 +380,20 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
           }}
           rows={3}
           aria-label="Texto em português para teste ao vivo de Flesch"
-          className="w-full rounded-lg border border-[#D8D0BC] bg-white p-3 text-sm text-[#181A1F] focus:border-[#0F766E] focus:outline-none"
+          className="w-full rounded-lg border border-rule-strong bg-paper-card p-3 text-sm text-ink focus:border-atlas-teal focus:outline-none"
         />
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="rounded-md bg-white border border-[#E4DEC9] px-2.5 py-1">
+          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
             Sentenças (S): <strong className="font-code">{liveAnalysis.sentences}</strong>
           </span>
-          <span className="rounded-md bg-white border border-[#E4DEC9] px-2.5 py-1">
+          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
             Palavras (W): <strong className="font-code">{liveAnalysis.words}</strong>
           </span>
-          <span className="rounded-md bg-white border border-[#E4DEC9] px-2.5 py-1">
+          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
             Sílabas (Σ): <strong className="font-code">{liveAnalysis.syllables}</strong>
           </span>
-          <span className="rounded-md bg-[#181A1F] px-2.5 py-1 text-white">
+          <span className="rounded-md bg-ink px-2.5 py-1 text-on-ink">
             Flesch ao vivo:{' '}
             <strong className="font-code">{formatPtNumber(liveAnalysis.score, 2)}</strong> (
             {liveAnalysis.band.labelPt})
@@ -410,10 +410,10 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
                 key={i}
                 className={`rounded border px-2 py-0.5 font-code text-xs ${
                   tok.syllables.length >= 4
-                    ? 'border-rose-300 bg-rose-50 text-rose-900'
+                    ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-100'
                     : tok.syllables.length === 1
-                      ? 'border-teal-300 bg-teal-50 text-teal-900'
-                      : 'border-[#E4DEC9] bg-white text-[#343944]'
+                      ? 'border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/55 text-teal-900 dark:text-teal-100'
+                      : 'border-rule bg-paper-card text-ink-body'
                 }`}
               >
                 {tok.syllables.join('·')}
@@ -464,10 +464,10 @@ function TtrLengthBiasLab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <div className="flex justify-between text-sm">
-            <label htmlFor="ttr-n" className="font-medium text-[#181A1F]">
+            <label htmlFor="ttr-n" className="font-medium text-ink">
               Comprimento do recorte (N tokens do mesmo texto)
             </label>
-            <span className="font-code font-semibold text-[#181A1F]">{prefixN}</span>
+            <span className="font-code font-semibold text-ink">{prefixN}</span>
           </div>
           <input
             id="ttr-n"
@@ -477,16 +477,16 @@ function TtrLengthBiasLab() {
             step={5}
             value={prefixN}
             onChange={(e) => setPrefixN(Number(e.target.value))}
-            className="mt-1 w-full accent-[#181A1F]"
+            className="mt-1 w-full accent-ink"
           />
         </div>
 
         <div>
           <div className="flex justify-between text-sm">
-            <label htmlFor="ttr-w" className="font-medium text-[#181A1F]">
+            <label htmlFor="ttr-w" className="font-medium text-ink">
               Janela móvel MATTR (w) — padrão NILC-Metrix: 100
             </label>
-            <span className="font-code font-semibold text-[#0F766E]">{windowW}</span>
+            <span className="font-code font-semibold text-atlas-teal">{windowW}</span>
           </div>
           <input
             id="ttr-w"
@@ -496,60 +496,60 @@ function TtrLengthBiasLab() {
             step={10}
             value={windowW}
             onChange={(e) => setWindowW(Number(e.target.value))}
-            className="mt-1 w-full accent-[#0F766E]"
+            className="mt-1 w-full accent-atlas-teal"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-rose-900">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-rose-900 dark:text-rose-100">
             TTR Clássica (V / N)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-rose-900">
+          <div className="mt-1 font-code text-2xl font-bold text-rose-900 dark:text-rose-100">
             {formatPtNumber(currentPoint.classicTtr, 4)}
           </div>
-          <div className="text-xs text-rose-800">
+          <div className="text-xs text-rose-800 dark:text-rose-200">
             {currentPoint.v} types / {currentPoint.n} tokens
           </div>
         </div>
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-teal-900">
+        <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/55 p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-teal-900 dark:text-teal-100">
             NILC-Metrix real (MATTR w={windowW})
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-teal-900">
+          <div className="mt-1 font-code text-2xl font-bold text-teal-900 dark:text-teal-100">
             {formatPtNumber(currentPoint.mattr, 4)}
           </div>
-          <div className="text-xs text-teal-800">
+          <div className="text-xs text-teal-800 dark:text-teal-200">
             {prefixN <= windowW
               ? 'N ≤ w: coincide com TTR clássica!'
               : `Estabilizada em ${prefixN - windowW + 1} janelas móveis`}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
             Divergência (MATTR − TTR)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             +{formatPtNumber(currentPoint.mattr - currentPoint.classicTtr, 4)}
           </div>
-          <div className="text-xs text-[#4E5460]">
+          <div className="text-xs text-ink-muted">
             Viés de comprimento neutralizado
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-3">
+      <div className="rounded-xl border border-rule bg-paper-card p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-[#181A1F]">
+          <span className="font-medium text-ink">
             Decaimento da TTR clássica vs. Estabilização da MATTR no mesmo texto contínuo
           </span>
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-rose-800 font-medium">
-              <span className="h-0.5 w-4 bg-rose-600 inline-block" /> TTR Clássica (V/N)
+            <span className="inline-flex items-center gap-1.5 text-rose-800 dark:text-rose-200 font-medium">
+              <span className="h-0.5 w-4 bg-rose-600 dark:bg-plot-rose inline-block" /> TTR Clássica (V/N)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-teal-800 font-medium">
-              <span className="h-0.5 w-4 bg-teal-700 inline-block" /> MATTR (NILC-Metrix)
+            <span className="inline-flex items-center gap-1.5 text-teal-800 dark:text-teal-200 font-medium">
+              <span className="h-0.5 w-4 bg-teal-700 dark:bg-atlas-teal inline-block" /> MATTR (NILC-Metrix)
             </span>
           </div>
         </div>
@@ -561,14 +561,14 @@ function TtrLengthBiasLab() {
                 y1={yScale(tick)}
                 x2={width - pad.right}
                 y2={yScale(tick)}
-                stroke="#EFECE2"
+                stroke="var(--color-plot-grid)"
               />
               <text
                 x={pad.left - 8}
                 y={yScale(tick)}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-[#4E5460] text-[10px]"
+                className="fill-ink-muted text-[10px]"
               >
                 {tick.toFixed(1)}
               </text>
@@ -583,22 +583,22 @@ function TtrLengthBiasLab() {
                 y1={pad.top}
                 x2={xScale(windowW)}
                 y2={height - pad.bottom}
-                stroke="#0F766E"
+                stroke="var(--color-atlas-teal)"
                 strokeDasharray="4 4"
                 strokeOpacity={0.6}
               />
               <text
                 x={xScale(windowW) + 5}
                 y={pad.top + 12}
-                className="fill-[#0F766E] text-[10px] font-medium"
+                className="fill-atlas-teal text-[10px] font-medium"
               >
                 Limiar N = w ({windowW})
               </text>
             </g>
           )}
 
-          <path d={classicPath} fill="none" stroke="#E11D48" strokeWidth={2.5} />
-          <path d={mattrPath} fill="none" stroke="#0F766E" strokeWidth={2.5} />
+          <path d={classicPath} fill="none" stroke="var(--color-plot-rose)" strokeWidth={2.5} />
+          <path d={mattrPath} fill="none" stroke="var(--color-atlas-teal)" strokeWidth={2.5} />
 
           {/* Cursor vertical N atual */}
           <line
@@ -606,23 +606,23 @@ function TtrLengthBiasLab() {
             y1={pad.top}
             x2={xScale(prefixN)}
             y2={height - pad.bottom}
-            stroke="#181A1F"
+            stroke="var(--color-ink)"
             strokeWidth={1.5}
           />
           <circle
             cx={xScale(prefixN)}
             cy={yScale(currentPoint.classicTtr)}
             r={5}
-            fill="#E11D48"
-            stroke="#FFFFFF"
+            fill="var(--color-plot-rose)"
+            stroke="var(--color-paper-card)"
             strokeWidth={2}
           />
           <circle
             cx={xScale(prefixN)}
             cy={yScale(currentPoint.mattr)}
             r={5}
-            fill="#0F766E"
-            stroke="#FFFFFF"
+            fill="var(--color-atlas-teal)"
+            stroke="var(--color-paper-card)"
             strokeWidth={2}
           />
 
@@ -631,12 +631,12 @@ function TtrLengthBiasLab() {
             y1={height - pad.bottom}
             x2={width - pad.right}
             y2={height - pad.bottom}
-            stroke="#181A1F"
+            stroke="var(--color-ink)"
           />
           {[40, 80, 120, 160, 200].filter((t) => t <= maxN).map((tick) => (
             <g key={tick} transform={`translate(${xScale(tick)}, ${height - pad.bottom})`}>
-              <line y2={5} stroke="#181A1F" />
-              <text y={18} textAnchor="middle" className="fill-[#4E5460] text-[10px]">
+              <line y2={5} stroke="var(--color-ink)" />
+              <text y={18} textAnchor="middle" className="fill-ink-muted text-[10px]">
                 {tick}
               </text>
             </g>
@@ -645,7 +645,7 @@ function TtrLengthBiasLab() {
             x={(pad.left + width - pad.right) / 2}
             y={height - 6}
             textAnchor="middle"
-            className="fill-[#181A1F] text-[11px] font-medium"
+            className="fill-ink text-[11px] font-medium"
           >
             Número de tokens (N)
           </text>
@@ -684,10 +684,10 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <div className="flex justify-between text-sm">
-            <label htmlFor="brunet-n" className="font-medium text-[#181A1F]">
+            <label htmlFor="brunet-n" className="font-medium text-ink">
               Comprimento simulado (N tokens)
             </label>
-            <span className="font-code font-semibold text-[#181A1F]">{tokensN}</span>
+            <span className="font-code font-semibold text-ink">{tokensN}</span>
           </div>
           <input
             id="brunet-n"
@@ -697,15 +697,15 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             step={10}
             value={tokensN}
             onChange={(e) => setTokensN(Number(e.target.value))}
-            className="mt-1 w-full accent-[#181A1F]"
+            className="mt-1 w-full accent-ink"
           />
         </div>
         <div>
           <div className="flex justify-between text-sm">
-            <label htmlFor="brunet-k" className="font-medium text-[#181A1F]">
+            <label htmlFor="brunet-k" className="font-medium text-ink">
               Riqueza lexical (Lei de Heaps)
             </label>
-            <span className="font-code font-semibold text-[#B45309]">
+            <span className="font-code font-semibold text-atlas-amber">
               {Math.round(richness * 100)}%
             </span>
           </div>
@@ -717,48 +717,48 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             step={0.05}
             value={richness}
             onChange={(e) => setRichness(Number(e.target.value))}
-            className="mt-1 w-full accent-[#B45309]"
+            className="mt-1 w-full accent-atlas-amber"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-amber-900">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/55 p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-amber-900 dark:text-amber-100">
             Índice de Brunet (W)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-amber-950">
+          <div className="mt-1 font-code text-2xl font-bold text-amber-950 dark:text-amber-100">
             {formatPtNumber(current.brunet, 3)}
           </div>
-          <div className="text-xs text-amber-800">Menor W = vocabulário mais rico</div>
+          <div className="text-xs text-amber-800 dark:text-amber-200">Menor W = vocabulário mais rico</div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
             Vocabulário estimado (V / N)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {current.v} / {current.n}
           </div>
-          <div className="text-xs text-[#4E5460]">
+          <div className="text-xs text-ink-muted">
             TTR clássica equivalente: {formatPtNumber(current.classicTtr, 3)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs font-medium uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">
             Expoente V^(−0,165)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-teal">
             {formatPtNumber(Math.pow(current.v, -0.165), 4)}
           </div>
-          <div className="text-xs text-[#4E5460]">
+          <div className="text-xs text-ink-muted">
             Mais types V → expoente menor → W menor
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-3">
+      <div className="rounded-xl border border-rule bg-paper-card p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-[#181A1F]">
+          <span className="font-medium text-ink">
             Curva W(N) simulada + pontos reais dos Golden Snapshots do NILC-Metrix
           </span>
           <button
@@ -767,7 +767,7 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
               setTokensN(120);
               setRichness(0.75);
             }}
-            className="inline-flex items-center gap-1 text-[#4E5460] hover:text-[#181A1F]"
+            className="inline-flex items-center gap-1 text-ink-muted hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Resetar
           </button>
@@ -781,21 +781,21 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
                 y1={yScale(tick)}
                 x2={width - pad.right}
                 y2={yScale(tick)}
-                stroke="#EFECE2"
+                stroke="var(--color-plot-grid)"
               />
               <text
                 x={pad.left - 8}
                 y={yScale(tick)}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-[#4E5460] text-[10px]"
+                className="fill-ink-muted text-[10px]"
               >
                 {tick}
               </text>
             </g>
           ))}
 
-          <path d={brunetPath} fill="none" stroke="#B45309" strokeWidth={2.5} />
+          <path d={brunetPath} fill="none" stroke="var(--color-atlas-amber)" strokeWidth={2.5} />
 
           {/* Golden benchmarks reais do NILC-Metrix */}
           {metric.officialBenchmarks.map((bm) => {
@@ -803,11 +803,11 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             const cy = yScale(Math.min(18, Math.max(5, bm.officialValue)));
             return (
               <g key={bm.id}>
-                <circle cx={cx} cy={cy} r={5} fill="#0F766E" stroke="#FFF" strokeWidth={1.5} />
+                <circle cx={cx} cy={cy} r={5} fill="var(--color-atlas-teal)" stroke="var(--color-paper-card)" strokeWidth={1.5} />
                 <text
                   x={cx + 7}
                   y={cy - 4}
-                  className="fill-[#0F766E] text-[9px] font-medium"
+                  className="fill-atlas-teal text-[9px] font-medium"
                 >
                   {bm.id} ({formatPtNumber(bm.officialValue, 1)})
                 </text>
@@ -819,8 +819,8 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             cx={xScale(current.n)}
             cy={yScale(Math.min(18, Math.max(5, current.brunet)))}
             r={6.5}
-            fill="#181A1F"
-            stroke="#FFFFFF"
+            fill="var(--color-ink)"
+            stroke="var(--color-paper-card)"
             strokeWidth={2}
           />
 
@@ -829,12 +829,12 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             y1={height - pad.bottom}
             x2={width - pad.right}
             y2={height - pad.bottom}
-            stroke="#181A1F"
+            stroke="var(--color-ink)"
           />
           {[100, 300, 500, 700].map((tick) => (
             <g key={tick} transform={`translate(${xScale(tick)}, ${height - pad.bottom})`}>
-              <line y2={5} stroke="#181A1F" />
-              <text y={18} textAnchor="middle" className="fill-[#4E5460] text-[10px]">
+              <line y2={5} stroke="var(--color-ink)" />
+              <text y={18} textAnchor="middle" className="fill-ink-muted text-[10px]">
                 {tick}
               </text>
             </g>
@@ -843,7 +843,7 @@ function BrunetComparisonLab({ metric }: { metric: MetricRecord }) {
             x={(pad.left + width - pad.right) / 2}
             y={height - 6}
             textAnchor="middle"
-            className="fill-[#181A1F] text-[11px] font-medium"
+            className="fill-ink text-[11px] font-medium"
           >
             Total de palavras (N) — note a deriva suave mesmo com a normalização de Brunet
           </text>
@@ -898,7 +898,7 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -908,8 +908,8 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             }}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
               baseMode === 'balanced'
-                ? 'bg-[#181A1F] text-white'
-                : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                ? 'bg-ink text-on-ink'
+                : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
             }`}
           >
             Texto A (Homogêneo: 7,0)
@@ -919,22 +919,22 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             onClick={() => setBaseMode('outlier')}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
               baseMode === 'outlier'
-                ? 'bg-[#181A1F] text-white'
-                : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                ? 'bg-ink text-on-ink'
+                : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
             }`}
           >
             Cenário com Outlier ({sampleHigh.computedMetrics.maxSentenceLen} palavras)
           </button>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950 sm:text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100 sm:text-sm">
           <input
             type="checkbox"
             checked={abbreviationBug}
             onChange={(e) => setAbbreviationBug(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>Simular quebra falsa em abreviação (&quot;Dr.&quot; / &quot;C.&quot;)</span>
         </label>
       </div>
@@ -942,10 +942,10 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
       {baseMode === 'outlier' && (
         <div>
           <div className="flex justify-between text-sm">
-            <label htmlFor="wps-outlier" className="font-medium text-[#181A1F]">
+            <label htmlFor="wps-outlier" className="font-medium text-ink">
               Comprimento da sentença outlier (S4) — mantendo S1, S2, S3 e S5 fixas
             </label>
-            <span className="font-code font-semibold text-[#BE123C]">
+            <span className="font-code font-semibold text-atlas-rose">
               {outlierLen} palavras
             </span>
           </div>
@@ -957,13 +957,13 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             step={1}
             value={outlierLen}
             onChange={(e) => setOutlierLen(Number(e.target.value))}
-            className="mt-1 w-full accent-[#BE123C]"
+            className="mt-1 w-full accent-atlas-rose"
           />
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             words_per_sentence (Média)
           </div>
@@ -971,43 +971,43 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             {formatPtNumber(stats.mean, 2)}
           </div>
         </div>
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-teal-900">
+        <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/55 p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-teal-900 dark:text-teal-100">
             Mediana (robusta)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-teal-950">
+          <div className="mt-1 font-code text-2xl font-bold text-teal-950 dark:text-teal-100">
             {formatPtNumber(stats.median, 1)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Desvio-padrão (std)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#B45309]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-amber">
             {formatPtNumber(stats.std, 2)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Totais (W / S)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {stats.words} / {stats.sentences}
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-3">
+      <div className="rounded-xl border border-rule bg-paper-card p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-[#181A1F]">
+          <span className="font-medium text-ink">
             Distribuição de palavras por sentença: Média vs. Mediana
           </span>
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-rose-800 font-medium">
-              <span className="h-0.5 w-4 bg-rose-600 inline-block" /> Média ({formatPtNumber(stats.mean, 1)})
+            <span className="inline-flex items-center gap-1.5 text-rose-800 dark:text-rose-200 font-medium">
+              <span className="h-0.5 w-4 bg-rose-600 dark:bg-plot-rose inline-block" /> Média ({formatPtNumber(stats.mean, 1)})
             </span>
-            <span className="inline-flex items-center gap-1.5 text-teal-800 font-medium">
-              <span className="h-0.5 w-4 bg-teal-700 inline-block" /> Mediana ({formatPtNumber(stats.median, 1)})
+            <span className="inline-flex items-center gap-1.5 text-teal-800 dark:text-teal-200 font-medium">
+              <span className="h-0.5 w-4 bg-teal-700 dark:bg-atlas-teal inline-block" /> Mediana ({formatPtNumber(stats.median, 1)})
             </span>
           </div>
         </div>
@@ -1019,14 +1019,14 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
                 y1={yScale(tick)}
                 x2={width - pad.right}
                 y2={yScale(tick)}
-                stroke="#EFECE2"
+                stroke="var(--color-plot-grid)"
               />
               <text
                 x={pad.left - 8}
                 y={yScale(tick)}
                 dy="0.32em"
                 textAnchor="end"
-                className="fill-[#4E5460] text-[10px]"
+                className="fill-ink-muted text-[10px]"
               >
                 {tick}
               </text>
@@ -1049,14 +1049,14 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
                   width={barW}
                   height={Math.max(2, h)}
                   rx={6}
-                  fill={isOutlier ? '#BE123C' : '#181A1F'}
+                  fill={isOutlier ? 'var(--color-atlas-rose)' : 'var(--color-ink)'}
                   opacity={0.85}
                 />
                 <text
                   x={x + barW / 2}
                   y={y - 6}
                   textAnchor="middle"
-                  className="font-code text-[10px] font-bold fill-[#181A1F]"
+                  className="font-code text-[10px] font-bold fill-ink"
                 >
                   {len}
                 </text>
@@ -1064,7 +1064,7 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
                   x={x + barW / 2}
                   y={height - pad.bottom + 16}
                   textAnchor="middle"
-                  className="font-code text-[10px] fill-[#4E5460]"
+                  className="font-code text-[10px] fill-ink-muted"
                 >
                   S{i + 1}
                 </text>
@@ -1078,7 +1078,7 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             y1={yScale(stats.mean)}
             x2={width - pad.right}
             y2={yScale(stats.mean)}
-            stroke="#E11D48"
+            stroke="var(--color-plot-rose)"
             strokeWidth={2}
             strokeDasharray="6 3"
           />
@@ -1088,7 +1088,7 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             y1={yScale(stats.median)}
             x2={width - pad.right}
             y2={yScale(stats.median)}
-            stroke="#0F766E"
+            stroke="var(--color-atlas-teal)"
             strokeWidth={2}
           />
           <line
@@ -1096,7 +1096,7 @@ function WpsOutlierLab({ metric }: { metric: MetricRecord }) {
             y1={height - pad.bottom}
             x2={width - pad.right}
             y2={height - pad.bottom}
-            stroke="#181A1F"
+            stroke="var(--color-ink)"
           />
         </svg>
       </div>
@@ -1134,7 +1134,7 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-5">
-          <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-4 text-white">
+          <div className="rounded-xl border border-ink/15 bg-panel p-4 text-white">
             <div className="text-xs uppercase tracking-wide text-stone-300">
               Estatística de Honoré (R)
             </div>
@@ -1147,9 +1147,9 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4">
+          <div className="space-y-3 rounded-xl border border-rule bg-paper p-4">
             <div>
-              <div className="flex justify-between text-xs font-medium text-[#181A1F]">
+              <div className="flex justify-between text-xs font-medium text-ink">
                 <label htmlFor="honore-n">Total de palavras (N)</label>
                 <span className="font-code font-bold">{nTokens}</span>
               </div>
@@ -1161,14 +1161,14 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 step={2}
                 value={nTokens}
                 onChange={(e) => setNTokens(Number(e.target.value))}
-                className="mt-1 w-full accent-[#181A1F]"
+                className="mt-1 w-full accent-ink"
               />
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-medium text-[#181A1F]">
+              <div className="flex justify-between text-xs font-medium text-ink">
                 <label htmlFor="honore-ratio">Fração de hapax legomena (V₁ / V)</label>
-                <span className="font-code font-bold text-[#BE123C]">
+                <span className="font-code font-bold text-atlas-rose">
                   {formatPtNumber(hapaxRatio, 2)}
                 </span>
               </div>
@@ -1180,7 +1180,7 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 step="any"
                 value={hapaxPct}
                 onChange={(e) => setHapaxPct(Number(e.target.value))}
-                className="mt-1 w-full accent-[#BE123C]"
+                className="mt-1 w-full accent-atlas-rose"
               />
             </div>
 
@@ -1192,7 +1192,7 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                   setHapaxPct(100 * (10 / 11));
                   setUseGuard(true);
                 }}
-                className="rounded-lg border border-[#E4DEC9] bg-white px-2.5 py-1 text-xs font-medium text-[#181A1F] hover:bg-[#F3EFE7]"
+                className="rounded-lg border border-rule bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted"
               >
                 10/11 hapax (N=12)
               </button>
@@ -1203,18 +1203,18 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                   setHapaxPct(100);
                   setUseGuard(true);
                 }}
-                className="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+                className="rounded-lg border border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 px-2.5 py-1 text-xs font-semibold text-rose-900 dark:text-rose-100 hover:bg-rose-100 dark:hover:bg-rose-900/65"
               >
                 Golden menino_colou (V₁=V, N=12)
               </button>
             </div>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#343944]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink-body">
               <input
                 type="checkbox"
                 checked={useGuard}
                 onChange={(e) => setUseGuard(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#181A1F]"
+                className="h-3.5 w-3.5 accent-ink"
               />
               <span>
                 Aplicar guarda oficial NILC-Metrix (
@@ -1224,12 +1224,12 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-7">
-          <div className="mb-2 flex items-center justify-between text-xs text-[#4E5460]">
-            <span className="font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-7">
+          <div className="mb-2 flex items-center justify-between text-xs text-ink-muted">
+            <span className="font-semibold text-ink">
               Assíntota de Honoré (V₁/V → 1) e salto descontínuo em V₁ = V
             </span>
-            <span className="font-code text-rose-700">● salto divisor = 0,1</span>
+            <span className="font-code text-rose-700 dark:text-rose-300">● salto divisor = 0,1</span>
           </div>
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
             <line
@@ -1237,14 +1237,14 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
               y1={height - pad.bottom}
               x2={width - pad.right}
               y2={height - pad.bottom}
-              stroke="#181A1F"
+              stroke="var(--color-ink)"
             />
             <line
               x1={pad.left}
               y1={pad.top}
               x2={pad.left}
               y2={height - pad.bottom}
-              stroke="#181A1F"
+              stroke="var(--color-ink)"
             />
             {[0.2, 0.4, 0.6, 0.8, 1.0].map((tick) => (
               <text
@@ -1252,12 +1252,12 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 x={xScale(tick)}
                 y={height - pad.bottom + 16}
                 textAnchor="middle"
-                className="fill-[#4E5460] font-code text-[10px]"
+                className="fill-ink-muted font-code text-[10px]"
               >
                 {tick.toFixed(1)}
               </text>
             ))}
-            <path d={curvePath} fill="none" stroke="#1D4ED8" strokeWidth={2.5} />
+            <path d={curvePath} fill="none" stroke="var(--color-atlas-blue)" strokeWidth={2.5} />
             {guardPoint && (
               <g>
                 <line
@@ -1265,7 +1265,7 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                   y1={yScale(Math.min(yCap, computeHonoreParametric(nTokens, 0.96, true).score))}
                   x2={xScale(1.0)}
                   y2={yScale(Math.min(yCap, guardPoint.score))}
-                  stroke="#E11D48"
+                  stroke="var(--color-plot-rose)"
                   strokeWidth={1.8}
                   strokeDasharray="4 3"
                 />
@@ -1273,8 +1273,8 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                   cx={xScale(1.0)}
                   cy={yScale(Math.min(yCap, guardPoint.score))}
                   r={6}
-                  fill="#E11D48"
-                  stroke="#FFFFFF"
+                  fill="var(--color-plot-rose)"
+                  stroke="var(--color-paper-card)"
                   strokeWidth={2}
                 />
               </g>
@@ -1284,8 +1284,8 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
                 cx={xScale(hapaxRatio)}
                 cy={yScale(Math.min(yCap, current.score))}
                 r={7}
-                fill="#181A1F"
-                stroke="#FFFFFF"
+                fill="var(--color-ink)"
+                stroke="var(--color-paper-card)"
                 strokeWidth={2}
               />
             )}
@@ -1293,22 +1293,22 @@ function HonoreSingularityLab({ metric }: { metric: MetricRecord }) {
               x={width / 2}
               y={height - 4}
               textAnchor="middle"
-              className="fill-[#4E5460] text-[11px]"
+              className="fill-ink-muted text-[11px]"
             >
               Razão V₁ / V (fração de palavras usadas uma única vez)
             </text>
           </svg>
           {current.guardTriggered && (
-            <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-950">
+            <div className="mt-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-2.5 text-xs text-rose-950 dark:text-rose-100">
               <strong>Salto não-monotônico ativo:</strong> em <code>tokens.py:301-302</code>,
               como <code>1 - V₁/V == 0</code>, o NILC-Metrix substitui o divisor por{' '}
               <strong>0,1</strong> — derrubando R para o mesmo nível de <code>V₁/V = 0,90</code>!
             </div>
           )}
-          <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-[#4E5460]">
+          <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-ink-muted">
             <span>Benchmarks reais:</span>
             {metric.officialBenchmarks.slice(0, 4).map((bm) => (
-              <span key={bm.id} className="rounded bg-[#FAF8F4] border border-[#E4DEC9] px-2 py-0.5 font-code">
+              <span key={bm.id} className="rounded bg-paper border border-rule px-2 py-0.5 font-code">
                 {bm.id}: <strong>{formatPtNumber(bm.officialValue, 1)}</strong>
               </span>
             ))}
@@ -1343,9 +1343,9 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
   return (
     <div className="space-y-5">
       {/* Duelo direto Dale-Chall vs Flesch */}
-      <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 space-y-3">
+      <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[#181A1F]">
+          <span className="text-xs font-semibold uppercase tracking-wide text-ink">
             Duelo ao vivo: Dale-Chall (familiaridade lexical) vs. Flesch (sílabas)
           </span>
           <div className="flex flex-wrap gap-2">
@@ -1361,8 +1361,8 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   duelIdx === idx
-                    ? 'bg-[#181A1F] text-white'
-                    : 'bg-white border border-[#E4DEC9] text-[#343944] hover:bg-[#F3EFE7]'
+                    ? 'bg-ink text-on-ink'
+                    : 'bg-paper-card border border-rule text-ink-body hover:bg-paper-muted'
                 }`}
               >
                 {idx === 0 ? 'Palavras longas familiares' : 'Jargão jurídico curto'}
@@ -1371,31 +1371,31 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
           </div>
         </div>
 
-        <blockquote className="rounded-lg border border-[#E4DEC9] bg-white p-3 font-editorial text-sm text-[#181A1F]">
+        <blockquote className="rounded-lg border border-rule bg-paper-card p-3 font-editorial text-sm text-ink">
           “{duelSample.rawText}”
         </blockquote>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#0F766E]/30 bg-white p-3">
-            <div className="text-[11px] font-semibold uppercase text-[#0F766E]">
+          <div className="rounded-lg border border-atlas-teal/30 bg-paper-card p-3">
+            <div className="text-[11px] font-semibold uppercase text-atlas-teal">
               dalechall_adapted (maior = mais difícil)
             </div>
-            <div className="mt-0.5 font-code text-2xl font-bold text-[#181A1F]">
+            <div className="mt-0.5 font-code text-2xl font-bold text-ink">
               {formatPtNumber(duelSample.oracleScore, 2)}
             </div>
-            <div className="text-[11px] text-[#4E5460]">
+            <div className="text-[11px] text-ink-muted">
               PDW = {formatPtNumber(duelSample.computedMetrics.pdwPercent ?? 0, 1)}% · ASL ={' '}
               {formatPtNumber(duelSample.computedMetrics.asl ?? 0, 2)}
             </div>
           </div>
-          <div className="rounded-lg border border-[#BE123C]/30 bg-white p-3">
-            <div className="text-[11px] font-semibold uppercase text-[#BE123C]">
+          <div className="rounded-lg border border-atlas-rose/30 bg-paper-card p-3">
+            <div className="text-[11px] font-semibold uppercase text-atlas-rose">
               flesch no mesmo texto (maior = mais fácil!)
             </div>
-            <div className="mt-0.5 font-code text-2xl font-bold text-[#181A1F]">
+            <div className="mt-0.5 font-code text-2xl font-bold text-ink">
               {formatPtNumber(duelFlesch, 2)}
             </div>
-            <div className="text-[11px] text-[#4E5460]">
+            <div className="text-[11px] text-ink-muted">
               {duelIdx === 1
                 ? 'Flesch acha "muito fácil" (>100), mas Dale-Chall condena como pós-graduação!'
                 : 'Flesch penaliza sílabas longas ("cozinheira", "chocolate"), mas Dale-Chall vê vocabulário elementar!'}
@@ -1407,7 +1407,7 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
       {/* Sliders + Degrau descontínuo em PDW = 5% */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-5">
-          <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-4 text-white">
+          <div className="rounded-xl border border-ink/15 bg-panel p-4 text-white">
             <div className="text-xs uppercase tracking-wide text-stone-300">
               Dale-Chall calculado nos sliders
             </div>
@@ -1423,11 +1423,11 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4">
+          <div className="space-y-3 rounded-xl border border-rule bg-paper p-4">
             <div>
-              <div className="flex justify-between text-xs font-medium text-[#181A1F]">
+              <div className="flex justify-between text-xs font-medium text-ink">
                 <label htmlFor="dc-pdw">% Palavras não-familiares (PDW)</label>
-                <span className="font-code font-bold text-[#BE123C]">
+                <span className="font-code font-bold text-atlas-rose">
                   {formatPtNumber(pdw, 1)}%
                 </span>
               </div>
@@ -1439,12 +1439,12 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
                 step={0.5}
                 value={pdw}
                 onChange={(e) => setPdw(Number(e.target.value))}
-                className="mt-1 w-full accent-[#BE123C]"
+                className="mt-1 w-full accent-atlas-rose"
               />
             </div>
 
             <div>
-              <div className="flex justify-between text-xs font-medium text-[#181A1F]">
+              <div className="flex justify-between text-xs font-medium text-ink">
                 <label htmlFor="dc-asl">Palavras por sentença (ASL)</label>
                 <span className="font-code font-bold">{formatPtNumber(asl, 1)}</span>
               </div>
@@ -1456,7 +1456,7 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
                 step={0.5}
                 value={asl}
                 onChange={(e) => setAsl(Number(e.target.value))}
-                className="mt-1 w-full accent-[#181A1F]"
+                className="mt-1 w-full accent-ink"
               />
             </div>
 
@@ -1464,14 +1464,14 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
               <button
                 type="button"
                 onClick={() => setPdw(4.5)}
-                className="rounded border border-[#E4DEC9] bg-white px-2 py-1 text-xs hover:bg-[#F3EFE7]"
+                className="rounded border border-rule bg-paper-card px-2 py-1 text-xs hover:bg-paper-muted"
               >
                 PDW = 4,5% (sem salto)
               </button>
               <button
                 type="button"
                 onClick={() => setPdw(5.5)}
-                className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+                className="rounded border border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 px-2 py-1 text-xs font-semibold text-rose-900 dark:text-rose-100 hover:bg-rose-100 dark:hover:bg-rose-900/65"
               >
                 PDW = 5,5% (+3,6365!)
               </button>
@@ -1479,30 +1479,30 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-7">
-          <div className="mb-2 text-xs font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-7">
+          <div className="mb-2 text-xs font-semibold text-ink">
             Degrau descontínuo de +3,6365 em PDW = 5% (ASL = {formatPtNumber(asl, 1)})
           </div>
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
-            <line x1={pad.left} y1={height - pad.bottom} x2={width - pad.right} y2={height - pad.bottom} stroke="#181A1F" />
-            <line x1={pad.left} y1={pad.top} x2={pad.left} y2={height - pad.bottom} stroke="#181A1F" />
+            <line x1={pad.left} y1={height - pad.bottom} x2={width - pad.right} y2={height - pad.bottom} stroke="var(--color-ink)" />
+            <line x1={pad.left} y1={pad.top} x2={pad.left} y2={height - pad.bottom} stroke="var(--color-ink)" />
             <line
               x1={xScale(5)}
               y1={pad.top}
               x2={xScale(5)}
               y2={height - pad.bottom}
-              stroke="#E11D48"
+              stroke="var(--color-plot-rose)"
               strokeDasharray="4 3"
               strokeWidth={1.5}
             />
-            <path d={leftLine} fill="none" stroke="#0F766E" strokeWidth={2.8} />
-            <path d={rightLine} fill="none" stroke="#1D4ED8" strokeWidth={2.8} />
+            <path d={leftLine} fill="none" stroke="var(--color-atlas-teal)" strokeWidth={2.8} />
+            <path d={rightLine} fill="none" stroke="var(--color-atlas-blue)" strokeWidth={2.8} />
             <circle
               cx={xScale(pdw)}
               cy={yScale(Math.min(15, sliderRes.score))}
               r={6.5}
-              fill="#BE123C"
-              stroke="#FFFFFF"
+              fill="var(--color-atlas-rose)"
+              stroke="var(--color-paper-card)"
               strokeWidth={2}
             />
             {[0, 5, 20, 40, 60].map((t) => (
@@ -1511,7 +1511,7 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
                 x={xScale(t)}
                 y={height - pad.bottom + 15}
                 textAnchor="middle"
-                className="fill-[#4E5460] font-code text-[10px]"
+                className="fill-ink-muted font-code text-[10px]"
               >
                 {t}%
               </text>
@@ -1519,7 +1519,7 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
             <text
               x={xScale(5) + 6}
               y={pad.top + 14}
-              className="fill-rose-700 font-code text-[10px] font-bold"
+              className="fill-rose-700 dark:fill-rose-300 font-code text-[10px] font-bold"
             >
               salto +3,6365 em PDW &gt; 5%
             </text>

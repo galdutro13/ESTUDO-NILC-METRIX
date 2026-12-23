@@ -21,7 +21,7 @@ function renderInline(segment: string): React.ReactNode[] {
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#181A1F]">
+        <strong key={idx} className="font-semibold text-ink">
           {renderInline(part.slice(2, -2))}
         </strong>
       );
@@ -37,7 +37,7 @@ function renderInline(segment: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded bg-[#F3EFE7] px-1.5 py-0.5 font-code text-[0.86em] text-[#181A1F] border border-[#E4DEC9]"
+          className="rounded bg-paper-muted px-1.5 py-0.5 font-code text-[0.86em] text-ink border border-rule"
         >
           {part.slice(1, -1)}
         </code>
@@ -59,7 +59,7 @@ export function RichProse({ text, className = '' }: RichProseProps) {
     .filter(Boolean);
 
   return (
-    <div className={`space-y-3 leading-relaxed text-[#343944] ${className}`}>
+    <div className={`space-y-3 leading-relaxed text-ink-body ${className}`}>
       {paragraphs.map((p, idx) => (
         <p key={idx}>{renderInline(p)}</p>
       ))}

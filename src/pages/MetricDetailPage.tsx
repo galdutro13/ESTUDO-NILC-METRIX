@@ -9,18 +9,18 @@ export function MetricDetailPage() {
 
   if (!metric) {
     return (
-      <div className="rounded-2xl border border-[#E4DEC9] bg-white p-10 text-center space-y-4">
-        <h1 className="font-editorial text-3xl font-bold text-[#181A1F]">
+      <div className="rounded-2xl border border-rule bg-paper-card p-10 text-center space-y-4">
+        <h1 className="font-editorial text-3xl font-bold text-ink">
           Métrica ainda não publicada no núcleo interativo
         </h1>
-        <p className="mx-auto max-w-lg text-sm text-[#4E5460]">
+        <p className="mx-auto max-w-lg text-sm text-ink-muted">
           O slug <code className="font-code">{slug}</code> não pertence ao recorte MVP atual de 10
           métricas, ou ainda está planejado para a Fase 4 (gerável via{' '}
           <code className="font-code">pipeline/scripts/scaffold_metric.py</code>).
         </p>
         <Link
           to="/explorar"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#181A1F] px-4 py-2 text-sm font-semibold text-white"
+          className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-on-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar ao catálogo
@@ -39,12 +39,12 @@ export function MetricDetailPage() {
 
       <nav
         aria-label="Navegação sequencial entre métricas"
-        className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E4DEC9] pt-6"
+        className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6"
       >
         {prev ? (
           <Link
             to={`/metrica/${prev.id}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E4DEC9] bg-white px-4 py-2.5 text-sm font-medium text-[#181A1F] hover:border-[#181A1F]"
+            className="inline-flex items-center gap-2 rounded-xl border border-rule bg-paper-card px-4 py-2.5 text-sm font-medium text-ink hover:border-ink"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>
@@ -58,7 +58,7 @@ export function MetricDetailPage() {
         {next && (
           <Link
             to={`/metrica/${next.id}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E4DEC9] bg-white px-4 py-2.5 text-sm font-medium text-[#181A1F] hover:border-[#181A1F]"
+            className="inline-flex items-center gap-2 rounded-xl border border-rule bg-paper-card px-4 py-2.5 text-sm font-medium text-ink hover:border-ink"
           >
             <span>
               Próxima: <strong className="font-code">{next.audit.officialSlug}</strong>

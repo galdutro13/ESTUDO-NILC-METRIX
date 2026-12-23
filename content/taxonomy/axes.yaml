@@ -5,8 +5,8 @@ axes:
     shortNamePt: Leiturabilidade
     descriptionPt: >-
       Contagens estruturais básicas, fórmulas clássicas de facilidade de leitura adaptadas ao português brasileiro e indicadores macro de simplicidade textual.
-    accentColor: "#0F766E"
-    badgeBg: "#CCFBF1"
+    accentColor: "var(--color-atlas-teal)"
+    badgeBg: "var(--color-teal-soft)"
     icon: "Gauge"
     officialCategoryIds:
       - medidas-descritivas
@@ -19,8 +19,8 @@ axes:
     shortNamePt: Léxico
     descriptionPt: >-
       Variedade e repetição de vocabulário, normalização frente ao tamanho do texto, frequência em grandes corpora do português e propriedades semânticas lexicais.
-    accentColor: "#B45309"
-    badgeBg: "#FEF3C7"
+    accentColor: "var(--color-atlas-amber)"
+    badgeBg: "var(--color-amber-soft)"
     icon: "BookOpen"
     officialCategoryIds:
       - diversidade-lexical
@@ -33,8 +33,8 @@ axes:
     shortNamePt: Sintaxe
     descriptionPt: >-
       Distribuição de classes gramaticais, densidade informacional, profundidade de árvores de constituintes e distâncias lineares em árvores de dependência.
-    accentColor: "#1D4ED8"
-    badgeBg: "#DBEAFE"
+    accentColor: "var(--color-atlas-blue)"
+    badgeBg: "var(--color-blue-soft)"
     icon: "GitBranch"
     officialCategoryIds:
       - informacoes-morfossintaticas
@@ -47,8 +47,8 @@ axes:
     shortNamePt: Coesão
     descriptionPt: >-
       Mecanismos locais e globais que amarram sentenças em um todo coerente: cadeias referenciais, similaridade semântica latente (LSA), conectivos e tempo verbal.
-    accentColor: "#7E22CE"
-    badgeBg: "#F3E8FF"
+    accentColor: "var(--color-atlas-purple)"
+    badgeBg: "var(--color-purple-soft)"
     icon: "Link2"
     officialCategoryIds:
       - coesao-referencial
@@ -62,8 +62,8 @@ axes:
     shortNamePt: Psicolinguística
     descriptionPt: >-
       Propriedades cognitivas das palavras de conteúdo estimadas a partir de normas psicolinguísticas do português brasileiro: concretude, imaginabilidade, familiaridade e idade de aquisição.
-    accentColor: "#BE123C"
-    badgeBg: "#FFE4E6"
+    accentColor: "var(--color-atlas-rose)"
+    badgeBg: "var(--color-rose-soft)"
     icon: "Brain"
     officialCategoryIds:
       - medidas-psicolinguisticas

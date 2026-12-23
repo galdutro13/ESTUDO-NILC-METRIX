@@ -54,7 +54,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -67,8 +67,8 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Ordem direta SVO)' : 'Texto B (Oração intercalada)'}
@@ -77,7 +77,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
         </div>
 
         {sentences.length > 1 && (
-          <div className="flex items-center gap-2 text-xs text-[#4E5460]">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
             <span>Sentença:</span>
             {sentences.map((s) => (
               <button
@@ -86,8 +86,8 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
                 onClick={() => setSentenceIdx(s.index)}
                 className={`rounded px-2 py-1 font-code ${
                   safeSentIdx === s.index
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'bg-[#F3EFE7] text-[#343944]'
+                    ? 'bg-atlas-blue text-on-ink'
+                    : 'bg-paper-muted text-ink-body'
                 }`}
               >
                 S{s.index + 1}
@@ -98,14 +98,14 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       {sampleIdx === 1 && (
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
           <input
             type="checkbox"
             checked={parserErrorPP}
             onChange={(e) => setParserErrorPP(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>
             Simular erro de anexo preposicional (PP-attachment): reanexar &quot;sensor&quot; (17)
             de &quot;analisou&quot; (10) → &quot;exame&quot; (13)
@@ -114,7 +114,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
             dep_distance (NILC-Metrix: soma média/sentença)
           </div>
@@ -122,25 +122,25 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
             {formatPtNumber(calc.meanSentenceSum, 2)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             MDD clássica (distância média por arco)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#1D4ED8]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
             {formatPtNumber(calc.meanDependencyDistance, 2)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Maior arco nesta sentença
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
             {Math.max(0, ...activeEdges.map((e) => e.distance))} palavras
           </div>
         </div>
       </div>
 
-      <div className="scroll-lab overflow-x-auto rounded-xl border border-[#E4DEC9] bg-white p-3">
+      <div className="scroll-lab overflow-x-auto rounded-xl border border-rule bg-paper-card p-3">
         <svg width={svgWidth} height={svgHeight} className="mx-auto block">
           {/* Arcos de dependência */}
           {activeEdges.map((edge) => {
@@ -151,12 +151,12 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
             const isHovered = hoveredDepId === edge.depId;
             const isSimulatedEdge = parserErrorPP && edge.depId === 17;
             const strokeColor = isSimulatedEdge
-              ? '#E11D48'
+              ? 'var(--color-plot-rose)'
               : edge.distance >= 5
-                ? '#BE123C'
+                ? 'var(--color-atlas-rose)'
                 : edge.distance >= 3
-                  ? '#B45309'
-                  : '#1D4ED8';
+                  ? 'var(--color-atlas-amber)'
+                  : 'var(--color-atlas-blue)';
             const labelText = `${edge.rel} (${edge.distance})`;
             const labelW = Math.max(46, labelText.length * 6.2 + 8);
             const labelY = baseLineY - 12 - arcHeight * 0.52;
@@ -183,7 +183,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
                   width={labelW}
                   height={14}
                   rx={4}
-                  fill="#FFFFFF"
+                  fill="var(--color-paper-card)"
                   fillOpacity={0.92}
                   opacity={hoveredDepId && !isHovered ? 0.2 : 1}
                 />
@@ -213,14 +213,14 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
                   width={74}
                   height={44}
                   rx={8}
-                  fill={isRoot ? '#181A1F' : '#FAF8F4'}
-                  stroke={isRoot ? '#181A1F' : '#D8D0BC'}
+                  fill={isRoot ? 'var(--color-ink)' : 'var(--color-paper)'}
+                  stroke={isRoot ? 'var(--color-ink)' : 'var(--color-rule-strong)'}
                 />
                 <text
                   y={17}
                   textAnchor="middle"
                   className="text-[10.5px] font-semibold"
-                  fill={isRoot ? '#FFFFFF' : '#181A1F'}
+                  fill={isRoot ? 'var(--color-on-ink)' : 'var(--color-ink)'}
                 >
                   {tok.text.length > 13 ? `${tok.text.slice(0, 12)}…` : tok.text}
                 </text>
@@ -228,7 +228,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
                   y={33}
                   textAnchor="middle"
                   className="font-code text-[9px]"
-                  fill={isRoot ? '#D6D3D1' : '#4E5460'}
+                  fill={isRoot ? 'var(--color-on-ink-muted)' : 'var(--color-ink-muted)'}
                 >
                   #{tok.id} · {tok.pos}
                 </text>
@@ -236,7 +236,7 @@ function DependencyExplorer({ metric }: { metric: MetricRecord }) {
             );
           })}
         </svg>
-        <p className="mt-2 text-center text-xs text-[#4E5460]">
+        <p className="mt-2 text-center text-xs text-ink-muted">
           Passe o cursor sobre qualquer arco para isolar a relação e ver a distância linear{' '}
           <code>|pos(dep) − head|</code>. Em telas estreitas, deslize horizontalmente.
         </p>
@@ -370,7 +370,7 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -382,8 +382,8 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Ramif. direita · 0,83)' : 'Texto B (Ramif. esquerda · 1,83)'}
@@ -391,12 +391,12 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#343944]">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-body">
           <input
             type="checkbox"
             checked={showWeights}
             onChange={(e) => setShowWeights(e.target.checked)}
-            className="h-4 w-4 accent-[#1D4ED8]"
+            className="h-4 w-4 accent-atlas-blue"
           />
           <span>Mostrar pesos (0, 1, 2…)</span>
         </label>
@@ -404,9 +404,9 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
 
       {/* Controles de derivação palavra-a-palavra + pilha cognitiva */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 lg:col-span-7">
+        <div className="rounded-xl border border-rule bg-paper p-4 lg:col-span-7">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
               Derivação esquerda → direita (palavra {safeLeafIdx + 1} de {yngve.leaves.length})
             </span>
             <div className="flex items-center gap-1">
@@ -414,7 +414,7 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                 type="button"
                 onClick={() => setActiveLeafIdx((i) => Math.max(0, i - 1))}
                 disabled={safeLeafIdx === 0}
-                className="rounded border border-[#E4DEC9] bg-white p-1 disabled:opacity-40"
+                className="rounded border border-rule bg-paper-card p-1 disabled:opacity-40"
                 aria-label="Palavra anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -425,7 +425,7 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                   setActiveLeafIdx((i) => Math.min(yngve.leaves.length - 1, i + 1))
                 }
                 disabled={safeLeafIdx === yngve.leaves.length - 1}
-                className="rounded border border-[#E4DEC9] bg-white p-1 disabled:opacity-40"
+                className="rounded border border-rule bg-paper-card p-1 disabled:opacity-40"
                 aria-label="Próxima palavra"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -441,8 +441,8 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                 onClick={() => setActiveLeafIdx(i)}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-all ${
                   i === safeLeafIdx
-                    ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                    : 'border-[#E4DEC9] bg-white text-[#181A1F] hover:bg-[#F3EFE7]'
+                    ? 'border-atlas-blue bg-atlas-blue text-on-ink'
+                    : 'border-rule bg-paper-card text-ink hover:bg-paper-muted'
                 }`}
               >
                 {leaf.word}{' '}
@@ -451,9 +451,9 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
             ))}
           </div>
 
-          <p className="mt-3 text-xs text-[#4E5460]">
+          <p className="mt-3 text-xs text-ink-muted">
             Caminho da raiz até <strong>&quot;{activeLeaf.word}&quot;</strong>:{' '}
-            <code className="font-code text-[#181A1F]">
+            <code className="font-code text-ink">
               {activeLeaf.pathWeights.join(' + ')} = {activeLeaf.score}
             </code>{' '}
             (média da sentença: <strong>{formatPtNumber(yngve.sentenceScore, 3)}</strong>)
@@ -461,24 +461,24 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
         </div>
 
         {/* Widget visual da Pilha de Memória Operacional */}
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-5">
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-5">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Carga na pilha cognitiva em &quot;{activeLeaf.word}&quot;
           </div>
           <div className="mt-2 flex items-end gap-4">
-            <div className="font-code text-3xl font-bold text-[#1D4ED8]">
+            <div className="font-code text-3xl font-bold text-atlas-blue">
               {activeLeaf.score}
             </div>
             <div className="flex flex-col-reverse gap-1">
               {activeLeaf.score === 0 ? (
-                <span className="rounded bg-teal-50 px-2 py-1 text-xs text-teal-800 border border-teal-200">
+                <span className="rounded bg-teal-50 dark:bg-teal-950/55 px-2 py-1 text-xs text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800">
                   Pilha vazia (ramificação à direita)
                 </span>
               ) : (
                 Array.from({ length: activeLeaf.score }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-3.5 w-36 rounded bg-[#1D4ED8]/80 text-[9px] font-code text-white flex items-center justify-center"
+                    className="h-3.5 w-36 rounded bg-atlas-blue/80 text-[9px] font-code text-on-ink flex items-center justify-center"
                   >
                     constituinte pendente #{idx + 1}
                   </div>
@@ -490,7 +490,7 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       {/* Árvore de constituintes SVG */}
-      <div className="scroll-lab overflow-x-auto rounded-xl border border-[#E4DEC9] bg-white p-3">
+      <div className="scroll-lab overflow-x-auto rounded-xl border border-rule bg-paper-card p-3">
         <svg width={layout.width} height={layout.height} className="mx-auto block">
           {layout.edges.map((edge, idx) => {
             const onPath = highlightedIds.has(edge.from.id) && highlightedIds.has(edge.to.id);
@@ -503,22 +503,22 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                   y1={edge.from.y + 14}
                   x2={edge.to.x}
                   y2={edge.to.y - 14}
-                  stroke={onPath ? '#1D4ED8' : '#C7BFA9'}
+                  stroke={onPath ? 'var(--color-atlas-blue)' : 'var(--color-track)'}
                   strokeWidth={onPath ? 2.8 : 1.5}
                 />
                 {showWeights && (
                   <g transform={`translate(${mx}, ${my})`}>
                     <circle
                       r={9}
-                      fill={onPath ? (edge.weight > 0 ? '#BE123C' : '#0F766E') : '#F3EFE7'}
-                      stroke="#FFFFFF"
+                      fill={onPath ? (edge.weight > 0 ? 'var(--color-atlas-rose)' : 'var(--color-atlas-teal)') : 'var(--color-paper-muted)'}
+                      stroke="var(--color-paper-card)"
                       strokeWidth={1.5}
                     />
                     <text
                       dy="0.33em"
                       textAnchor="middle"
                       className="font-code text-[10px] font-bold"
-                      fill={onPath ? '#FFFFFF' : '#4E5460'}
+                      fill={onPath ? 'var(--color-on-ink)' : 'var(--color-ink-muted)'}
                     >
                       {edge.weight}
                     </text>
@@ -546,14 +546,14 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                   width={52}
                   height={28}
                   rx={6}
-                  fill={onPath ? '#1D4ED8' : '#FAF8F4'}
-                  stroke={onPath ? '#1D4ED8' : '#D8D0BC'}
+                  fill={onPath ? 'var(--color-atlas-blue)' : 'var(--color-paper)'}
+                  stroke={onPath ? 'var(--color-atlas-blue)' : 'var(--color-rule-strong)'}
                 />
                 <text
                   dy="0.33em"
                   textAnchor="middle"
                   className="font-code text-[11px] font-semibold"
-                  fill={onPath ? '#FFFFFF' : '#181A1F'}
+                  fill={onPath ? 'var(--color-on-ink)' : 'var(--color-ink)'}
                 >
                   {node.label}
                 </text>
@@ -562,7 +562,7 @@ function YngveConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                     y={30}
                     textAnchor="middle"
                     className={`text-[12px] ${
-                      onPath ? 'fill-[#1D4ED8] font-bold' : 'fill-[#181A1F] font-medium'
+                      onPath ? 'fill-atlas-blue font-bold' : 'fill-ink font-medium'
                     }`}
                   >
                     {node.word}
@@ -651,10 +651,10 @@ const nobelStats = countNobelNps(NOBEL_LXPARSER_BROKEN_NPS);
 const nobelExpected = countNobelNps(NOBEL_EXPECTED_NPS);
 
 const NP_PALETTE = [
-  'bg-blue-50 border-blue-300 text-blue-950',
-  'bg-teal-50 border-teal-300 text-teal-950',
-  'bg-violet-50 border-violet-300 text-violet-950',
-  'bg-amber-50 border-amber-300 text-amber-950',
+  'bg-blue-50 dark:bg-blue-950/55 border-blue-300 dark:border-blue-700 text-blue-950 dark:text-blue-100',
+  'bg-teal-50 dark:bg-teal-950/55 border-teal-300 dark:border-teal-700 text-teal-950 dark:text-teal-100',
+  'bg-violet-50 dark:bg-violet-950/55 border-violet-300 dark:border-violet-700 text-violet-950 dark:text-violet-100',
+  'bg-amber-50 dark:bg-amber-950/55 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-100',
 ];
 
 function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
@@ -671,7 +671,7 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -683,8 +683,8 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 !simulateParserSplit && sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (NPs breves · 2,00)' : 'Texto B (NPs longos · 6,00)'}
@@ -692,14 +692,14 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950 sm:text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100 sm:text-sm">
           <input
             type="checkbox"
             checked={simulateParserSplit}
             onChange={(e) => setSimulateParserSplit(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>Caso oficial guten.py: erro do LX-Parser em &quot;Jeffrey C. Hall&quot;</span>
         </label>
       </div>
@@ -707,7 +707,7 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
       {simulateParserSplit ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-rose-300 bg-rose-950 p-3.5 text-white">
+            <div className="rounded-xl border border-rose-300 dark:border-rose-700 bg-rose-950 p-3.5 text-white">
               <div className="text-xs uppercase tracking-wide text-rose-200">
                 Recontagem dos NPs transcritos (4 sent.)
               </div>
@@ -718,20 +718,20 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
                 Recontagem humana (3 sent.): {formatPtNumber(nobelExpected.meanOfMeans, 2)}
               </div>
             </div>
-            <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-              <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+            <div className="rounded-xl border border-rule bg-paper p-3.5">
+              <div className="text-xs uppercase tracking-wide text-ink-muted">
                 Média global sobre todos os NPs
               </div>
-              <div className="mt-1 font-code text-2xl font-bold text-[#1D4ED8]">
+              <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
                 {formatPtNumber(nobelStats.globalMean, 2)}
               </div>
-              <div className="text-[11px] text-[#4E5460]">Difere da média das médias!</div>
+              <div className="text-[11px] text-ink-muted">Difere da média das médias!</div>
             </div>
-            <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-              <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+            <div className="rounded-xl border border-rule bg-paper p-3.5">
+              <div className="text-xs uppercase tracking-wide text-ink-muted">
                 max_noun_phrase
               </div>
-              <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+              <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
                 {nobelStats.maxNp} palavras
               </div>
             </div>
@@ -739,17 +739,17 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
 
           <div className="space-y-2.5">
             {nobelGolden && (
-              <p className="text-xs text-[#4E5460]">
+              <p className="text-xs text-ink-muted">
                 Obtido pelo LX-Parser (4 sent.): <strong>{formatPtNumber(nobelGolden.officialValue, 5)}</strong>.
                 O resultado oficial usa as folhas das árvores. Os cálculos desta simulação usam
                 as palavras dos sintagmas transcritos em <code>guten.py</code>.
               </p>
             )}
             {nobelStats.groups.map((g, gi) => (
-              <div key={gi} className="rounded-xl border border-[#E4DEC9] bg-white p-3.5">
+              <div key={gi} className="rounded-xl border border-rule bg-paper-card p-3.5">
                 <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-code font-bold text-[#181A1F]">{g.sentLabel}</span>
-                  <span className="font-code text-[#1D4ED8]">
+                  <span className="font-code font-bold text-ink">{g.sentLabel}</span>
+                  <span className="font-code text-atlas-blue">
                     Média da sentença: <strong>{formatPtNumber(nobelStats.sentMeans[gi], 2)}</strong>
                   </span>
                 </div>
@@ -759,7 +759,7 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
                       key={ni}
                       className={`rounded-lg border px-2.5 py-1 text-xs ${
                         np.text.includes('falso') || np.text === 'Jeffrey C.'
-                          ? 'border-rose-400 bg-rose-50 text-rose-950 font-semibold'
+                          ? 'border-rose-400 dark:border-rose-600 bg-rose-50 dark:bg-rose-950/55 text-rose-950 dark:text-rose-100 font-semibold'
                           : NP_PALETTE[ni % NP_PALETTE.length]
                       }`}
                     >
@@ -775,7 +775,7 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+            <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
               <div className="text-xs uppercase tracking-wide text-stone-300">
                 mean_noun_phrase (NILC-Metrix)
               </div>
@@ -784,20 +784,20 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
               </div>
               <div className="text-[11px] text-stone-300">Média das médias por sentença</div>
             </div>
-            <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-              <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+            <div className="rounded-xl border border-rule bg-paper p-3.5">
+              <div className="text-xs uppercase tracking-wide text-ink-muted">
                 Média global de NPs
               </div>
-              <div className="mt-1 font-code text-2xl font-bold text-[#1D4ED8]">
+              <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
                 {formatPtNumber(calc.globalNpMean, 2)}
               </div>
-              <div className="text-[11px] text-[#4E5460]">{calc.totalNps} NPs de topo</div>
+              <div className="text-[11px] text-ink-muted">{calc.totalNps} NPs de topo</div>
             </div>
-            <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-              <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+            <div className="rounded-xl border border-rule bg-paper p-3.5">
+              <div className="text-xs uppercase tracking-wide text-ink-muted">
                 max_noun_phrase
               </div>
-              <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+              <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
                 {calc.maxNpSize} palavras
               </div>
             </div>
@@ -817,12 +817,12 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
               }
 
               return (
-                <div key={sent.index} className="rounded-xl border border-[#E4DEC9] bg-white p-4">
+                <div key={sent.index} className="rounded-xl border border-rule bg-paper-card p-4">
                   <div className="mb-2.5 flex items-center justify-between text-xs">
-                    <span className="rounded bg-[#F3EFE7] px-2 py-0.5 font-code font-bold text-[#181A1F]">
+                    <span className="rounded bg-paper-muted px-2 py-0.5 font-code font-bold text-ink">
                       S{sIdx + 1}
                     </span>
-                    <span className="font-code text-[#1D4ED8]">
+                    <span className="font-code text-atlas-blue">
                       Média na sentença:{' '}
                       <strong>{formatPtNumber(calc.perSentenceMeans[sIdx], 2)}</strong> (tamanhos:{' '}
                       {calc.perSentenceNpSizes[sIdx].join(', ')})
@@ -839,12 +839,12 @@ function MeanNounPhraseExplorer({ metric }: { metric: MetricRecord }) {
                         >
                           <span className="font-code text-[10px] font-bold opacity-75">NP</span>
                           <span>{chunk.tokens.map((t) => t.text).join(' ')}</span>
-                          <span className="rounded bg-white/80 px-1.5 py-0.5 font-code text-[10px] font-bold">
+                          <span className="rounded bg-paper-card/80 px-1.5 py-0.5 font-code text-[10px] font-bold">
                             {chunk.tokens.length}w
                           </span>
                         </span>
                       ) : (
-                        <span key={ci} className="px-1 text-sm text-[#4E5460]">
+                        <span key={ci} className="px-1 text-sm text-ink-muted">
                           {chunk.tokens.map((t) => t.text).join(' ')}
                         </span>
                       )
@@ -907,7 +907,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -919,8 +919,8 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Canônica · Frazier 4,50)' : 'Texto B (Oração sujeito · Frazier 7,00)'}
@@ -928,12 +928,12 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-rule bg-paper p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setScoringMode('frazier')}
             className={`rounded-md px-3 py-1.5 font-semibold ${
-              scoringMode === 'frazier' ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+              scoringMode === 'frazier' ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
             }`}
           >
             Frazier (bottom-up max-trigram)
@@ -942,7 +942,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
             type="button"
             onClick={() => setScoringMode('yngve')}
             className={`rounded-md px-3 py-1.5 font-semibold ${
-              scoringMode === 'yngve' ? 'bg-[#1D4ED8] text-white' : 'text-[#4E5460]'
+              scoringMode === 'yngve' ? 'bg-atlas-blue text-on-ink' : 'text-ink-muted'
             }`}
           >
             Yngve (top-down na mesma árvore)
@@ -955,17 +955,17 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
         <div
           className={`rounded-xl border p-3.5 ${
             scoringMode === 'frazier'
-              ? 'border-[#7E22CE]/30 bg-[#181A1F] text-white'
-              : 'border-[#E4DEC9] bg-[#FAF8F4] text-[#181A1F]'
+              ? 'border-atlas-purple/30 bg-panel text-white'
+              : 'border-rule bg-paper text-ink'
           }`}
         >
-          <div className={`text-[11px] uppercase tracking-wide ${scoringMode === 'frazier' ? 'text-purple-200' : 'text-[#4E5460]'}`}>
+          <div className={`text-[11px] uppercase tracking-wide ${scoringMode === 'frazier' ? 'text-purple-200' : 'text-ink-muted'}`}>
             frazier (maior trigrama)
           </div>
           <div className="mt-1 font-code text-2xl font-bold">
             {formatPtNumber(frazier.sentenceScore, 2)}
           </div>
-          <div className={`text-[11px] ${scoringMode === 'frazier' ? 'text-stone-300' : 'text-[#4E5460]'}`}>
+          <div className={`text-[11px] ${scoringMode === 'frazier' ? 'text-stone-300' : 'text-ink-muted'}`}>
             Trigrama pico: [{frazier.leaves
               .slice(frazier.maxTrigramStart, frazier.maxTrigramEnd + 1)
               .map((l) => l.word)
@@ -976,31 +976,31 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
         <div
           className={`rounded-xl border p-3.5 ${
             scoringMode === 'yngve'
-              ? 'border-[#1D4ED8]/30 bg-[#181A1F] text-white'
-              : 'border-[#E4DEC9] bg-[#FAF8F4] text-[#181A1F]'
+              ? 'border-atlas-blue/30 bg-panel text-white'
+              : 'border-rule bg-paper text-ink'
           }`}
         >
-          <div className={`text-[11px] uppercase tracking-wide ${scoringMode === 'yngve' ? 'text-blue-200' : 'text-[#4E5460]'}`}>
+          <div className={`text-[11px] uppercase tracking-wide ${scoringMode === 'yngve' ? 'text-blue-200' : 'text-ink-muted'}`}>
             yngve na mesma árvore
           </div>
           <div className="mt-1 font-code text-2xl font-bold">
             {formatPtNumber(yngve.sentenceScore, 2)}
           </div>
-          <div className={`text-[11px] ${scoringMode === 'yngve' ? 'text-stone-300' : 'text-[#4E5460]'}`}>
+          <div className={`text-[11px] ${scoringMode === 'yngve' ? 'text-stone-300' : 'text-ink-muted'}`}>
             Média global por folha (top-down)
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Folha selecionada: &quot;{activeFrazierLeaf.word}&quot;
           </div>
-          <div className="mt-1 font-code text-xl font-bold text-[#7E22CE]">
+          <div className="mt-1 font-code text-xl font-bold text-atlas-purple">
             {scoringMode === 'frazier'
               ? `Frazier = ${formatPtNumber(activeFrazierLeaf.score, 1)}`
               : `Yngve = ${activeYngveLeaf.score}`}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             {scoringMode === 'frazier'
               ? activeFrazierLeaf.pathLabels.length > 0
                 ? `Subida: ${activeFrazierLeaf.pathLabels.join(' → ')}`
@@ -1011,14 +1011,14 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       {/* Barra de folhas destacando o trigrama máximo */}
-      <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-        <div className="mb-2 flex items-center justify-between text-xs text-[#4E5460]">
+      <div className="rounded-xl border border-rule bg-paper p-3.5">
+        <div className="mb-2 flex items-center justify-between text-xs text-ink-muted">
           <span>
             Clique em qualquer palavra para inspecionar sua subida{' '}
             {scoringMode === 'frazier' ? 'bottom-up (+1,5 em S · +1 nos demais)' : 'top-down (0, 1, 2…)'}
           </span>
           {scoringMode === 'frazier' && (
-            <span className="rounded bg-purple-100 px-2 py-0.5 font-semibold text-purple-900">
+            <span className="rounded bg-purple-100 dark:bg-purple-900/65 px-2 py-0.5 font-semibold text-purple-900 dark:text-purple-100">
               Borda roxa = trigrama máximo ({formatPtNumber(frazier.sentenceScore, 1)})
             </span>
           )}
@@ -1037,10 +1037,10 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                 onClick={() => setActiveLeafIdx(idx)}
                 className={`rounded-lg border px-2.5 py-1.5 text-left transition-all ${
                   idx === safeLeafIdx
-                    ? 'border-[#181A1F] bg-[#181A1F] text-white'
+                    ? 'border-ink bg-ink text-on-ink'
                     : inMaxTri
-                      ? 'border-[#7E22CE] bg-purple-50 text-purple-950 ring-1 ring-[#7E22CE]/40'
-                      : 'border-[#E4DEC9] bg-white text-[#181A1F] hover:bg-[#F3EFE7]'
+                      ? 'border-atlas-purple bg-purple-50 dark:bg-purple-950/55 text-purple-950 dark:text-purple-100 ring-1 ring-atlas-purple/40'
+                      : 'border-rule bg-paper-card text-ink hover:bg-paper-muted'
                 }`}
               >
                 <div className="text-xs font-semibold">{leaf.word}</div>
@@ -1054,7 +1054,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       {/* Árvore SVG compartilhada */}
-      <div className="overflow-x-auto rounded-xl border border-[#E4DEC9] bg-white p-4">
+      <div className="overflow-x-auto rounded-xl border border-rule bg-paper-card p-4">
         <svg
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           className="mx-auto min-w-[540px] w-full h-auto"
@@ -1071,9 +1071,9 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                   stroke={
                     active
                       ? scoringMode === 'frazier'
-                        ? '#7E22CE'
-                        : '#1D4ED8'
-                      : '#CBD5E1'
+                        ? 'var(--color-atlas-purple)'
+                        : 'var(--color-atlas-blue)'
+                      : 'var(--color-plot-branch)'
                   }
                   strokeWidth={active ? 2.8 : 1.5}
                 />
@@ -1082,7 +1082,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                     x={(edge.from.x + edge.to.x) / 2 + 8}
                     y={(edge.from.y + edge.to.y) / 2}
                     className="font-code text-[10px] font-bold"
-                    fill={active ? '#1D4ED8' : '#64748B'}
+                    fill={active ? 'var(--color-atlas-blue)' : 'var(--color-plot-value)'}
                   >
                     {edge.weight}
                   </text>
@@ -1119,19 +1119,19 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                     active
                       ? scoringMode === 'frazier'
                         ? isSentenceNode
-                          ? '#7E22CE'
-                          : '#4C1D95'
-                        : '#1D4ED8'
-                      : '#FAF8F4'
+                          ? 'var(--color-atlas-purple)'
+                          : 'var(--color-plot-node)'
+                        : 'var(--color-atlas-blue)'
+                      : 'var(--color-paper)'
                   }
-                  stroke={active ? '#181A1F' : '#D8D0BC'}
+                  stroke={active ? 'var(--color-ink)' : 'var(--color-rule-strong)'}
                 />
                 <text
                   x={node.x}
                   y={node.y + 4}
                   textAnchor="middle"
                   className="font-code text-[11px] font-bold"
-                  fill={active ? '#FFFFFF' : '#181A1F'}
+                  fill={active ? 'var(--color-on-ink)' : 'var(--color-ink)'}
                 >
                   {node.label}
                 </text>
@@ -1139,7 +1139,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                   <text
                     x={node.x + 30}
                     y={node.y + 4}
-                    className="font-code text-[10px] font-bold fill-[#7E22CE]"
+                    className="font-code text-[10px] font-bold fill-atlas-purple"
                   >
                     {frazierBadge}
                   </text>
@@ -1149,7 +1149,7 @@ function FrazierConstituencyExplorer({ metric }: { metric: MetricRecord }) {
                     x={node.x}
                     y={node.y + 30}
                     textAnchor="middle"
-                    className="text-xs font-semibold fill-[#181A1F]"
+                    className="text-xs font-semibold fill-ink"
                   >
                     {node.word}
                   </text>

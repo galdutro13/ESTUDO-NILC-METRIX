@@ -11,7 +11,7 @@ interface SemanticSpaceExplorerProps {
   metric: MetricRecord;
 }
 
-const SENTENCE_COLORS = ['#0F766E', '#1D4ED8', '#7E22CE', '#BE123C'];
+const SENTENCE_COLORS = ['var(--color-atlas-teal)', 'var(--color-atlas-blue)', 'var(--color-atlas-purple)', 'var(--color-atlas-rose)'];
 
 function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
   const [sampleIdx, setSampleIdx] = useState<0 | 1>(0);
@@ -46,7 +46,7 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -58,8 +58,8 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -69,14 +69,14 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
           ))}
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-rule bg-paper p-0.5 text-xs">
           {[1, 2, 3].map((sIdx) => (
             <button
               key={sIdx}
               type="button"
               onClick={() => setStepIdx(sIdx)}
               className={`rounded-md px-2.5 py-1 font-code font-semibold ${
-                stepIdx === sIdx ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+                stepIdx === sIdx ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
               }`}
             >
               Inspecionar S{sIdx + 1}
@@ -86,7 +86,7 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
             lsa_givenness_mean (S1..S&#x1D62;&#x208B;&#x2081;)
           </div>
@@ -94,21 +94,21 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
             {formatPtNumber(result.givennessMean, 4)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Contraste lsa_adj_mean (só vizinha)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#1D4ED8]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
             {formatPtNumber(result.adjacentMean, 4)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Givenness / Novidade em S{stepIdx + 1}
           </div>
-          <div className="mt-1 font-code text-xl font-bold text-[#7E22CE]">
+          <div className="mt-1 font-code text-xl font-bold text-atlas-purple">
             {formatPtNumber(activeStep.givenness, 3)}{' '}
-            <span className="text-xs font-normal text-[#4E5460]">
+            <span className="text-xs font-normal text-ink-muted">
               (novo: {formatPtNumber(activeStep.novelty, 3)})
             </span>
           </div>
@@ -116,8 +116,8 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-6 space-y-3">
-          <div className="text-xs font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-6 space-y-3">
+          <div className="text-xs font-semibold text-ink">
             Progressão acumulada: Informação Dada vs. Novidade (S2 → S4)
           </div>
           {result.steps.map((st) => {
@@ -128,36 +128,36 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
                 type="button"
                 onClick={() => setStepIdx(st.sentenceIndex)}
                 className={`w-full rounded-xl border p-3 text-left transition-all ${
-                  isSel ? 'border-[#7E22CE] bg-[#F3E8FF]/40' : 'border-[#E4DEC9] bg-[#FAF8F4]'
+                  isSel ? 'border-atlas-purple bg-purple-soft/40' : 'border-rule bg-paper'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-code font-bold text-[#181A1F]">
+                  <span className="font-code font-bold text-ink">
                     S{st.sentenceIndex + 1} frente a S1..S{st.sentenceIndex}
                   </span>
-                  <span className="font-code font-semibold text-[#7E22CE]">
+                  <span className="font-code font-semibold text-atlas-purple">
                     givenness = {formatPtNumber(st.givenness, 3)} · adj ={' '}
                     {formatPtNumber(st.adjacentCosine, 3)}
                   </span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-rose-100">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-rose-100 dark:bg-rose-900/65">
                   <div
                     style={{ width: `${Math.round(Math.max(0, st.givenness) * 100)}%` }}
-                    className="h-full rounded-full bg-[#7E22CE] transition-all"
+                    className="h-full rounded-full bg-atlas-purple transition-all"
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-[#4E5460]">{sentences[st.sentenceIndex]}</p>
+                <p className="mt-1.5 text-xs text-ink-muted">{sentences[st.sentenceIndex]}</p>
               </button>
             );
           })}
-          <div className="rounded-lg border border-[#EFEAE0] bg-[#FAF8F4] p-2.5 text-xs text-[#4E5460]">
-            <strong className="font-code text-[#181A1F]">S1 (âncora inicial):</strong>{' '}
+          <div className="rounded-lg border border-rule-soft bg-paper p-2.5 text-xs text-ink-muted">
+            <strong className="font-code text-ink">S1 (âncora inicial):</strong>{' '}
             {sentences[0]}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-6 flex flex-col justify-between">
-          <div className="text-xs font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-6 flex flex-col justify-between">
+          <div className="text-xs font-semibold text-ink">
             Vetor da sentença S{stepIdx + 1} vs. Histórico Acumulado (S1..S{stepIdx})
           </div>
           <svg viewBox="0 0 270 270" className="mx-auto my-2 w-full max-w-[280px] h-auto">
@@ -165,12 +165,12 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
               cx={cx}
               cy={cy}
               r={radius}
-              fill="#FAF8F4"
-              stroke="#E4DEC9"
+              fill="var(--color-paper)"
+              stroke="var(--color-rule)"
               strokeDasharray="4 4"
             />
-            <line x1={cx - radius - 10} y1={cy} x2={cx + radius + 10} y2={cy} stroke="#E4DEC9" />
-            <line x1={cx} y1={cy - radius - 10} x2={cx} y2={cy + radius + 10} stroke="#E4DEC9" />
+            <line x1={cx - radius - 10} y1={cy} x2={cx + radius + 10} y2={cy} stroke="var(--color-rule)" />
+            <line x1={cx} y1={cy - radius - 10} x2={cx} y2={cy + radius + 10} stroke="var(--color-rule)" />
 
             {/* Vetores individuais das sentenças */}
             {baseSem.projected2D.map((pt, idx) => {
@@ -195,7 +195,7 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
                     cy={ty}
                     r={isTarget ? 6 : 3.8}
                     fill={color}
-                    stroke="#FFFFFF"
+                    stroke="var(--color-paper-card)"
                     strokeWidth={1.5}
                   />
                   <text
@@ -218,7 +218,7 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
               y1={cy}
               x2={cx + cumulative2D.x * radius}
               y2={cy - cumulative2D.y * radius}
-              stroke="#181A1F"
+              stroke="var(--color-ink)"
               strokeWidth={3}
               strokeDasharray="6 3"
             />
@@ -226,20 +226,20 @@ function LsaGivennessExplorer({ metric }: SemanticSpaceExplorerProps) {
               cx={cx + cumulative2D.x * radius}
               cy={cy - cumulative2D.y * radius}
               r={5.5}
-              fill="#181A1F"
-              stroke="#FFFFFF"
+              fill="var(--color-ink)"
+              stroke="var(--color-paper-card)"
               strokeWidth={1.5}
             />
             {target2D && (
               <polygon
                 points={`${cx},${cy} ${cx + cumulative2D.x * radius * 0.45},${cy - cumulative2D.y * radius * 0.45} ${cx + target2D.x * radius * 0.45},${cy - target2D.y * radius * 0.45}`}
-                fill="#7E22CE"
+                fill="var(--color-atlas-purple)"
                 opacity={0.22}
               />
             )}
-            <circle cx={cx} cy={cy} r={3} fill="#181A1F" />
+            <circle cx={cx} cy={cy} r={3} fill="var(--color-ink)" />
           </svg>
-          <p className="text-xs text-[#4E5460]">
+          <p className="text-xs text-ink-muted">
             A linha tracejada preta representa o vetor acumulado de{' '}
             <strong className="font-code">tokens[:{stepIdx}]</strong> (concatenação de{' '}
             {Array.from({ length: stepIdx }, (_, k) => `S${k + 1}`).join(' ∪ ')}, conforme{' '}
@@ -310,7 +310,7 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -323,8 +323,8 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 !negationTrap && sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Mesmo campo semântico)' : 'Texto B (Saltos desconexos)'}
@@ -332,7 +332,7 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950 sm:text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100 sm:text-sm">
           <input
             type="checkbox"
             checked={negationTrap}
@@ -340,15 +340,15 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
               setNegationTrap(e.target.checked);
               setSelectedPair([0, 1]);
             }}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>Armadilha da negação (S2 contradiz S1)</span>
         </label>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
             lsa_adj_mean (pares adjacentes)
           </div>
@@ -356,19 +356,19 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
             {formatPtNumber(lsa.adjacentMean, 4)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Par selecionado S{iSel + 1} ↔ S{jSel + 1}
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#7E22CE]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-purple">
             cos(θ) = {formatPtNumber(pairCos, 3)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Ângulo θ dos vetores em 4D
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {formatPtNumber(angleDeg, 1)}°
           </div>
         </div>
@@ -377,9 +377,9 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
       {/* Heatmap + Projeção 2D sincronizados */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Matriz de cosseno */}
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-6">
-          <div className="mb-3 flex items-center justify-between text-xs text-[#4E5460]">
-            <span className="font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-6">
+          <div className="mb-3 flex items-center justify-between text-xs text-ink-muted">
+            <span className="font-semibold text-ink">
               Matriz de Similaridade (clique em um par)
             </span>
             <span>Borda roxa = pares adjacentes</span>
@@ -388,14 +388,14 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
           <div className="grid grid-cols-5 gap-1.5 text-center font-code text-xs">
             <div />
             {sentences.map((_, col) => (
-              <div key={col} className="py-1 font-semibold text-[#4E5460]">
+              <div key={col} className="py-1 font-semibold text-ink-muted">
                 S{col + 1}
               </div>
             ))}
 
             {lsa.matrix.map((row, r) => (
               <div key={r} className="contents">
-                <div className="flex items-center justify-center font-semibold text-[#4E5460]">
+                <div className="flex items-center justify-center font-semibold text-ink-muted">
                   S{r + 1}
                 </div>
                 {row.map((val, c) => {
@@ -412,17 +412,17 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
                       onClick={() => setSelectedPair([Math.min(r, c), Math.max(r, c)])}
                       style={{
                         backgroundColor: isDiag
-                          ? '#F3EFE7'
-                          : `rgba(126, 34, 206, ${alpha * 0.72})`,
+                          ? 'var(--color-paper-muted)'
+                          : `rgb(var(--matrix-rgb) / ${alpha * 0.72})`,
                       }}
                       className={`rounded-lg py-3 font-semibold transition-all ${
                         isDiag
-                          ? 'text-stone-400 cursor-default'
+                          ? 'text-stone-400 dark:text-ink-muted cursor-default'
                           : val > 0.65
                             ? 'text-white'
-                            : 'text-[#181A1F]'
-                      } ${isAdj ? 'ring-2 ring-[#7E22CE]' : ''} ${
-                        isSelected ? 'scale-105 ring-2 ring-[#181A1F] ring-offset-1' : ''
+                            : 'text-ink'
+                      } ${isAdj ? 'ring-2 ring-atlas-purple' : ''} ${
+                        isSelected ? 'scale-105 ring-2 ring-ink ring-offset-1 dark:ring-offset-paper-card' : ''
                       }`}
                     >
                       {val.toFixed(2)}
@@ -439,8 +439,8 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
                 key={idx}
                 className={`rounded-lg border px-2.5 py-1.5 ${
                   idx === iSel || idx === jSel
-                    ? 'border-[#181A1F] bg-[#FAF8F4] text-[#181A1F]'
-                    : 'border-transparent text-[#4E5460]'
+                    ? 'border-ink bg-paper text-ink'
+                    : 'border-transparent text-ink-muted'
                 }`}
               >
                 <span
@@ -454,8 +454,8 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
         </div>
 
         {/* Plano vetorial 2D */}
-        <div className="rounded-xl border border-[#E4DEC9] bg-white p-4 lg:col-span-6 flex flex-col justify-between">
-          <div className="text-xs font-semibold text-[#181A1F]">
+        <div className="rounded-xl border border-rule bg-paper-card p-4 lg:col-span-6 flex flex-col justify-between">
+          <div className="text-xs font-semibold text-ink">
             Projeção 2D ilustrativa (os ângulos podem diferir dos calculados em 4D)
           </div>
 
@@ -464,18 +464,18 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
               cx={cx}
               cy={cy}
               r={radius}
-              fill="#FAF8F4"
-              stroke="#E4DEC9"
+              fill="var(--color-paper)"
+              stroke="var(--color-rule)"
               strokeDasharray="4 4"
             />
-            <line x1={cx - radius - 10} y1={cy} x2={cx + radius + 10} y2={cy} stroke="#E4DEC9" />
-            <line x1={cx} y1={cy - radius - 10} x2={cx} y2={cy + radius + 10} stroke="#E4DEC9" />
+            <line x1={cx - radius - 10} y1={cy} x2={cx + radius + 10} y2={cy} stroke="var(--color-rule)" />
+            <line x1={cx} y1={cy - radius - 10} x2={cx} y2={cy + radius + 10} stroke="var(--color-rule)" />
 
             {/* Arco angular entre p1 e p2 */}
             {p1 && p2 && (
               <polygon
                 points={`${cx},${cy} ${cx + p1.x * radius * 0.45},${cy - p1.y * radius * 0.45} ${cx + p2.x * radius * 0.45},${cy - p2.y * radius * 0.45}`}
-                fill="#7E22CE"
+                fill="var(--color-atlas-purple)"
                 opacity={0.22}
               />
             )}
@@ -501,7 +501,7 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
                     cy={ty}
                     r={isSelected ? 6 : 4}
                     fill={color}
-                    stroke="#FFFFFF"
+                    stroke="var(--color-paper-card)"
                     strokeWidth={1.5}
                   />
                   <text
@@ -518,18 +518,18 @@ function LsaAdjacentExplorer({ metric }: SemanticSpaceExplorerProps) {
               );
             })}
 
-            <circle cx={cx} cy={cy} r={3} fill="#181A1F" />
+            <circle cx={cx} cy={cy} r={3} fill="var(--color-ink)" />
           </svg>
 
           {negationTrap ? (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-950">
+            <div className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/55 p-3 text-xs text-rose-950 dark:text-rose-100">
               <strong>Armadilha ativa:</strong> S1 e S2 afirmam o <em>oposto exato</em>, mas
               compartilham as mesmas palavras de conteúdo (&quot;telescópio, espacial, luz,
               galáxias, remotas&quot;). No espaço LSA, seus vetores ficam quase sobrepostos (
               <strong>cos(θ) = {formatPtNumber(lsa.matrix[0][1], 3)}</strong>)!
             </div>
           ) : (
-            <p className="text-xs text-[#4E5460]">
+            <p className="text-xs text-ink-muted">
               Vetores apontando para a mesma direção formam ângulo pequeno (θ próximo de 0°,
               cosseno perto de 1). Domínios desconexos tendem à ortogonalidade (θ ≈ 90°, cosseno
               próximo de 0).

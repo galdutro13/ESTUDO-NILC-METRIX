@@ -39,17 +39,17 @@ export const SCALE_DIRECTION_LABEL: Record<
   'higher-more-complex': {
     label: 'Maior valor → maior complexidade',
     short: '↑ mais complexo',
-    tone: 'text-amber-800 bg-amber-50 border-amber-200',
+    tone: 'text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/55 border-amber-200 dark:border-amber-800',
   },
   'higher-easier': {
     label: 'Maior valor → menor complexidade (escala invertida)',
     short: '↑ mais simples',
-    tone: 'text-teal-800 bg-teal-50 border-teal-200',
+    tone: 'text-teal-800 dark:text-teal-200 bg-teal-50 dark:bg-teal-950/55 border-teal-200 dark:border-teal-800',
   },
   contextual: {
     label: 'Interpretação contextual / não-monotônica',
     short: '↔ contextual',
-    tone: 'text-violet-800 bg-violet-50 border-violet-200',
+    tone: 'text-violet-800 dark:text-violet-200 bg-violet-50 dark:bg-violet-950/55 border-violet-200 dark:border-violet-800',
   },
 };
 

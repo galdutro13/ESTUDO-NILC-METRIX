@@ -5,13 +5,131 @@
   --font-serif: "Newsreader", "Georgia", "Cambria", serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
+/* Os SVGs e as escalas do catálogo também usam estas cores fora das classes do Tailwind. */
+@theme static {
   --color-paper: #FAF8F4;
   --color-paper-card: #FFFFFF;
   --color-paper-muted: #F3EFE7;
+  --color-paper-hover: #E8E1D3;
+  --color-panel: #181A1F;
   --color-ink: #181A1F;
+  --color-ink-body: #343944;
   --color-ink-muted: #4E5460;
+  --color-ink-subtle: #6B7280;
+  --color-ink-faint: #9CA3AF;
+  --color-ink-note: #7D7666;
+  --color-on-ink: #FFFFFF;
+  --color-on-ink-muted: #D6D3D1;
   --color-rule: #E4DEC9;
+  --color-rule-soft: #EFEAE0;
+  --color-rule-strong: #D8D0BC;
+  --color-divider: #B5AD99;
+  --color-track: #C7BFA9;
+
+  --color-atlas-teal: #0F766E;
+  --color-atlas-amber: #B45309;
+  --color-atlas-blue: #1D4ED8;
+  --color-atlas-purple: #7E22CE;
+  --color-atlas-rose: #BE123C;
+  --color-atlas-green: #16A34A;
+
+  --color-teal-soft: #CCFBF1;
+  --color-amber-soft: #FEF3C7;
+  --color-blue-soft: #DBEAFE;
+  --color-purple-soft: #F3E8FF;
+  --color-rose-soft: #FFE4E6;
+  --color-green-soft: #DCFCE7;
+  --color-teal-label: #134E4A;
+  --color-amber-label: #78350F;
+  --color-blue-label: #1E3A8A;
+  --color-purple-label: #3B0764;
+  --color-rose-label: #881337;
+  --color-green-label: #14532D;
+  --color-teal-edge: #0D9488;
+  --color-amber-edge: #F59E0B;
+  --color-blue-edge: #3B82F6;
+  --color-rose-edge: #FB7185;
+  --color-green-edge: #22C55E;
+
+  --color-plot-grid: #EFECE2;
+  --color-plot-rose: #E11D48;
+  --color-plot-amber: #D97706;
+  --color-plot-branch: #CBD5E1;
+  --color-plot-value: #64748B;
+  --color-plot-node: #4C1D95;
+  --color-flesch-easy: #99F6E4;
+  --color-flesch-moderate: #D9F99D;
+  --color-flesch-hard: #FDE68A;
+  --color-flesch-very-hard: #FECDD3;
+}
+
+:root {
+  color-scheme: light;
+  --matrix-rgb: 126 34 206;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --matrix-rgb: 143 87 216;
+
+    --color-paper: #131618;
+    --color-paper-card: #1D2125;
+    --color-paper-muted: #292E33;
+    --color-paper-hover: #363C43;
+    --color-panel: #0E1115;
+    --color-ink: #F4F1EA;
+    --color-ink-body: #DBDFE4;
+    --color-ink-muted: #B9BFC8;
+    --color-ink-subtle: #A6AFBC;
+    --color-ink-faint: #929BA5;
+    --color-ink-note: #B4AC9D;
+    --color-on-ink: #121518;
+    --color-on-ink-muted: #464B52;
+    --color-rule: #40464D;
+    --color-rule-soft: #34393F;
+    --color-rule-strong: #737E8B;
+    --color-divider: #929BA5;
+    --color-track: #788391;
+
+    --color-atlas-teal: #68E3CF;
+    --color-atlas-amber: #FDC577;
+    --color-atlas-blue: #95BDFF;
+    --color-atlas-purple: #D4AAFF;
+    --color-atlas-rose: #FF99AE;
+    --color-atlas-green: #96DC89;
+
+    --color-teal-soft: #123C39;
+    --color-amber-soft: #48341C;
+    --color-blue-soft: #1B335A;
+    --color-purple-soft: #39254F;
+    --color-rose-soft: #4C2233;
+    --color-green-soft: #1E3C29;
+    --color-teal-label: #A0F6E7;
+    --color-amber-label: #FFDEAD;
+    --color-blue-label: #C5DBFF;
+    --color-purple-label: #ECD9FF;
+    --color-rose-label: #FFC5D2;
+    --color-green-label: #B7F6C2;
+    --color-teal-edge: #379D90;
+    --color-amber-edge: #C18B3F;
+    --color-blue-edge: #618FDD;
+    --color-rose-edge: #DA677F;
+    --color-green-edge: #5CAB6C;
+
+    --color-plot-grid: #424950;
+    --color-plot-rose: #FF7896;
+    --color-plot-amber: #F8B660;
+    --color-plot-branch: #727F92;
+    --color-plot-value: #B7C5D9;
+    --color-plot-node: #A78BFA;
+    --color-flesch-easy: #14615A;
+    --color-flesch-moderate: #435D33;
+    --color-flesch-hard: #744A1B;
+    --color-flesch-very-hard: #702B41;
+  }
 }
 
 @layer base {
@@ -42,11 +160,11 @@
   width: 8px;
 }
 .scroll-lab::-webkit-scrollbar-track {
-  background: #F3EFE7;
+  background: var(--color-paper-muted);
   border-radius: 9999px;
 }
 .scroll-lab::-webkit-scrollbar-thumb {
-  background: #C7BFA9;
+  background: var(--color-track);
   border-radius: 9999px;
 }
 

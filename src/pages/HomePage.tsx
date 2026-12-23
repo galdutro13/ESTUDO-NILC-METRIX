@@ -77,17 +77,17 @@ export function HomePage() {
   return (
     <div className="space-y-14">
       {/* Hero editorial */}
-      <section className="rounded-3xl border border-[#E4DEC9] bg-white p-7 sm:p-11 shadow-xs">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#0F766E]/25 bg-[#CCFBF1]/50 px-3 py-1 text-xs font-semibold text-[#0F766E]">
+      <section className="rounded-3xl border border-rule bg-paper-card p-7 sm:p-11 shadow-xs">
+        <div className="inline-flex items-center gap-2 rounded-full border border-atlas-teal/25 bg-teal-soft/50 px-3 py-1 text-xs font-semibold text-atlas-teal">
           <ShieldCheck className="h-3.5 w-3.5" />
           Auditado contra nilc-nlp/nilcmetrix @{catalog.generatedFrom.commitSha.slice(0, 7)}
         </div>
 
-        <h1 className="mt-4 max-w-4xl font-editorial text-4xl font-bold leading-tight text-[#181A1F] sm:text-5xl">
-          Como funcionam as métricas do <span className="text-[#0F766E]">NILC-Metrix</span>?
+        <h1 className="mt-4 max-w-4xl font-editorial text-4xl font-bold leading-tight text-ink sm:text-5xl">
+          Como funcionam as métricas do <span className="text-atlas-teal">NILC-Metrix</span>?
         </h1>
 
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#343944] sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-body sm:text-lg">
           Um atlas interativo para estudo e entendimento das métricas de complexidade textual,
           coesão e leiturabilidade em português brasileiro. Cada métrica conecta explicação conceitual,
           fórmula auditada no código-fonte oficial, textos contrastantes anotados, laboratório
@@ -97,21 +97,21 @@ export function HomePage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             to="/explorar"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#181A1F] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#343944]"
+            className="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-on-ink transition-colors hover:bg-ink-body"
           >
             <Compass className="h-4 w-4" />
             Explorar métricas e 14 categorias
           </Link>
           <Link
             to="/trilhas"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#181A1F] bg-white px-5 py-3 text-sm font-semibold text-[#181A1F] transition-colors hover:bg-[#F3EFE7]"
+            className="inline-flex items-center gap-2 rounded-xl border border-ink bg-paper-card px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-paper-muted"
           >
             <RouteIcon className="h-4 w-4" />
             Seguir trilhas guiadas
           </Link>
           <Link
             to="/metrica/flesch"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] px-5 py-3 text-sm font-semibold text-[#0F766E] transition-colors hover:border-[#0F766E]"
+            className="inline-flex items-center gap-2 rounded-xl border border-rule bg-paper px-5 py-3 text-sm font-semibold text-atlas-teal transition-colors hover:border-atlas-teal"
           >
             Começar por Flesch PT-BR
             <ArrowRight className="h-4 w-4" />
@@ -119,7 +119,7 @@ export function HomePage() {
         </div>
 
         {/* Métricas do projeto */}
-        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[#EFEAE0] pt-6 sm:grid-cols-5">
+        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-rule-soft pt-6 sm:grid-cols-5">
           {[
             [String(catalog.generatedFrom.totalDocumentedMetrics), 'Métricas oficiais mapeadas'],
             ['14 / 14', 'Categorias oficiais cobertas'],
@@ -127,9 +127,9 @@ export function HomePage() {
             ['6', 'Famílias visuais reutilizáveis'],
             [String(catalog.goldenSnapshots.length), 'Golden snapshots reais'],
           ].map(([value, label]) => (
-            <div key={label} className="rounded-xl bg-[#FAF8F4] p-3 border border-[#EFEAE0]">
-              <div className="font-code text-2xl font-bold text-[#181A1F]">{value}</div>
-              <div className="mt-0.5 text-xs text-[#4E5460]">{label}</div>
+            <div key={label} className="rounded-xl bg-paper p-3 border border-rule-soft">
+              <div className="font-code text-2xl font-bold text-ink">{value}</div>
+              <div className="mt-0.5 text-xs text-ink-muted">{label}</div>
             </div>
           ))}
         </div>
@@ -139,17 +139,17 @@ export function HomePage() {
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-editorial text-2xl font-bold text-[#181A1F] sm:text-3xl">
+            <h2 className="font-editorial text-2xl font-bold text-ink sm:text-3xl">
               Cinco eixos para navegar as 14 categorias oficiais
             </h2>
-            <p className="mt-1 text-sm text-[#4E5460]">
+            <p className="mt-1 text-sm text-ink-muted">
               Organização didática fiel à taxonomia de Leal et al. (2023) e{' '}
               <code className="font-code">templates/metrixdoc.html</code>.
             </p>
           </div>
           <Link
             to="/explorar"
-            className="text-sm font-semibold text-[#0F766E] hover:underline"
+            className="text-sm font-semibold text-atlas-teal hover:underline"
           >
             Ver todas as 200 métricas →
           </Link>
@@ -170,7 +170,7 @@ export function HomePage() {
               <Link
                 key={axis.id}
                 to={`/explorar?axis=${axis.id}`}
-                className="group rounded-2xl border border-[#E4DEC9] bg-white p-5 transition-all hover:border-[#181A1F] hover:shadow-xs flex flex-col justify-between"
+                className="group rounded-2xl border border-rule bg-paper-card p-5 transition-all hover:border-ink hover:shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -180,23 +180,23 @@ export function HomePage() {
                     >
                       Eixo 0{axis.order}
                     </span>
-                    <span className="font-code text-xs text-[#4E5460]">
+                    <span className="font-code text-xs text-ink-muted">
                       {axisMetrics.length} publicadas · {totalOfficial} oficiais
                     </span>
                   </div>
-                  <h3 className="mt-3 font-editorial text-xl font-bold text-[#181A1F] group-hover:text-[#0F766E]">
+                  <h3 className="mt-3 font-editorial text-xl font-bold text-ink group-hover:text-atlas-teal">
                     {axis.namePt}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4E5460]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                     {axis.descriptionPt}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#F3EFE7] pt-3">
+                <div className="mt-4 flex flex-wrap gap-1.5 border-t border-paper-muted pt-3">
                   {axisCategories.map((cat) => (
                     <span
                       key={cat!.id}
-                      className="rounded-md bg-[#FAF8F4] border border-[#E4DEC9] px-2 py-0.5 text-[11px] text-[#343944]"
+                      className="rounded-md bg-paper border border-rule px-2 py-0.5 text-[11px] text-ink-body"
                     >
                       {cat!.officialNamePt} ({cat!.officialMetricCount})
                     </span>
@@ -212,16 +212,16 @@ export function HomePage() {
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-editorial text-2xl font-bold text-[#181A1F] sm:text-3xl flex items-center gap-2">
-              <GitCompare className="h-6 w-6 text-[#0F766E]" />
+            <h2 className="font-editorial text-2xl font-bold text-ink sm:text-3xl flex items-center gap-2">
+              <GitCompare className="h-6 w-6 text-atlas-teal" />
               Pares contrastantes para estudo crítico
             </h2>
-            <p className="mt-1 text-sm text-[#4E5460]">
+            <p className="mt-1 text-sm text-ink-muted">
               Os 8 grandes pares dialéticos do atlas expõem diretamente vieses estatísticos,
               limites de analisadores e trade-offs metodológicos.
             </p>
           </div>
-          <Link to="/comparar" className="text-sm font-semibold text-[#0F766E] hover:underline">
+          <Link to="/comparar" className="text-sm font-semibold text-atlas-teal hover:underline">
             Abrir comparador →
           </Link>
         </div>
@@ -231,35 +231,35 @@ export function HomePage() {
             <Link
               key={`${pair.a}-${pair.b}`}
               to={`/comparar?a=${pair.a}&b=${pair.b}`}
-              className="group rounded-2xl border border-[#E4DEC9] bg-white p-5 transition-all hover:border-[#181A1F]"
+              className="group rounded-2xl border border-rule bg-paper-card p-5 transition-all hover:border-ink"
             >
-              <div className="flex flex-wrap items-center gap-1.5 font-code text-xs font-bold text-[#0F766E]">
-                <span className="rounded bg-[#FAF8F4] border border-[#E4DEC9] px-2 py-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 font-code text-xs font-bold text-atlas-teal">
+                <span className="rounded bg-paper border border-rule px-2 py-0.5">
                   {pair.a}
                 </span>
-                <span className="text-[#4E5460]">vs.</span>
-                <span className="rounded bg-[#FAF8F4] border border-[#E4DEC9] px-2 py-0.5">
+                <span className="text-ink-muted">vs.</span>
+                <span className="rounded bg-paper border border-rule px-2 py-0.5">
                   {pair.b}
                 </span>
               </div>
-              <h3 className="mt-3 font-editorial text-lg font-bold text-[#181A1F] group-hover:text-[#0F766E]">
+              <h3 className="mt-3 font-editorial text-lg font-bold text-ink group-hover:text-atlas-teal">
                 {pair.title}
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#4E5460]">{pair.summary}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{pair.summary}</p>
             </Link>
           ))}
         </div>
       </section>
 
       {/* As 6 Famílias Visuais Reutilizáveis */}
-      <section className="rounded-3xl border border-[#E4DEC9] bg-[#F3EFE7]/70 p-6 sm:p-8 space-y-4">
+      <section className="rounded-3xl border border-rule bg-paper-muted/70 p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2">
-          <Layers className="h-5 w-5 text-[#181A1F]" />
-          <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+          <Layers className="h-5 w-5 text-ink" />
+          <h2 className="font-editorial text-2xl font-bold text-ink">
             Arquitetura escalável: 6 famílias visuais para ~200 métricas
           </h2>
         </div>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#343944]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-body">
           Em vez de codificar páginas artesanais para cada métrica, todas as fichas seguem o mesmo
           schema validado por <code className="font-code">Zod</code> e despacham declarativamente
           para um dos seis componentes interativos abaixo.
@@ -273,18 +273,18 @@ export function HomePage() {
             return (
               <div
                 key={id}
-                className="rounded-xl border border-[#E4DEC9] bg-white p-4 flex flex-col justify-between"
+                className="rounded-xl border border-rule bg-paper-card p-4 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm text-[#181A1F]">{meta.namePt}</span>
-                    <span className="font-code text-[11px] text-[#0F766E]">
+                    <span className="font-semibold text-sm text-ink">{meta.namePt}</span>
+                    <span className="font-code text-[11px] text-atlas-teal">
                       {count} no atlas
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#4E5460]">{meta.subtitlePt}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{meta.subtitlePt}</p>
                 </div>
-                <div className="mt-2 font-code text-[10px] text-[#7D7666]">familyId: {id}</div>
+                <div className="mt-2 font-code text-[10px] text-ink-note">familyId: {id}</div>
               </div>
             );
           })}
@@ -294,11 +294,11 @@ export function HomePage() {
       {/* Trilhas guiadas */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-editorial text-2xl font-bold text-[#181A1F] flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-[#B45309]" />
+          <h2 className="font-editorial text-2xl font-bold text-ink flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-atlas-amber" />
             Trilhas guiadas de estudo
           </h2>
-          <Link to="/trilhas" className="text-sm font-semibold text-[#0F766E] hover:underline">
+          <Link to="/trilhas" className="text-sm font-semibold text-atlas-teal hover:underline">
             Ver todas as trilhas →
           </Link>
         </div>
@@ -308,23 +308,23 @@ export function HomePage() {
             <Link
               key={track.id}
               to="/trilhas"
-              className="rounded-2xl border border-[#E4DEC9] bg-white p-5 hover:border-[#181A1F] transition-all"
+              className="rounded-2xl border border-rule bg-paper-card p-5 hover:border-ink transition-all"
             >
-              <div className="flex items-center justify-between text-xs text-[#4E5460]">
-                <span className="font-semibold text-[#B45309]">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
+                <span className="font-semibold text-atlas-amber">
                   {track.metricIds.length} métricas
                 </span>
                 <span>~{track.estimatedMinutes} min</span>
               </div>
-              <h3 className="mt-2 font-editorial text-lg font-bold text-[#181A1F]">
+              <h3 className="mt-2 font-editorial text-lg font-bold text-ink">
                 {track.titlePt}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#4E5460]">{track.subtitlePt}</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">{track.subtitlePt}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {track.metricIds.map((mid) => (
                   <span
                     key={mid}
-                    className="rounded bg-[#FAF8F4] border border-[#E4DEC9] px-2 py-0.5 font-code text-[11px] text-[#181A1F]"
+                    className="rounded bg-paper border border-rule px-2 py-0.5 font-code text-[11px] text-ink"
                   >
                     {mid}
                   </span>

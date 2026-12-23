@@ -10,11 +10,11 @@ import {
 } from '../../content/catalog';
 
 const EDGE_COLORS: Record<string, string> = {
-  'corrects-bias-of': '#0F766E',
-  'contrasts-with': '#BE123C',
-  'uses-as-input': '#1D4ED8',
-  complements: '#B45309',
-  'shares-parser-risk': '#7E22CE',
+  'corrects-bias-of': 'var(--color-atlas-teal)',
+  'contrasts-with': 'var(--color-atlas-rose)',
+  'uses-as-input': 'var(--color-atlas-blue)',
+  complements: 'var(--color-atlas-amber)',
+  'shares-parser-risk': 'var(--color-atlas-purple)',
 };
 
 export function MetricRelationGraph() {
@@ -125,7 +125,7 @@ export function MetricRelationGraph() {
     <div className="space-y-4">
       {/* Filtros por Eixo Pedagógico */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
           Eixo:
         </span>
         <button
@@ -133,8 +133,8 @@ export function MetricRelationGraph() {
           onClick={() => setFilterAxis('all')}
           className={`rounded-full px-3 py-1 text-xs font-semibold border ${
             filterAxis === 'all'
-              ? 'border-[#181A1F] bg-[#181A1F] text-white'
-              : 'border-[#E4DEC9] bg-white text-[#343944]'
+              ? 'border-ink bg-ink text-on-ink'
+              : 'border-rule bg-paper-card text-ink-body'
           }`}
         >
           Todos os 5 eixos ({catalog.metrics.length})
@@ -150,8 +150,8 @@ export function MetricRelationGraph() {
             }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
               filterAxis === axis.id
-                ? 'border-[#181A1F] bg-[#181A1F] text-white'
-                : 'border-[#E4DEC9] bg-white text-[#343944]'
+                ? 'border-ink bg-ink text-on-ink'
+                : 'border-rule bg-paper-card text-ink-body'
             }`}
           >
             <span
@@ -165,7 +165,7 @@ export function MetricRelationGraph() {
 
       {/* Filtros de tipo de relação */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
           Relação:
         </span>
         <button
@@ -173,8 +173,8 @@ export function MetricRelationGraph() {
           onClick={() => setFilterType('all')}
           className={`rounded-full px-3 py-1 text-xs font-semibold border ${
             filterType === 'all'
-              ? 'border-[#181A1F] bg-[#181A1F] text-white'
-              : 'border-[#E4DEC9] bg-white text-[#343944]'
+              ? 'border-ink bg-ink text-on-ink'
+              : 'border-rule bg-paper-card text-ink-body'
           }`}
         >
           Todas as relações
@@ -186,8 +186,8 @@ export function MetricRelationGraph() {
             onClick={() => setFilterType(key)}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
               filterType === key
-                ? 'border-[#181A1F] bg-[#181A1F] text-white'
-                : 'border-[#E4DEC9] bg-white text-[#343944]'
+                ? 'border-ink bg-ink text-on-ink'
+                : 'border-rule bg-paper-card text-ink-body'
             }`}
           >
             <span
@@ -200,7 +200,7 @@ export function MetricRelationGraph() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#E4DEC9] bg-white p-4 lg:col-span-8">
+        <div className="rounded-2xl border border-rule bg-paper-card p-4 lg:col-span-8">
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
             {edges.map((e, idx) => {
               const s = nodeById.get(e.source);
@@ -219,7 +219,7 @@ export function MetricRelationGraph() {
                   key={`${e.source}-${e.target}-${idx}`}
                   d={`M ${s.x} ${s.y} Q ${mx} ${my} ${t.x} ${t.y}`}
                   fill="none"
-                  stroke={EDGE_COLORS[e.type] ?? '#94A3B8'}
+                  stroke={EDGE_COLORS[e.type] ?? 'var(--color-ink-subtle)'}
                   strokeWidth={isHighlighted ? 2.6 : 1.2}
                   opacity={isHighlighted ? 0.92 : touchesAxis ? 0.2 : 0.05}
                   strokeDasharray={e.type === 'contrasts-with' ? '5 3' : undefined}
@@ -242,7 +242,7 @@ export function MetricRelationGraph() {
                     cx={node.x}
                     cy={node.y}
                     r={isSelected ? 15 : 10}
-                    fill={isSelected ? node.color : '#FFFFFF'}
+                    fill={isSelected ? node.color : 'var(--color-paper-card)'}
                     stroke={node.color}
                     strokeWidth={isSelected ? 3 : 2.1}
                   />
@@ -252,7 +252,7 @@ export function MetricRelationGraph() {
                     dy="0.33em"
                     textAnchor={node.textAnchor}
                     className={`font-code text-[10px] ${
-                      isSelected ? 'fill-[#181A1F] font-bold' : 'fill-[#343944] font-medium'
+                      isSelected ? 'fill-ink font-bold' : 'fill-ink-body font-medium'
                     }`}
                   >
                     {node.metric.audit.officialSlug}
@@ -264,10 +264,10 @@ export function MetricRelationGraph() {
         </div>
 
         {/* Painel lateral de inspeção */}
-        <aside className="rounded-2xl border border-[#E4DEC9] bg-white p-5 lg:col-span-4 space-y-4">
+        <aside className="rounded-2xl border border-rule bg-paper-card p-5 lg:col-span-4 space-y-4">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-code text-xs font-bold text-[#0F766E]">
+              <span className="font-code text-xs font-bold text-atlas-teal">
                 {selectedMetric.audit.officialSlug}
               </span>
               {getAxisById(selectedMetric.audit.axisId) && (
@@ -282,16 +282,16 @@ export function MetricRelationGraph() {
                 </span>
               )}
             </div>
-            <h3 className="mt-1 font-editorial text-xl font-bold text-[#181A1F]">
+            <h3 className="mt-1 font-editorial text-xl font-bold text-ink">
               {selectedMetric.audit.officialNamePt}
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#4E5460]">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
               <RichInline text={selectedMetric.intuition.oneLinerPt} />
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-[#E4DEC9] pt-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+          <div className="space-y-2 border-t border-rule pt-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
               Relações conectadas ({connectedEdges.length})
             </div>
             {connectedEdges.map((edge, idx) => {
@@ -304,17 +304,17 @@ export function MetricRelationGraph() {
                   key={idx}
                   type="button"
                   onClick={() => setSelectedId(other.id)}
-                  className="w-full rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3 text-left hover:border-[#181A1F]"
+                  className="w-full rounded-xl border border-rule bg-paper p-3 text-left hover:border-ink"
                 >
                   <div className="flex items-center justify-between text-[11px] font-semibold">
                     <span style={{ color: EDGE_COLORS[edge.type] }}>
                       {RELATION_LABEL[edge.type]}
                     </span>
-                    <span className="font-code text-[#181A1F]">
+                    <span className="font-code text-ink">
                       {other.audit.officialSlug}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#4E5460]">
+                  <p className="mt-1 text-xs text-ink-muted">
                     <RichInline text={edge.rationalePt} />
                   </p>
                 </button>
@@ -324,7 +324,7 @@ export function MetricRelationGraph() {
 
           <Link
             to={`/metrica/${selectedMetric.id}`}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#181A1F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#343944]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink hover:bg-ink-body"
           >
             Abrir estudo completo
             <ArrowRight className="h-4 w-4" />

@@ -19,13 +19,13 @@ const SYNONYM_REPLACEMENTS: Record<number, string> = {
 };
 
 const LEMMA_COLORS: Record<string, string> = {
-  represa: '#0F766E',
-  água: '#1D4ED8',
-  estação: '#7E22CE',
-  técnicos: '#B45309',
-  médico: '#0F766E',
-  paciente: '#1D4ED8',
-  exame: '#7E22CE',
+  represa: 'var(--color-atlas-teal)',
+  água: 'var(--color-atlas-blue)',
+  estação: 'var(--color-atlas-purple)',
+  técnicos: 'var(--color-atlas-amber)',
+  médico: 'var(--color-atlas-teal)',
+  paciente: 'var(--color-atlas-blue)',
+  exame: 'var(--color-atlas-purple)',
 };
 
 function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
@@ -68,7 +68,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -77,8 +77,8 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Flexões morfológicas)' : 'Texto B (Sinônimos)'}
@@ -87,12 +87,12 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-rule bg-paper p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setMatchBy('lemma')}
               className={`rounded-md px-2.5 py-1 font-medium ${
-                matchBy === 'lemma' ? 'bg-[#0F766E] text-white' : 'text-[#4E5460]'
+                matchBy === 'lemma' ? 'bg-atlas-teal text-on-ink' : 'text-ink-muted'
               }`}
             >
               Lema DELAF ({scopeMode === 'all' ? 'stem_ovl' : 'adj_stem_ovl'})
@@ -101,19 +101,19 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               type="button"
               onClick={() => setMatchBy('exact')}
               className={`rounded-md px-2.5 py-1 font-medium ${
-                matchBy === 'exact' ? 'bg-[#BE123C] text-white' : 'text-[#4E5460]'
+                matchBy === 'exact' ? 'bg-atlas-rose text-on-ink' : 'text-ink-muted'
               }`}
             >
               Forma exata (sem lematizar)
             </button>
           </div>
 
-          <div className="inline-flex rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-rule bg-paper p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setScopeMode('adjacent')}
               className={`rounded-md px-2 py-1 font-medium ${
-                scopeMode === 'adjacent' ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+                scopeMode === 'adjacent' ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
               }`}
             >
               Adjacentes
@@ -122,7 +122,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               type="button"
               onClick={() => setScopeMode('all')}
               className={`rounded-md px-2 py-1 font-medium ${
-                scopeMode === 'all' ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+                scopeMode === 'all' ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
               }`}
             >
               Todos
@@ -132,7 +132,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
             {matchBy === 'lemma'
               ? `${scopeMode === 'all' ? 'stem_ovl' : 'adj_stem_ovl'} (lemas DELAF)`
@@ -145,22 +145,22 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
             {current.matches} coincidências / {current.pairs} pares
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Arcos recuperados pela lematização
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-teal">
             +{Math.max(0, current.matches - exactBaseline.matches)}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             Forma exata no mesmo texto: {formatPtNumber(exactBaseline.score, 3)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Lemas compartilhados
           </div>
-          <div className="mt-1 font-code text-sm font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-sm font-bold text-ink">
             {uniqueLemmas.length > 0 ? uniqueLemmas.join(', ') : 'Nenhum (0)'}
           </div>
         </div>
@@ -169,9 +169,9 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-8">
           {sentences.map((sent) => (
-            <div key={sent.index} className="rounded-xl border border-[#E4DEC9] bg-white p-3.5">
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
-                <span className="rounded bg-[#F3EFE7] px-2 py-0.5 font-code text-[#181A1F]">
+            <div key={sent.index} className="rounded-xl border border-rule bg-paper-card p-3.5">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                <span className="rounded bg-paper-muted px-2 py-0.5 font-code text-ink">
                   S{sent.index + 1}
                 </span>
                 <span>Palavras de conteúdo com lema DELAF (sem POS)</span>
@@ -179,21 +179,17 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               <div className="flex flex-wrap gap-1.5">
                 {sent.tokens.map((tok) => {
                   const shared = linkedTokenIds.get(tok.id);
-                  const color = shared ? LEMMA_COLORS[shared] ?? '#0F766E' : undefined;
+                  const color = shared ? LEMMA_COLORS[shared] ?? 'var(--color-atlas-teal)' : undefined;
                   return (
                     <span
                       key={tok.id}
-                      style={
-                        color
-                          ? { backgroundColor: `${color}18`, borderColor: color, color }
-                          : undefined
-                      }
+                      style={{ color }}
                       className={`inline-flex flex-col items-center rounded-md border px-2 py-0.5 text-sm ${
                         color
-                          ? 'font-semibold'
+                          ? 'border-current bg-current/[9.4%] font-semibold'
                           : tok.isContentWord
-                            ? 'border-dashed border-stone-300 bg-stone-50 text-[#181A1F]'
-                            : 'border-transparent text-[#6B7280]'
+                            ? 'border-dashed border-stone-300 dark:border-rule bg-stone-50 dark:bg-paper text-ink'
+                            : 'border-transparent text-ink-subtle'
                       }`}
                     >
                       <span>{tok.text}</span>
@@ -210,8 +206,8 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 lg:col-span-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-4 lg:col-span-4">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Arcos entre sentenças ({matchBy === 'lemma' ? 'por lema' : 'forma exata'})
           </div>
           <svg viewBox="0 0 220 220" className="mt-2 w-full h-auto">
@@ -219,13 +215,13 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               const cy = 36 + i * 72;
               return (
                 <g key={sent.index}>
-                  <circle cx={40} cy={cy} r={16} fill="#181A1F" />
+                  <circle cx={40} cy={cy} r={16} fill="var(--color-ink)" />
                   <text
                     x={40}
                     y={cy}
                     dy="0.35em"
                     textAnchor="middle"
-                    className="fill-white font-code text-xs font-bold"
+                    className="fill-on-ink font-code text-xs font-bold"
                   >
                     S{i + 1}
                   </text>
@@ -236,7 +232,7 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               const y1 = 36 + link.fromSentence * 72;
               const y2 = 36 + link.toSentence * 72;
               const offset = 68 + (link.toSentence - link.fromSentence) * 34 + (idx % 3) * 20;
-              const color = LEMMA_COLORS[link.sharedLemma] ?? '#0F766E';
+              const color = LEMMA_COLORS[link.sharedLemma] ?? 'var(--color-atlas-teal)';
               return (
                 <g key={`${link.fromTokenId}-${link.toTokenId}-${idx}`}>
                   <path
@@ -259,12 +255,12 @@ function StemOverlapArcViewer({ metric }: { metric: MetricRecord }) {
               );
             })}
             {current.links.length === 0 && (
-              <text x={138} y={110} textAnchor="middle" className="fill-rose-700 text-xs font-medium">
+              <text x={138} y={110} textAnchor="middle" className="fill-rose-700 dark:fill-rose-300 text-xs font-medium">
                 0 arcos detectados!
               </text>
             )}
           </svg>
-          <p className="mt-2 text-xs text-[#4E5460]">
+          <p className="mt-2 text-xs text-ink-muted">
             {matchBy === 'exact' && sampleIdx === 0
               ? 'Sem lematizar, "médica/médicos", "paciente/pacientes" e "exames/exame" ficam invisíveis (0,000).'
               : sampleIdx === 1
@@ -329,7 +325,7 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -341,8 +337,8 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0 ? 'Texto A (Repetição explícita)' : 'Texto B (Sinônimos e elipse)'}
@@ -350,12 +346,12 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
           ))}
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#E4DEC9] bg-[#FAF8F4] p-0.5 text-xs">
+        <div className="inline-flex rounded-lg border border-rule bg-paper p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setScopeMode('adjacent')}
             className={`rounded-md px-2.5 py-1 font-medium ${
-              scopeMode === 'adjacent' ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+              scopeMode === 'adjacent' ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
             }`}
           >
             Adjacentes (adj_arg_ovl)
@@ -364,7 +360,7 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
             type="button"
             onClick={() => setScopeMode('all')}
             className={`rounded-md px-2.5 py-1 font-medium ${
-              scopeMode === 'all' ? 'bg-[#7E22CE] text-white' : 'text-[#4E5460]'
+              scopeMode === 'all' ? 'bg-atlas-purple text-on-ink' : 'text-ink-muted'
             }`}
           >
             Todos os pares (arg_ovl)
@@ -373,14 +369,14 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
       </div>
 
       {sampleIdx === 0 && (
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2 text-sm text-rose-950">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-2 text-sm text-rose-950 dark:text-rose-100">
           <input
             type="checkbox"
             checked={replaceWithSynonyms}
             onChange={(e) => setReplaceWithSynonyms(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>
             Simular substituição por sinônimos (&quot;represa&quot;→&quot;manancial&quot;,
             &quot;água&quot;→&quot;líquido/recurso&quot;, &quot;técnicos&quot;→&quot;analistas&quot;)
@@ -389,23 +385,23 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Coincidências literais (matches)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#7E22CE]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-purple">
             {result.matches}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-xs uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-xs uppercase tracking-wide text-ink-muted">
             Pares de sentenças avaliados
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {result.pairs}
           </div>
         </div>
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-xs uppercase tracking-wide text-stone-300">
             {scopeMode === 'adjacent' ? 'adj_arg_ovl' : 'arg_ovl'} (matches / pares)
           </div>
@@ -421,10 +417,10 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
           {effectiveSentences.map((sent) => (
             <div
               key={sent.index}
-              className="rounded-xl border border-[#E4DEC9] bg-white p-3.5"
+              className="rounded-xl border border-rule bg-paper-card p-3.5"
             >
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
-                <span className="rounded bg-[#F3EFE7] px-2 py-0.5 font-code text-[#181A1F]">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                <span className="rounded bg-paper-muted px-2 py-0.5 font-code text-ink">
                   S{sent.index + 1}
                 </span>
                 <span>
@@ -436,26 +432,18 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
                 {sent.tokens.map((tok) => {
                   const shared = linkedTokenIds.get(tok.id);
                   const isArg = tok.highlightTag === 'arg';
-                  const color = shared ? LEMMA_COLORS[shared] ?? '#7E22CE' : undefined;
+                  const color = shared ? LEMMA_COLORS[shared] ?? 'var(--color-atlas-purple)' : undefined;
 
                   return (
                     <span
                       key={tok.id}
-                      style={
-                        color
-                          ? {
-                              backgroundColor: `${color}18`,
-                              borderColor: color,
-                              color,
-                            }
-                          : undefined
-                      }
+                      style={{ color }}
                       className={`rounded-md border px-2 py-0.5 text-sm ${
                         color
-                          ? 'font-semibold'
+                          ? 'border-current bg-current/[9.4%] font-semibold'
                           : isArg
-                            ? 'border-dashed border-stone-400 bg-stone-50 text-[#181A1F]'
-                            : 'border-transparent text-[#4E5460]'
+                            ? 'border-dashed border-stone-400 dark:border-rule-strong bg-stone-50 dark:bg-paper text-ink'
+                            : 'border-transparent text-ink-muted'
                       }`}
                     >
                       {tok.text}
@@ -468,8 +456,8 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
         </div>
 
         {/* Coluna direita: Diagrama de arcos entre sentenças */}
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 lg:col-span-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-4 lg:col-span-4">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Fluxo de arcos entre sentenças
           </div>
           <svg viewBox="0 0 220 260" className="mt-2 w-full h-auto">
@@ -477,13 +465,13 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
               const cy = 34 + i * 64;
               return (
                 <g key={sent.index}>
-                  <circle cx={40} cy={cy} r={16} fill="#181A1F" />
+                  <circle cx={40} cy={cy} r={16} fill="var(--color-ink)" />
                   <text
                     x={40}
                     y={cy}
                     dy="0.35em"
                     textAnchor="middle"
-                    className="fill-white font-code text-xs font-bold"
+                    className="fill-on-ink font-code text-xs font-bold"
                   >
                     S{i + 1}
                   </text>
@@ -496,7 +484,7 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
               const y2 = 34 + link.toSentence * 64;
               const span = link.toSentence - link.fromSentence;
               const offset = 62 + span * 32 + (idx % 3) * 18;
-              const color = LEMMA_COLORS[link.sharedLemma] ?? '#7E22CE';
+              const color = LEMMA_COLORS[link.sharedLemma] ?? 'var(--color-atlas-purple)';
               return (
                 <g key={`${link.fromTokenId}-${link.toTokenId}-${idx}`}>
                   <path
@@ -524,7 +512,7 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
                 x={135}
                 y={130}
                 textAnchor="middle"
-                className="fill-rose-700 text-xs font-medium"
+                className="fill-rose-700 dark:fill-rose-300 text-xs font-medium"
               >
                 0 arcos literais!
               </text>
@@ -537,17 +525,17 @@ function ArgumentOverlapArcViewer({ metric }: CohesionArcViewerProps) {
                 <span
                   key={lem}
                   style={{
-                    borderColor: LEMMA_COLORS[lem] ?? '#7E22CE',
-                    color: LEMMA_COLORS[lem] ?? '#7E22CE',
+                    borderColor: LEMMA_COLORS[lem] ?? 'var(--color-atlas-purple)',
+                    color: LEMMA_COLORS[lem] ?? 'var(--color-atlas-purple)',
                   }}
-                  className="rounded-full border bg-white px-2 py-0.5 font-code text-[11px] font-medium"
+                  className="rounded-full border bg-paper-card px-2 py-0.5 font-code text-[11px] font-medium"
                 >
                   {lem}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-rose-900">
+            <p className="mt-2 text-xs text-rose-900 dark:text-rose-100">
               Nenhuma forma idêntica repetida entre pares — apesar de o texto permanecer
               semanticamente coerente para leitores humanos.
             </p>

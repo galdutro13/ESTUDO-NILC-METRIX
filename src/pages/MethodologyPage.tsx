@@ -5,15 +5,15 @@ import { formatPtNumber } from '../engine/formatters';
 export function MethodologyPage() {
   return (
     <div className="space-y-10">
-      <header className="space-y-3 border-b border-[#E4DEC9] pb-6">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFBF1] px-3 py-1 text-xs font-semibold text-[#0F766E]">
+      <header className="space-y-3 border-b border-rule pb-6">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-atlas-teal">
           <ShieldCheck className="h-3.5 w-3.5" />
           Protocolo de Fidelidade Técnica &amp; Reprodutibilidade
         </div>
-        <h1 className="font-editorial text-3xl font-bold text-[#181A1F] sm:text-4xl">
+        <h1 className="font-editorial text-3xl font-bold text-ink sm:text-4xl">
           Metodologia, Auditoria de Código e Escalabilidade
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[#4E5460]">
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
           Este site foi arquitetado para impedir definições improvisadas: todas as fórmulas,
           constantes, slugs oficiais e peculiaridades de implementação foram auditados diretamente
           no repositório <code className="font-code">{catalog.generatedFrom.repository}</code>{' '}
@@ -24,14 +24,14 @@ export function MethodologyPage() {
 
       {/* Arquitetura em 2 estágios */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#0F766E]">
+        <div className="rounded-2xl border border-rule bg-paper-card p-6 space-y-3">
+          <div className="flex items-center gap-2 text-atlas-teal">
             <Database className="h-5 w-5" />
-            <h2 className="font-editorial text-xl font-bold text-[#181A1F]">
+            <h2 className="font-editorial text-xl font-bold text-ink">
               Estágio 1 — Pipeline Offline em Python
             </h2>
           </div>
-          <p className="text-sm leading-relaxed text-[#343944]">
+          <p className="text-sm leading-relaxed text-ink-body">
             Os scripts em <code className="font-code">pipeline/scripts/</code> extraem o manifesto
             completo das <strong>200 métricas</strong> de{' '}
             <code className="font-code">templates/metrixdoc.html</code>, verificam a existência de
@@ -43,14 +43,14 @@ export function MethodologyPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#1D4ED8]">
+        <div className="rounded-2xl border border-rule bg-paper-card p-6 space-y-3">
+          <div className="flex items-center gap-2 text-atlas-blue">
             <Layers className="h-5 w-5" />
-            <h2 className="font-editorial text-xl font-bold text-[#181A1F]">
+            <h2 className="font-editorial text-xl font-bold text-ink">
               Estágio 2 — SPA Estática + Motor Didático TS
             </h2>
           </div>
-          <p className="text-sm leading-relaxed text-[#343944]">
+          <p className="text-sm leading-relaxed text-ink-body">
             A interface React + TypeScript valida o catálogo contra um schema{' '}
             <code className="font-code">Zod</code> estrito em build/testes e executa cálculos
             interativos em tempo real no navegador via <code className="font-code">src/engine/</code>{' '}
@@ -61,10 +61,10 @@ export function MethodologyPage() {
       </section>
 
       {/* Achados críticos da auditoria do código-fonte */}
-      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-4">
+      <section className="rounded-2xl border border-rule bg-paper-card p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <Code2 className="h-5 w-5 text-[#BE123C]" />
-          <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+          <Code2 className="h-5 w-5 text-atlas-rose" />
+          <h2 className="font-editorial text-2xl font-bold text-ink">
             Achados reais revelados pela auditoria do código-fonte
           </h2>
         </div>
@@ -164,18 +164,18 @@ export function MethodologyPage() {
           ].map((item) => (
             <div
               key={item.title}
-              className="rounded-xl border border-[#EFEAE0] bg-[#FAF8F4] p-4 space-y-1.5"
+              className="rounded-xl border border-rule-soft bg-paper p-4 space-y-1.5"
             >
-              <h3 className="text-sm font-bold text-[#181A1F]">{item.title}</h3>
-              <div className="font-code text-[11px] text-[#0F766E]">{item.ref}</div>
-              <p className="text-xs leading-relaxed text-[#4E5460]">{item.detail}</p>
+              <h3 className="text-sm font-bold text-ink">{item.title}</h3>
+              <div className="font-code text-[11px] text-atlas-teal">{item.ref}</div>
+              <p className="text-xs leading-relaxed text-ink-muted">{item.detail}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Como expandir das 26 para as 200 métricas sem tocar em React */}
-      <section className="rounded-2xl border border-[#E4DEC9] bg-[#181A1F] p-6 text-white space-y-3">
+      <section className="rounded-2xl border border-rule bg-panel p-6 text-white space-y-3">
         <h2 className="font-editorial text-2xl font-bold">
           Como adicionar novas métricas (expansão declarativa — zero código de interface)
         </h2>
@@ -197,14 +197,14 @@ npm run pipeline:build && npm run test`}
       </section>
 
       {/* Tabela completa dos 12 Golden Snapshots */}
-      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-4">
-        <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+      <section className="rounded-2xl border border-rule bg-paper-card p-6 space-y-4">
+        <h2 className="font-editorial text-2xl font-bold text-ink">
           Os 12 Golden Snapshots Oficiais do NILC-Metrix
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E4DEC9] text-[#4E5460]">
+              <tr className="border-b border-rule text-ink-muted">
                 <th className="py-2 pr-3 font-semibold">Fixture</th>
                 <th className="py-2 pr-3 font-semibold text-right">W</th>
                 <th className="py-2 pr-3 font-semibold text-right">flesch</th>
@@ -218,10 +218,10 @@ npm run pipeline:build && npm run test`}
             </thead>
             <tbody>
               {catalog.goldenSnapshots.map((s) => (
-                <tr key={s.id} className="border-b border-[#F3EFE7] last:border-0">
-                  <td className="py-2 pr-3 font-medium text-[#181A1F]">
+                <tr key={s.id} className="border-b border-paper-muted last:border-0">
+                  <td className="py-2 pr-3 font-medium text-ink">
                     {s.titlePt}{' '}
-                    <span className="font-code text-[10px] text-[#4E5460]">({s.id})</span>
+                    <span className="font-code text-[10px] text-ink-muted">({s.id})</span>
                   </td>
                   <td className="py-2 pr-3 text-right font-code">{s.wordCount}</td>
                   <td className="py-2 pr-3 text-right font-code">
@@ -253,14 +253,14 @@ npm run pipeline:build && npm run test`}
       </section>
 
       {/* Referências Bibliográficas */}
-      <section className="rounded-2xl border border-[#E4DEC9] bg-white p-6 space-y-3">
+      <section className="rounded-2xl border border-rule bg-paper-card p-6 space-y-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-[#0F766E]" />
-          <h2 className="font-editorial text-2xl font-bold text-[#181A1F]">
+          <BookOpen className="h-5 w-5 text-atlas-teal" />
+          <h2 className="font-editorial text-2xl font-bold text-ink">
             Referências Fundamentais
           </h2>
         </div>
-        <ul className="space-y-2 text-xs leading-relaxed text-[#343944]">
+        <ul className="space-y-2 text-xs leading-relaxed text-ink-body">
           <li>
             <strong>Leal, S. E., Duran, M. S., Scarton, C. E., Hartmann, N. S., &amp; Aluísio, S. M. (2023).</strong>{' '}
             NILC-Metrix: assessing the complexity of written and spoken language in Brazilian

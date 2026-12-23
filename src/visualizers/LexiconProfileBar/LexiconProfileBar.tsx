@@ -14,21 +14,29 @@ interface LexiconProfileBarProps {
   metric: MetricRecord;
 }
 
+const SCALE_COLORS = {
+  rose: { bg: 'var(--color-rose-soft)', border: 'var(--color-rose-edge)', text: 'var(--color-rose-label)' },
+  amber: { bg: 'var(--color-amber-soft)', border: 'var(--color-amber-edge)', text: 'var(--color-amber-label)' },
+  green: { bg: 'var(--color-green-soft)', border: 'var(--color-green-edge)', text: 'var(--color-green-label)' },
+  blue: { bg: 'var(--color-blue-soft)', border: 'var(--color-blue-edge)', text: 'var(--color-blue-label)' },
+  teal: { bg: 'var(--color-teal-soft)', border: 'var(--color-teal-edge)', text: 'var(--color-teal-label)' },
+};
+
 function getScaleStyle(
   score: number,
   mode: 'concreteness' | 'zipf' | 'tep'
 ): { bg: string; border: string; text: string } {
   if (mode === 'tep') {
     // No TeP: poucos sentidos (1-2) = técnico/monossêmico; muitos (10+) = verbo leve hiperpolissêmico
-    if (score >= 10) return { bg: '#FFE4E6', border: '#FB7185', text: '#881337' };
-    if (score >= 5) return { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' };
-    if (score >= 2) return { bg: '#DCFCE7', border: '#22C55E', text: '#14532D' };
-    return { bg: '#DBEAFE', border: '#3B82F6', text: '#1E3A8A' };
+    if (score >= 10) return SCALE_COLORS.rose;
+    if (score >= 5) return SCALE_COLORS.amber;
+    if (score >= 2) return SCALE_COLORS.green;
+    return SCALE_COLORS.blue;
   }
-  if (score < 2.5) return { bg: '#FFE4E6', border: '#FB7185', text: '#881337' };
-  if (score < 4.0) return { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' };
-  if (score < 5.5) return { bg: '#DCFCE7', border: '#22C55E', text: '#14532D' };
-  return { bg: '#CCFBF1', border: '#0D9488', text: '#134E4A' };
+  if (score < 2.5) return SCALE_COLORS.rose;
+  if (score < 4.0) return SCALE_COLORS.amber;
+  if (score < 5.5) return SCALE_COLORS.green;
+  return SCALE_COLORS.teal;
 }
 
 function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
@@ -52,7 +60,7 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -61,8 +69,8 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -72,20 +80,20 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950 sm:text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100 sm:text-sm">
           <input
             type="checkbox"
             checked={excludeOov}
             onChange={(e) => setExcludeOov(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>Excluir OOV do denominador (como faz concretude_mean)</span>
         </label>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             cw_freq_brwac {excludeOov ? '(sem OOV)' : '(oficial: OOV = 0)'}
           </div>
@@ -98,37 +106,37 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Mínimo Zipf (gargalo)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
             {formatPtNumber(current.minZipf, 2)}
           </div>
-          <div className="text-[11px] text-[#4E5460]">Palavra mais rara / OOV</div>
+          <div className="text-[11px] text-ink-muted">Palavra mais rara / OOV</div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Termos OOV (= 0,0 no oficial)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#B45309]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-amber">
             {official.oovWords} / {official.totalContentWords}
           </div>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-amber-900">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/55 p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-amber-900 dark:text-amber-100">
             Média linear bruta (Zipf sem log!)
           </div>
-          <div className="mt-1 font-code text-xl font-bold text-amber-950">
+          <div className="mt-1 font-code text-xl font-bold text-amber-950 dark:text-amber-100">
             {formatPtNumber(current.linearRawMean, 0)}
           </div>
-          <div className="text-[11px] text-amber-800">Dominada por 1 palavra comum</div>
+          <div className="text-[11px] text-amber-800 dark:text-amber-200">Dominada por 1 palavra comum</div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5460]">
-          <span className="font-semibold text-[#181A1F]">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
             Frequência Zipf (1–7) por palavra de conteúdo ({activeSample.labelPt})
           </span>
           <span>Passe o cursor para ver a contagem bruta estimada no BrWaC</span>
@@ -138,7 +146,7 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
           {activeTokens.map((tok) => {
             if (!tok.isContentWord) {
               return (
-                <span key={tok.id} className="px-1 py-1 text-sm text-[#6B7280]">
+                <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
                   {tok.text}
                 </span>
               );
@@ -149,7 +157,7 @@ function BrwacZipfExplorer({ metric }: { metric: MetricRecord }) {
                 <span
                   key={tok.id}
                   title={`Chave "${tok.text.toLowerCase()}_${tok.pos}" ausente no BrWaC → recebe 0,0 no código oficial`}
-                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-rose-500 bg-rose-50 px-2.5 py-1 text-sm font-semibold text-rose-950"
+                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-rose-500 bg-rose-50 dark:bg-rose-950/55 px-2.5 py-1 text-sm font-semibold text-rose-950 dark:text-rose-100"
                 >
                   <span>{tok.text}</span>
                   <span className="font-code text-[10px]">
@@ -204,7 +212,7 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -213,8 +221,8 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -224,20 +232,20 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950 sm:text-sm">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100 sm:text-sm">
           <input
             type="checkbox"
             checked={excludeLightVerbs}
             onChange={(e) => setExcludeLightVerbs(e.target.checked)}
-            className="h-4 w-4 accent-rose-700"
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
           />
-          <AlertTriangle className="h-4 w-4 text-rose-700" />
+          <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
           <span>Remover verbos leves hiperpolissêmicos (dar, fazer, passar, pegar)</span>
         </label>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             content_words_ambiguity
           </div>
@@ -250,34 +258,34 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Total de acepções no TeP 2.0
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#B45309]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-amber">
             {current.totalSenses}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Ocorrências com lema (incluindo OOV no TeP)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {current.coveredWords + current.oovWords} ({current.oovWords} OOV)
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5460]">
-          <span className="font-semibold text-[#181A1F]">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
             Número de sentidos (synsets) por palavra no TeP 2.0
           </span>
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded bg-[#DBEAFE] px-1.5 py-0.5 text-[#1E3A8A]">1 (monoss.)</span>
-            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.5 text-[#14532D]">2–4</span>
-            <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[#78350F]">5–9</span>
-            <span className="rounded bg-[#FFE4E6] px-1.5 py-0.5 text-[#881337]">10+ (hiperpoliss.)</span>
+            <span className="rounded bg-blue-soft px-1.5 py-0.5 text-blue-label">1 (monoss.)</span>
+            <span className="rounded bg-green-soft px-1.5 py-0.5 text-green-label">2–4</span>
+            <span className="rounded bg-amber-soft px-1.5 py-0.5 text-amber-label">5–9</span>
+            <span className="rounded bg-rose-soft px-1.5 py-0.5 text-rose-label">10+ (hiperpoliss.)</span>
           </div>
         </div>
 
@@ -285,7 +293,7 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
           {activeTokens.map((tok) => {
             if (!tok.isContentWord) {
               return (
-                <span key={tok.id} className="px-1 py-1 text-sm text-[#6B7280]">
+                <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
                   {tok.text}
                 </span>
               );
@@ -294,7 +302,7 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
               return (
                 <span
                   key={tok.id}
-                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-slate-400 bg-slate-100 px-2.5 py-1 text-sm text-slate-600"
+                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-slate-400 dark:border-rule-strong bg-slate-100 dark:bg-paper-muted px-2.5 py-1 text-sm text-slate-600 dark:text-ink-body"
                 >
                   <span>{tok.text}</span>
                   <span className="font-code text-[10px]">{tok.lemma == null ? 'Sem lema · excluída' : 'OOV TeP · 0 sentidos'}</span>
@@ -321,7 +329,7 @@ function TepAmbiguityExplorer({ metric }: { metric: MetricRecord }) {
                       }
                 }
                 className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm font-medium ${
-                  isExcluded ? 'border-dashed border-stone-300 bg-stone-50 text-stone-400 line-through' : ''
+                  isExcluded ? 'border-dashed border-stone-300 dark:border-rule bg-stone-50 dark:bg-paper text-stone-400 dark:text-ink-muted line-through' : ''
                 }`}
               >
                 <span>{tok.text}</span>
@@ -359,15 +367,15 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
 
   const aoaStyle = (score: number) => {
     // Em AoA: menor (1-3) = precoce/fácil (verde/teal); maior (5.5-7) = tardio/complexo (rosa)
-    if (score <= 3.0) return { bg: '#CCFBF1', border: '#0D9488', text: '#134E4A' };
-    if (score <= 4.5) return { bg: '#DCFCE7', border: '#22C55E', text: '#14532D' };
-    if (score <= 5.5) return { bg: '#FEF3C7', border: '#F59E0B', text: '#78350F' };
-    return { bg: '#FFE4E6', border: '#FB7185', text: '#881337' };
+    if (score <= 3.0) return SCALE_COLORS.teal;
+    if (score <= 4.5) return SCALE_COLORS.green;
+    if (score <= 5.5) return SCALE_COLORS.amber;
+    return SCALE_COLORS.rose;
   };
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -376,8 +384,8 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -388,21 +396,21 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100">
             <input
               type="checkbox"
               checked={showConcreteness}
               onChange={(e) => setShowConcreteness(e.target.checked)}
-              className="h-4 w-4 accent-teal-700"
+              className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
             />
             <span>Revelar Concretude lado a lado (dupla dissociação)</span>
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={imputeOov}
               onChange={(e) => setImputeOov(e.target.checked)}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
             <span>Imputar AoA = 7,0 para palavras OOV</span>
           </label>
@@ -410,7 +418,7 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             idade_aquisicao_mean (1–7)
           </div>
@@ -423,47 +431,47 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             concretude_mean no mesmo texto
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-teal">
             {formatPtNumber(current.meanConcreteness, 2)} / 7
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             {sampleIdx === 0
               ? 'Baixa concretude, porém aquisição infantil!'
               : 'Altíssima concretude, porém aquisição tardia!'}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Cobertura do léxico (26.874 lemas)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {current.coveredWords} / {current.totalContentWords}{' '}
-            <span className="text-xs font-normal text-rose-700">({current.oovWords} OOV)</span>
+            <span className="text-xs font-normal text-rose-700 dark:text-rose-300">({current.oovWords} OOV)</span>
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5460]">
-          <span className="font-semibold text-[#181A1F]">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
             Faixa etária (AoA) {showConcreteness ? 'vs. Concretude (Conc)' : ''} por palavra de conteúdo
           </span>
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[#134E4A]">1–3 (0–6a)</span>
-            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.5 text-[#14532D]">3–4,5</span>
-            <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[#78350F]">4,5–5,5</span>
-            <span className="rounded bg-[#FFE4E6] px-1.5 py-0.5 text-[#881337]">5,5–7 (11+a)</span>
+            <span className="rounded bg-teal-soft px-1.5 py-0.5 text-teal-label">1–3 (0–6a)</span>
+            <span className="rounded bg-green-soft px-1.5 py-0.5 text-green-label">3–4,5</span>
+            <span className="rounded bg-amber-soft px-1.5 py-0.5 text-amber-label">4,5–5,5</span>
+            <span className="rounded bg-rose-soft px-1.5 py-0.5 text-rose-label">5,5–7 (11+a)</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {activeTokens.map((tok) => {
             if (!tok.isContentWord) {
               return (
-                <span key={tok.id} className="px-1 py-1 text-sm text-[#6B7280]">
+                <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
                   {tok.text}
                 </span>
               );
@@ -473,7 +481,7 @@ function AgeOfAcquisitionExplorer({ metric }: { metric: MetricRecord }) {
               return (
                 <span
                   key={tok.id}
-                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-rose-500 bg-rose-50 px-2.5 py-1 text-sm font-semibold text-rose-950"
+                  className="inline-flex flex-col items-center rounded-lg border border-dashed border-rose-500 bg-rose-50 dark:bg-rose-950/55 px-2.5 py-1 text-sm font-semibold text-rose-950 dark:text-rose-100"
                 >
                   <span>{tok.text}</span>
                   <span className="font-code text-[10px]">
@@ -538,7 +546,7 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -550,8 +558,8 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
               }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -562,24 +570,24 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100">
             <input
               type="checkbox"
               checked={excludeOov}
               onChange={(e) => setExcludeOov(e.target.checked)}
-              className="h-4 w-4 accent-teal-700"
+              className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
             />
             <span>Excluir OOV antes de calcular min(f)</span>
           </label>
           {sampleIdx === 0 && (
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-medium text-rose-950">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100">
               <input
                 type="checkbox"
                 checked={injectTypoOov}
                 onChange={(e) => setInjectTypoOov(e.target.checked)}
-                className="h-4 w-4 accent-rose-700"
+                className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
               />
-              <AlertTriangle className="h-3.5 w-3.5 text-rose-700" />
+              <AlertTriangle className="h-3.5 w-3.5 text-rose-700 dark:text-rose-300" />
               <span>Injetar 1 erro ortográfico/OOV na S1</span>
             </label>
           )}
@@ -587,7 +595,7 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             min_cw_freq_brwac (média dos mínimos)
           </div>
@@ -600,22 +608,22 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Contraste cw_freq_brwac (média geral)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#1D4ED8]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
             {formatPtNumber(current.cwMean, 3)}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             A média geral mascara a palavra mais rara de cada frase!
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             {excludeOov ? 'Palavras OOV excluídas' : 'Palavras OOV zerando sentenças'}
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
             {current.oovWords} OOV
           </div>
         </div>
@@ -625,14 +633,14 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
         {sentences.map((sent, sIdx) => {
           const detail = current.perSentence[sIdx];
           return (
-            <div key={sent.index} className="rounded-xl border border-[#E4DEC9] bg-white p-4">
+            <div key={sent.index} className="rounded-xl border border-rule bg-paper-card p-4">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-code font-bold text-[#181A1F]">
+                <span className="font-code font-bold text-ink">
                   Sentença S{sIdx + 1} · Gargalo: &quot;{detail?.bottleneckWord}&quot;
                 </span>
-                <span className="font-code text-[#BE123C]">
+                <span className="font-code text-atlas-rose">
                   min(f) = <strong>{formatPtNumber(detail?.minZipf ?? 0, 2)}</strong>{' '}
-                  <span className="text-[#4E5460]">
+                  <span className="text-ink-muted">
                     (média da frase: {formatPtNumber(detail?.sentenceMeanZipf ?? 0, 2)})
                   </span>
                 </span>
@@ -641,7 +649,7 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
                 {sent.tokens.map((tok) => {
                   if (!tok.isContentWord) {
                     return (
-                      <span key={tok.id} className="px-1 py-1 text-sm text-[#6B7280]">
+                      <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
                         {tok.text}
                       </span>
                     );
@@ -658,8 +666,8 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
                         key={tok.id}
                         className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm font-semibold ${
                           isBottleneck
-                            ? 'border-rose-600 bg-rose-100 text-rose-950 ring-2 ring-rose-500/40'
-                            : 'border-dashed border-stone-400 bg-stone-100 text-stone-600'
+                            ? 'border-rose-600 bg-rose-100 dark:bg-rose-900/65 text-rose-950 dark:text-rose-100 ring-2 ring-rose-500/40'
+                            : 'border-dashed border-stone-400 dark:border-rule-strong bg-stone-100 dark:bg-paper-muted text-stone-600 dark:text-ink-body'
                         }`}
                       >
                         <span>{tok.text}</span>
@@ -676,7 +684,7 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
                       key={tok.id}
                       style={{
                         backgroundColor: style.bg,
-                        borderColor: isBottleneck ? '#BE123C' : style.border,
+                        borderColor: isBottleneck ? 'var(--color-atlas-rose)' : style.border,
                         color: style.text,
                       }}
                       className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm font-medium ${
@@ -752,15 +760,15 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
   );
 
   const bands = [
-    { label: '1,0 – 2,5 (Muito abstrato)', ratio: simulatedProfile.bands.b1_25, color: '#E11D48' },
-    { label: '2,5 – 4,0 (Abstrato)', ratio: simulatedProfile.bands.b25_4, color: '#D97706' },
-    { label: '4,0 – 5,5 (Moderado)', ratio: simulatedProfile.bands.b4_55, color: '#16A34A' },
-    { label: '5,5 – 7,0 (Muito concreto)', ratio: simulatedProfile.bands.b55_7, color: '#0F766E' },
+    { label: '1,0 – 2,5 (Muito abstrato)', ratio: simulatedProfile.bands.b1_25, color: 'var(--color-plot-rose)' },
+    { label: '2,5 – 4,0 (Abstrato)', ratio: simulatedProfile.bands.b25_4, color: 'var(--color-plot-amber)' },
+    { label: '4,0 – 5,5 (Moderado)', ratio: simulatedProfile.bands.b4_55, color: 'var(--color-atlas-green)' },
+    { label: '5,5 – 7,0 (Muito concreto)', ratio: simulatedProfile.bands.b55_7, color: 'var(--color-atlas-teal)' },
   ];
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DEC9] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
         <div className="flex flex-wrap gap-2">
           {([0, 1] as const).map((idx) => (
             <button
@@ -769,8 +777,8 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
               onClick={() => setSampleIdx(idx)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 sampleIdx === idx
-                  ? 'bg-[#181A1F] text-white'
-                  : 'bg-[#F3EFE7] text-[#343944] hover:bg-[#E8E1D3]'
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
               }`}
             >
               {idx === 0
@@ -780,31 +788,31 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
           ))}
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#343944]">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-body">
           <input
             type="checkbox"
             checked={highlightOov}
             onChange={(e) => setHighlightOov(e.target.checked)}
-            className="h-4 w-4 accent-[#BE123C]"
+            className="h-4 w-4 accent-atlas-rose"
           />
           <span>Destacar palavras OOV</span>
         </label>
       </div>
 
       {/* Controles de simulação de viés OOV */}
-      <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 space-y-3">
+      <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/60 dark:bg-rose-950/55 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-rose-950">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-rose-950 dark:text-rose-100">
             <input
               type="checkbox"
               checked={applyOovImputation}
               onChange={(e) => setApplyOovImputation(e.target.checked)}
-              className="h-4 w-4 accent-rose-700"
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
             />
-            <AlertTriangle className="h-4 w-4 text-rose-700" />
+            <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-300" />
             <span>Incluir palavras OOV imputadas no denominador (testar viés de seleção)</span>
           </label>
-          <span className="font-code text-xs text-rose-900">
+          <span className="font-code text-xs text-rose-900 dark:text-rose-100">
             Valor imputado: <strong>{formatPtNumber(oovImputeValue, 1)}</strong> / 7,0
           </span>
         </div>
@@ -818,12 +826,12 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
           disabled={!applyOovImputation}
           onChange={(e) => setOovImputeValue(Number(e.target.value))}
           aria-label="Valor de concretude imputado para palavras fora do léxico"
-          className="w-full accent-rose-700 disabled:opacity-40"
+          className="w-full accent-rose-700 dark:accent-atlas-rose disabled:opacity-40"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#181A1F]/15 bg-[#181A1F] p-3.5 text-white">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
           <div className="text-[11px] uppercase tracking-wide text-stone-300">
             concretude_mean {applyOovImputation ? '(imputada)' : '(oficial)'}
           </div>
@@ -836,48 +844,48 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Desvio-padrão (std)
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#181A1F]">
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
             {formatPtNumber(simulatedProfile.std, 3)}
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             Cobertura do léxico
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#0F766E]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-teal">
             {formatPtPercent(officialProfile.coverageRate, 1)}
           </div>
-          <div className="text-[11px] text-[#4E5460]">
+          <div className="text-[11px] text-ink-muted">
             {officialProfile.coveredWords} de {officialProfile.totalContentWords} palavras de
             conteúdo
           </div>
         </div>
-        <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-3.5">
-          <div className="text-[11px] uppercase tracking-wide text-[#4E5460]">
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
             {applyOovImputation ? 'Termos OOV imputados' : 'Termos OOV ignorados'}
           </div>
-          <div className="mt-1 font-code text-2xl font-bold text-[#BE123C]">
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
             {officialProfile.oovWords}
           </div>
-          <div className="text-[11px] text-[#4E5460]">Ausentes nas 26.874 entradas</div>
+          <div className="text-[11px] text-ink-muted">Ausentes nas 26.874 entradas</div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-white p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4E5460]">
-          <span className="font-semibold text-[#181A1F]">
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
             Mapa perceptual por palavra ({activeSample.labelPt})
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-[#FFE4E6] px-1.5 py-0.5 text-[#881337]">1–2,5</span>
-            <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[#78350F]">2,5–4</span>
-            <span className="rounded bg-[#DCFCE7] px-1.5 py-0.5 text-[#14532D]">4–5,5</span>
-            <span className="rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[#134E4A]">5,5–7</span>
-            <span className="rounded border border-dashed border-slate-400 bg-slate-100 px-1.5 py-0.5 text-slate-700">
+            <span className="rounded bg-rose-soft px-1.5 py-0.5 text-rose-label">1–2,5</span>
+            <span className="rounded bg-amber-soft px-1.5 py-0.5 text-amber-label">2,5–4</span>
+            <span className="rounded bg-green-soft px-1.5 py-0.5 text-green-label">4–5,5</span>
+            <span className="rounded bg-teal-soft px-1.5 py-0.5 text-teal-label">5,5–7</span>
+            <span className="rounded border border-dashed border-slate-400 dark:border-rule-strong bg-slate-100 dark:bg-paper-muted px-1.5 py-0.5 text-slate-700 dark:text-ink-body">
               OOV
             </span>
           </div>
@@ -887,7 +895,7 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
           {activeTokens.map((tok) => {
             if (!tok.isContentWord) {
               return (
-                <span key={tok.id} className="px-1 py-1 text-sm text-[#6B7280]">
+                <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
                   {tok.text}
                 </span>
               );
@@ -901,12 +909,12 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
                   title={`Lema "${tok.lemma ?? tok.text}" não encontrado no repositório psicolinguístico`}
                   className={`inline-flex flex-col items-center rounded-lg border border-dashed px-2.5 py-1 text-sm ${
                     highlightOov
-                      ? 'border-rose-500 bg-slate-100 font-semibold text-slate-800'
-                      : 'border-slate-300 bg-slate-50 text-slate-500'
+                      ? 'border-rose-500 bg-slate-100 dark:bg-paper-muted font-semibold text-slate-800 dark:text-ink-body'
+                      : 'border-slate-300 dark:border-rule bg-slate-50 dark:bg-paper text-slate-500 dark:text-ink-muted'
                   }`}
                 >
                   <span>{tok.text}</span>
-                  <span className="font-code text-[10px] text-rose-700">
+                  <span className="font-code text-[10px] text-rose-700 dark:text-rose-300">
                     {applyOovImputation ? `OOV → ${formatPtNumber(oovImputeValue, 1)}` : 'OOV'}
                   </span>
                 </span>
@@ -935,19 +943,19 @@ function ConcretenessProfileBar({ metric }: { metric: MetricRecord }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E4DEC9] bg-[#FAF8F4] p-4 space-y-2.5">
-        <div className="text-xs font-semibold uppercase tracking-wide text-[#4E5460]">
+      <div className="rounded-xl border border-rule bg-paper p-4 space-y-2.5">
+        <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
           Distribuição nas 4 faixas oficiais do NILC-Metrix (guten.py)
         </div>
         {bands.map((b) => (
           <div key={b.label} className="space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="text-[#181A1F]">{b.label}</span>
-              <span className="font-code font-semibold text-[#181A1F]">
+              <span className="text-ink">{b.label}</span>
+              <span className="font-code font-semibold text-ink">
                 {formatPtPercent(b.ratio, 1)}
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8E1D3]">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-paper-hover">
               <div
                 style={{ width: `${Math.round(b.ratio * 100)}%`, backgroundColor: b.color }}
                 className="h-full rounded-full transition-all duration-300"

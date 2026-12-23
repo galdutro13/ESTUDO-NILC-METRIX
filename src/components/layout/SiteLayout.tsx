@@ -28,18 +28,18 @@ export function SiteLayout({ children }: SiteLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#181A1F]">
-      <header className="sticky top-0 z-40 border-b border-[#E4DEC9] bg-[#FAF8F4]/95 backdrop-blur">
+    <div className="min-h-screen flex flex-col bg-paper text-ink">
+      <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#181A1F] text-[#FAF8F4] transition-transform group-hover:scale-105">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-paper transition-transform group-hover:scale-105">
               <BookOpen className="h-5 w-5" />
             </span>
             <div>
-              <div className="font-editorial text-lg font-bold leading-none text-[#181A1F]">
+              <div className="font-editorial text-lg font-bold leading-none text-ink">
                 Atlas NILC-Metrix
               </div>
-              <div className="text-[11px] font-medium text-[#4E5460]">
+              <div className="text-[11px] font-medium text-ink-muted">
                 Estudo Interativo de Métricas Textuais · PT-BR
               </div>
             </div>
@@ -53,8 +53,8 @@ export function SiteLayout({ children }: SiteLayoutProps) {
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#181A1F] text-white'
-                      : 'text-[#343944] hover:bg-[#EFEAE0] hover:text-[#181A1F]'
+                      ? 'bg-ink text-on-ink'
+                      : 'text-ink-body hover:bg-rule-soft hover:text-ink'
                   }`
                 }
               >
@@ -67,7 +67,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="rounded-lg border border-[#E4DEC9] p-2 text-[#181A1F] md:hidden"
+            className="rounded-lg border border-rule p-2 text-ink md:hidden"
             aria-label="Abrir menu de navegação"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -76,7 +76,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
 
         {mobileOpen && (
           <nav
-            className="border-t border-[#E4DEC9] bg-[#FAF8F4] px-4 py-3 md:hidden"
+            className="border-t border-rule bg-paper px-4 py-3 md:hidden"
             aria-label="Navegação mobile"
           >
             <div className="flex flex-col gap-1">
@@ -87,7 +87,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
-                      isActive ? 'bg-[#181A1F] text-white' : 'text-[#343944] hover:bg-[#EFEAE0]'
+                      isActive ? 'bg-ink text-on-ink' : 'text-ink-body hover:bg-rule-soft'
                     }`
                   }
                 >
@@ -104,10 +104,10 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         {children}
       </main>
 
-      <footer className="mt-16 border-t border-[#E4DEC9] bg-[#F3EFE7]/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-[#4E5460] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="mt-16 border-t border-rule bg-paper-muted/70">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="space-y-1">
-            <p className="font-semibold text-[#181A1F]">
+            <p className="font-semibold text-ink">
               Atlas Interativo do NILC-Metrix · Protótipo Educacional Estático-Híbrido
             </p>
             <p>
@@ -118,10 +118,10 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/metodologia" className="underline underline-offset-2 hover:text-[#181A1F]">
+            <Link to="/metodologia" className="underline underline-offset-2 hover:text-ink">
               Auditoria &amp; Fontes
             </Link>
-            <Link to="/explorar" className="underline underline-offset-2 hover:text-[#181A1F]">
+            <Link to="/explorar" className="underline underline-offset-2 hover:text-ink">
               14 Categorias ({catalog.generatedFrom.totalDocumentedMetrics} métricas)
             </Link>
           </div>
