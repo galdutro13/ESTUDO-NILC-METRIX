@@ -2,6 +2,10 @@
 
 Site interativo de estudo aprofundado das métricas computacionais do **NILC-Metrix** (*Leal et al., 2023*) para o Português Brasileiro, conectando intuição linguística, formulação matemática auditada no código-fonte oficial (`nilc-nlp/nilcmetrix`), visualizações interativas reutilizáveis e análise crítica de vieses estatísticos e limitações de analisadores.
 
+> **Aviso de independência:** este é um projeto educacional independente de estudo e visualização, sem afiliação institucional oficial ao NILC/ICMC-USP. Todas as fórmulas, nomes de métricas, taxonomia e *golden snapshots* são auditados a partir do repositório público e da literatura científica do NILC-Metrix.
+
+- **Site publicado (GitHub Pages):** https://galdutro13.github.io/ESTUDO-NILC-METRIX/
+
 ## Arquitetura Estática Híbrida
 
 1. **Estágio 1 — Pipeline Offline de Auditoria (`pipeline/`)**:
@@ -39,3 +43,27 @@ python3 pipeline/scripts/scaffold_metric.py cross_entropy
 # 3. Recompile o catálogo e valide
 npm run pipeline:build && npm run test
 ```
+
+## Créditos, Referências e Citação
+
+Este atlas foi construído para fins de estudo acadêmico a partir do código-fonte aberto e da documentação oficial do **NILC-Metrix**, desenvolvido pelo **Núcleo Interinstitucional de Linguística Computacional (NILC — ICMC/USP)**:
+
+- **Repositório oficial do NILC-Metrix:** https://github.com/nilc-nlp/nilcmetrix (auditoria fixada no commit `5416e43`).
+- **Artigo de referência:**
+  > Leal, S. E., Duran, M. S., Scarton, C. E., Hartmann, N. S., & Aluísio, S. M. (2023). *NILC-Metrix: assessing the complexity of written and spoken language in Brazilian Portuguese*. **Language Resources and Evaluation**, 57, 1375–1412. https://doi.org/10.1007/s10579-023-09644-5
+
+```bibtex
+@article{leal2023nilcmetrix,
+  title   = {NILC-Metrix: assessing the complexity of written and spoken language in Brazilian Portuguese},
+  author  = {Leal, Sidney Evaldo and Duran, Magali Sanches and Scarton, Carolina Evaristo and Hartmann, Nathan Siegle and Alu{\'i}sio, Sandra Maria},
+  journal = {Language Resources and Evaluation},
+  volume  = {57},
+  pages   = {1375--1412},
+  year    = {2023},
+  doi     = {10.1007/s10579-023-09644-5}
+}
+```
+
+## Licença
+
+O código e o material didático original deste repositório estão licenciados sob a **Licença MIT** — veja [LICENSE](./LICENSE). Os direitos sobre o toolkit NILC-Metrix, seus léxicos e seus dados de referência permanecem sob suas respectivas licenças originais no projeto `nilc-nlp/nilcmetrix`.
