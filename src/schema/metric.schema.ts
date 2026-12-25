@@ -35,6 +35,10 @@ export const NlpDependencySchema = z.enum([
   'brwac-frequency-lexicon',
   'tep-thesaurus',
   'palavras-parser',
+  'kenlm-language-model',
+  'wordnet-br',
+  'liwc-lexicon',
+  'delaf-morph-lexicon',
 ]);
 
 export type NlpDependency = z.infer<typeof NlpDependencySchema>;
@@ -69,6 +73,9 @@ export const TokenAnnotationSchema = z.object({
   rawFreq: z.number().optional(),
   tenseMood: z.string().optional(),
   morphNote: z.string().optional(),
+  genderNumber: z.string().optional(),
+  liwcPositiveMatches: z.array(z.string()).optional(),
+  liwcNegativeMatches: z.array(z.string()).optional(),
 });
 
 export type TokenAnnotation = z.infer<typeof TokenAnnotationSchema>;
@@ -77,6 +84,8 @@ export const SentenceAnnotationSchema = z.object({
   index: z.number(),
   text: z.string(),
   tokens: z.array(TokenAnnotationSchema),
+  kenlmLogProb: z.number().optional(),
+  charLength: z.number().optional(),
   constituencyTree: ConstituencyNodeSchema.optional(),
   yngveLeaves: z
     .array(
@@ -230,6 +239,7 @@ export const MetricRecordSchema = z.object({
   contrastingExamples: z.object({
     themePt: z.string(),
     controlNotePt: z.string(),
+    interpretationPt: z.string().optional(),
     samples: z.tuple([ContrastingSampleSchema, ContrastingSampleSchema]),
   }),
   visualization: z.object({

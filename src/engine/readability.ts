@@ -262,3 +262,53 @@ export function computeDaleChallAdapted(
     band: classifyDaleChallBand(score),
   };
 }
+
+export interface GunningFogResult {
+  fog: number;
+  asl: number;
+  asw: number;
+  words: number;
+  sentences: number;
+  complexCount: number;
+  complexPct: number;
+  fleschContrast: number;
+  tokens: Array<{ text: string; syllables: string[]; isComplex: boolean }>;
+}
+
+/**
+ * Réplica exata de `GunningFog.value_for_text` (`guten.py:5155-5201`, slug `gunning_fox`):
+ * `0.4 * (ASL + 100 * complexCount / N)`, permitindo variar `minComplexSyllables`
+ * (3 oficial inglês vs. 4 adaptado ao português) e contrastar com `flesch`.
+ */
+export function computeGunningFogPt(
+  text: string,
+  minComplexSyllables = 3,
+  catalogSyllables?: ReadonlyMap<string, string[]>
+): GunningFogResult {
+  const analysis = analyzeFleschText(text, catalogSyllables);
+  const flatTokens = analysis.tokenizedSentences.flatMap((s) =>
+    s.tokens.map((tok) => ({
+      text: tok.text,
+      syllables: tok.syllables,
+      isComplex: tok.syllables.length >= minComplexSyllables,
+    }))
+  );
+  const words = flatTokens.length;
+  const sentences = analysis.sentences;
+  const complexCount = flatTokens.filter((t) => t.isComplex).length;
+  const asl = sentences > 0 ? words / sentences : 0;
+  const complexPct = words > 0 ? (100 * complexCount) / words : 0;
+  const fog = 0.4 * (asl + complexPct);
+
+  return {
+    fog,
+    asl,
+    asw: analysis.asw,
+    words,
+    sentences,
+    complexCount,
+    complexPct,
+    fleschContrast: analysis.score,
+    tokens: flatTokens,
+  };
+}

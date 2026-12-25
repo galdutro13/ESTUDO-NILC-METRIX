@@ -208,6 +208,9 @@ relations:
   - targetMetricId: flesch
     type: contrasts-with
     rationalePt: "Enquanto `flesch` estima dificuldade lexical pelo número de sílabas (vulnerável a jargão curto), `dalechall_adapted` usa familiaridade lexical via lista de Biderman."
+  - targetMetricId: gunning_fox
+    type: contrasts-with
+    rationalePt: "No duelo triplo da Categoria #14, `dalechall_adapted` detecta jargão curto que engana tanto `flesch` quanto `gunning_fox`."
   - targetMetricId: simple_word_ratio
     type: uses-as-input
     rationalePt: "Ambas dependem da mesma lista `rp.simple_words()` (Biderman/NILC), mas `simple_word_ratio` restringe-se a palavras de conteúdo enquanto `dalechall_adapted` avalia todas as palavras."

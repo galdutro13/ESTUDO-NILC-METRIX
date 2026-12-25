@@ -50,7 +50,15 @@
         "familiaridade_mean": 4.88319,
         "logic_operators": 0.0469,
         "add_neg_conn_ratio": 0.01793,
-        "anaphoric_refs": 9.75
+        "anaphoric_refs": 9.75,
+        "adjacent_refs": 2.2,
+        "hypernyms_verbs": 0.35593,
+        "positive_words": 0.55131,
+        "negative_words": 0.27208,
+        "long_sentence_ratio": 0.69697,
+        "short_sentence_ratio": 0.15152,
+        "medium_short_sentence_ratio": 0.09091,
+        "medium_long_sentence_ratio": 0.06061
       }
     },
     {
@@ -100,7 +108,15 @@
         "familiaridade_mean": 4.68058,
         "logic_operators": 0.05263,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 9.0
+        "anaphoric_refs": 9.0,
+        "adjacent_refs": 4.0,
+        "hypernyms_verbs": 0.7,
+        "positive_words": 0.66102,
+        "negative_words": 0.47458,
+        "long_sentence_ratio": 1.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -150,7 +166,15 @@
         "familiaridade_mean": 4.72578,
         "logic_operators": 0.03333,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 0.0
+        "anaphoric_refs": 0.0,
+        "adjacent_refs": 0.0,
+        "hypernyms_verbs": 0.67442,
+        "positive_words": 0.44521,
+        "negative_words": 0.23973,
+        "long_sentence_ratio": 0.5,
+        "short_sentence_ratio": 0.14286,
+        "medium_short_sentence_ratio": 0.07143,
+        "medium_long_sentence_ratio": 0.28571
       }
     },
     {
@@ -200,7 +224,15 @@
         "familiaridade_mean": 5.24623,
         "logic_operators": 0.07692,
         "add_neg_conn_ratio": 0.07692,
-        "anaphoric_refs": 1.0
+        "anaphoric_refs": 1.0,
+        "adjacent_refs": 1.0,
+        "hypernyms_verbs": 0.85714,
+        "positive_words": 0.36842,
+        "negative_words": 0.10526,
+        "long_sentence_ratio": 0.0,
+        "short_sentence_ratio": 1.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -250,7 +282,15 @@
         "familiaridade_mean": 4.8777,
         "logic_operators": 0.03371,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 0.0
+        "anaphoric_refs": 0.0,
+        "adjacent_refs": 0.0,
+        "hypernyms_verbs": 0.44444,
+        "positive_words": 0.42857,
+        "negative_words": 0.23214,
+        "long_sentence_ratio": 0.4,
+        "short_sentence_ratio": 0.2,
+        "medium_short_sentence_ratio": 0.2,
+        "medium_long_sentence_ratio": 0.2
       }
     },
     {
@@ -300,7 +340,15 @@
         "familiaridade_mean": 4.79574,
         "logic_operators": 0.06461,
         "add_neg_conn_ratio": 0.00881,
-        "anaphoric_refs": 4.42857
+        "anaphoric_refs": 4.42857,
+        "adjacent_refs": 1.0,
+        "hypernyms_verbs": 0.54762,
+        "positive_words": 0.38945,
+        "negative_words": 0.25126,
+        "long_sentence_ratio": 0.01205,
+        "short_sentence_ratio": 0.68675,
+        "medium_short_sentence_ratio": 0.24096,
+        "medium_long_sentence_ratio": 0.06024
       }
     },
     {
@@ -350,7 +398,15 @@
         "familiaridade_mean": 5.01644,
         "logic_operators": 0.0,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 0.0
+        "anaphoric_refs": 0.0,
+        "adjacent_refs": 0.0,
+        "hypernyms_verbs": 0.0,
+        "positive_words": 0.42857,
+        "negative_words": 0.14286,
+        "long_sentence_ratio": 0.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 1.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -400,7 +456,15 @@
         "familiaridade_mean": 4.68883,
         "logic_operators": 0.07292,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 5.0
+        "anaphoric_refs": 5.0,
+        "adjacent_refs": 1.0,
+        "hypernyms_verbs": 0.75,
+        "positive_words": 0.49123,
+        "negative_words": 0.12281,
+        "long_sentence_ratio": 0.75,
+        "short_sentence_ratio": 0.25,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -450,7 +514,15 @@
         "familiaridade_mean": 4.5781,
         "logic_operators": 0.03636,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 12.0
+        "anaphoric_refs": 12.0,
+        "adjacent_refs": 2.0,
+        "hypernyms_verbs": 0.22222,
+        "positive_words": 0.31343,
+        "negative_words": 0.23881,
+        "long_sentence_ratio": 1.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -500,7 +572,15 @@
         "familiaridade_mean": 4.93877,
         "logic_operators": 0.05063,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 0.0
+        "anaphoric_refs": 0.0,
+        "adjacent_refs": 0.0,
+        "hypernyms_verbs": 0.61538,
+        "positive_words": 0.34694,
+        "negative_words": 0.22449,
+        "long_sentence_ratio": 1.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -550,7 +630,15 @@
         "familiaridade_mean": 4.56173,
         "logic_operators": 0.02804,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 4.0
+        "anaphoric_refs": 4.0,
+        "adjacent_refs": 4.0,
+        "hypernyms_verbs": 0.66667,
+        "positive_words": 0.6129,
+        "negative_words": 0.32258,
+        "long_sentence_ratio": 1.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     },
     {
@@ -600,7 +688,15 @@
         "familiaridade_mean": 4.79498,
         "logic_operators": 0.01176,
         "add_neg_conn_ratio": 0.0,
-        "anaphoric_refs": 7.0
+        "anaphoric_refs": 7.0,
+        "adjacent_refs": 4.0,
+        "hypernyms_verbs": 0.4375,
+        "positive_words": 0.26923,
+        "negative_words": 0.44231,
+        "long_sentence_ratio": 1.0,
+        "short_sentence_ratio": 0.0,
+        "medium_short_sentence_ratio": 0.0,
+        "medium_long_sentence_ratio": 0.0
       }
     }
   ]

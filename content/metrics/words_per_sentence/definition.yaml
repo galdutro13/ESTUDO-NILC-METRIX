@@ -135,6 +135,12 @@ practicalImplications:
     Nunca use `words_per_sentence` como medida única de complexidade sintática sem verificar `sentence_length_standard_deviation`, `dep_distance` ou `yngve`, nem em transcrições de fala espontânea sem pontuação padronizada.
 
 relations:
+  - targetMetricId: sentence_length_standard_deviation
+    type: complements
+    rationalePt: "O desvio-padrão mede a dispersão dos comprimentos das sentenças em torno da média dada por `words_per_sentence`."
+  - targetMetricId: long_sentence_ratio
+    type: contrasts-with
+    rationalePt: "Contrasta a média contínua de palavras/sentença com o corte discreto `> 15,908` de `long_sentence_ratio` (sujeito a efeito precipício)."
   - targetMetricId: flesch
     type: uses-as-input
     rationalePt: "É exatamente o termo ASL multiplicado por −1,015 na fórmula oficial do Índice de Flesch."

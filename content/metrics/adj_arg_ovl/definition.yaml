@@ -232,6 +232,9 @@ relations:
   - targetMetricId: adj_stem_ovl
     type: contrasts-with
     rationalePt: "`adj_stem_ovl` aplica lematização DELAF sobre todas as palavras de conteúdo, recuperando flexões de gênero, número e verbo invisíveis à forma exata de `adj_arg_ovl`."
+  - targetMetricId: anaphoric_refs
+    type: contrasts-with
+    rationalePt: "Enquanto `adj_arg_ovl` conta repetições literais entre frases vizinhas, `anaphoric_refs` conta substantivos compatíveis em gênero/número (DELAF) para pronomes anafóricos em até 5 sentenças."
   - targetMetricId: lsa_adj_mean
     type: contrasts-with
     rationalePt: "Enquanto `adj_arg_ovl` exige repetição literal da mesma palavra, `lsa_adj_mean` captura proximidade semântica entre sinônimos e palavras do mesmo campo conceitual."

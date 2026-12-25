@@ -1,4 +1,8 @@
-import type { CohesionLink, TokenAnnotation } from '../schema/metric.schema';
+import type {
+  CohesionLink,
+  SentenceAnnotation,
+  TokenAnnotation,
+} from '../schema/metric.schema';
 
 export interface ArgumentOverlapResult {
   score: number;
@@ -216,4 +220,190 @@ export function computeLsaGivenness(topicVectors: number[][]): {
     steps.reduce((acc, s) => acc + s.adjacentCosine, 0) / steps.length;
 
   return { givennessMean, adjacentMean, steps };
+}
+
+export interface CrossEntropySentenceStat {
+  sentenceIndex: number;
+  charLength: number;
+  wordCount: number;
+  logProb: number;
+  charEntropy: number;
+  tokenEntropy: number;
+}
+
+export interface CrossEntropyStats {
+  charEntropyMean: number;
+  tokenEntropyMean: number;
+  approxPerplexity: number;
+  perSentence: CrossEntropySentenceStat[];
+}
+
+/**
+ * Réplica exata de `CrossEntropy.value_for_text` (`syntax.py:258-282`):
+ * `-1 / len(sent) * lm.score(sent)` divide a log10-probabilidade do KenLM pelo
+ * número de CARACTERES da string limpa (contrastado com a divisão por palavras/tokens).
+ */
+export function computeCrossEntropyStats(
+  sentences: SentenceAnnotation[]
+): CrossEntropyStats {
+  if (sentences.length === 0) {
+    return {
+      charEntropyMean: 0,
+      tokenEntropyMean: 0,
+      approxPerplexity: 1,
+      perSentence: [],
+    };
+  }
+
+  const perSentence: CrossEntropySentenceStat[] = sentences.map((s) => {
+    const logProb = s.kenlmLogProb ?? -35;
+    const charLength = Math.max(s.charLength ?? s.text.trim().length, 1);
+    const wordCount = Math.max(s.tokens.length, 1);
+    const charEntropy = -logProb / charLength;
+    const tokenEntropy = -logProb / wordCount;
+    return {
+      sentenceIndex: s.index,
+      charLength,
+      wordCount,
+      logProb,
+      charEntropy,
+      tokenEntropy,
+    };
+  });
+
+  const charEntropyMean =
+    perSentence.reduce((a, b) => a + b.charEntropy, 0) / perSentence.length;
+  const tokenEntropyMean =
+    perSentence.reduce((a, b) => a + b.tokenEntropy, 0) / perSentence.length;
+
+  return {
+    charEntropyMean,
+    tokenEntropyMean,
+    approxPerplexity: Math.pow(10, tokenEntropyMean),
+    perSentence,
+  };
+}
+
+export interface AnaphoricCandidateLink {
+  fromSentence: number;
+  toSentence: number;
+  fromTokenId: number;
+  toTokenId: number;
+  nounText: string;
+  pronounText: string;
+  category: string;
+  isDuplicate: boolean;
+  kind: 'adjacent' | 'global';
+}
+
+export interface AnaphoricPronounSummary {
+  sentenceIndex: number;
+  tokenId: number;
+  text: string;
+  category: string;
+  candidateCount: number;
+  duplicateCount: number;
+}
+
+export interface AnaphoricCandidatesResult {
+  score: number;
+  totalCandidates: number;
+  duplicateCandidates: number;
+  pronounCount: number;
+  links: AnaphoricCandidateLink[];
+  perPronoun: AnaphoricPronounSummary[];
+}
+
+function matchGenderNumber(nounGn?: string, pronGn?: string): boolean {
+  if (!nounGn || !pronGn) return false;
+  if (pronGn === 'ap') return nounGn === 'mp' || nounGn === 'fp';
+  if (pronGn === 'as') return nounGn === 'ms' || nounGn === 'fs';
+  return nounGn === pronGn;
+}
+
+/**
+ * Réplica exata de `AnaphoricReferencesBase` (`anaphoras.py:26-123, 267-318`):
+ * `windowSize = 5` corresponde a `anaphoric_refs` e `windowSize = 1` a `adjacent_refs`;
+ * `deduplicate = false` reproduz o comportamento oficial sem deduplicação de substantivos repetidos.
+ */
+export function computeAnaphoricCandidates(
+  sentences: SentenceAnnotation[],
+  options: { windowSize?: number; deduplicate?: boolean } = {}
+): AnaphoricCandidatesResult {
+  const { windowSize = 5, deduplicate = false } = options;
+  if (sentences.length <= 1) {
+    return {
+      score: 0,
+      totalCandidates: 0,
+      duplicateCandidates: 0,
+      pronounCount: 0,
+      links: [],
+      perPronoun: [],
+    };
+  }
+
+  const links: AnaphoricCandidateLink[] = [];
+  const perPronoun: AnaphoricPronounSummary[] = [];
+  let totalCandidates = 0;
+  let duplicateCandidates = 0;
+  let pronounCount = 0;
+
+  for (let i = 1; i < sentences.length; i++) {
+    const startPrev = Math.max(i - windowSize, 0);
+    for (const tok of sentences[i].tokens) {
+      if (tok.highlightTag !== 'anaphor') continue;
+      pronounCount += 1;
+      const cat = tok.genderNumber ?? '';
+      const seen = new Set<string>();
+      let candsForPron = 0;
+      let dupsForPron = 0;
+
+      for (let prev = startPrev; prev < i; prev++) {
+        for (const cand of sentences[prev].tokens) {
+          if ((cand.pos === 'N' || cand.pos === 'NPROP') && matchGenderNumber(cand.genderNumber, cat)) {
+            const key = cand.text.toLowerCase();
+            const isDup = seen.has(key);
+            if (isDup) {
+              dupsForPron += 1;
+              duplicateCandidates += 1;
+              if (deduplicate) continue;
+            } else {
+              seen.add(key);
+            }
+            candsForPron += 1;
+            totalCandidates += 1;
+            links.push({
+              fromSentence: prev,
+              toSentence: i,
+              fromTokenId: cand.id,
+              toTokenId: tok.id,
+              nounText: cand.text,
+              pronounText: tok.text,
+              category: cat,
+              isDuplicate: isDup,
+              kind: prev === i - 1 ? 'adjacent' : 'global',
+            });
+          }
+        }
+      }
+
+      perPronoun.push({
+        sentenceIndex: i,
+        tokenId: tok.id,
+        text: tok.text,
+        category: cat,
+        candidateCount: candsForPron,
+        duplicateCount: dupsForPron,
+      });
+    }
+  }
+
+  return {
+    score: pronounCount > 0 ? totalCandidates / pronounCount : 0,
+    totalCandidates,
+    duplicateCandidates,
+    pronounCount,
+    links,
+    perPronoun,
+  };
 }

@@ -61,7 +61,13 @@ export function RichProse({ text, className = '' }: RichProseProps) {
   return (
     <div className={`space-y-3 leading-relaxed text-ink-body ${className}`}>
       {paragraphs.map((p, idx) => (
-        <p key={idx}>{renderInline(p)}</p>
+        p.startsWith('> [!WARNING] ') ? (
+          <p key={idx} className="font-bold text-red-700 dark:text-red-400">
+            {renderInline(p.slice('> [!WARNING] '.length))}
+          </p>
+        ) : (
+          <p key={idx}>{renderInline(p)}</p>
+        )
       ))}
     </div>
   );

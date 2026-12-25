@@ -161,6 +161,9 @@ relations:
   - targetMetricId: dalechall_adapted
     type: contrasts-with
     rationalePt: "Enquanto `flesch` mede dificuldade lexical pelo número de sílabas (vulnerável a jargão curto), `dalechall_adapted` consulta a familiaridade na lista de Biderman."
+  - targetMetricId: gunning_fox
+    type: contrasts-with
+    rationalePt: "Ambas são fórmulas silábicas da Categoria #14, mas `flesch` foi recalibrada ao português enquanto `gunning_fox` herda o limiar inglês de `≥ 3` sílabas."
   - targetMetricId: words_per_sentence
     type: uses-as-input
     rationalePt: "A média de palavras por sentença (ASL) entra diretamente multiplicada por −1,015 na fórmula de Flesch."

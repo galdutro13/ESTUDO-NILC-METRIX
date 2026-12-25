@@ -161,6 +161,42 @@ export function MethodologyPage() {
               detail:
                 'Como OOV entra como 0,0 antes de min(f), um único nome científico (Paubrasilia), sigla ou erro de digitação zera o mínimo da sentença inteira (pau_brasil: 0,927 vs. média 3,817).',
             },
+            {
+              title: 'cross_entropy (KenLM 3-gram) divide log10P pelo número de caracteres, não tokens',
+              ref: 'text_metrics/metrics/syntax.py:258-282 · tools/lm.py:50-72',
+              detail:
+                'A linha -1/len(sent) * lm.score(sent) usa len(sent) sobre a string limpa (caracteres com espaços), além de apagar trechos entre parênteses (.*?) e caracteres fora de Latin-1.',
+            },
+            {
+              title: 'positive_words / negative_words têm bug de substring (re.findall sem \\b) e já filtram content_words',
+              ref: 'text_metrics/metrics/liwc.py:26-135 · tools/liwc.py:5-22',
+              detail:
+                'Contrariando a docstring, o código já filtra content_words (sem guarda de divisão por zero), comenta re.fullmatch e usa re.findall(r, "w1|w2|...") — fazendo menino_colou pontuar 0,429 positivo e bone_uniforme somar 1,136 (>100%)!',
+            },
+            {
+              title: 'anaphoric_refs não deduplica substantivos repetidos na janela de 5 sentenças',
+              ref: 'text_metrics/metrics/anaphoras.py:26-123, 267-318',
+              detail:
+                'Identifica pronomes via 26 regexes (sem POS) e acumula substantivos compatíveis no DELAF com candidates.extend(), multiplicando referentes repetidos entre frases (17/3 = 5,667 vs. 14/3 = 4,667 deduplicado).',
+            },
+            {
+              title: 'long_sentence_ratio (VeryLongSentencesRate) usa cortes 11,763 / 13,027 / 15,908 sobre inteiros',
+              ref: 'text_metrics/metrics/guten.py:3308-3375',
+              detail:
+                'Apesar do slug, mede "Sentenças Muito Longas" (> 15 palavras), criando duas faixas intermediárias de apenas 2 palavras (12–13 e 14–15), efeito precipício em 15→16 e saturação em 1,000 em 5/12 goldens.',
+            },
+            {
+              title: 'sentence_length_standard_deviation usa np.std (ddof=0) e gunning_fox mantém corte inglês ≥ 3 sílabas',
+              ref: 'text_metrics/metrics/guten.py:3471-3515, 5155-5201',
+              detail:
+                'np.std divide por S (retornando 0,0 em 1 frase e divergindo de R/pandas/Excel em textos curtos); já gunning_fox (typo oficial) atribui 18,13 pontos a menino_colou por não adaptar o limiar silábico ao português.',
+            },
+            {
+              title: 'add_neg_conn_ratio tem esparsidade de 75% nos goldens e falsos positivos de "antes"/"ainda"',
+              ref: 'text_metrics/metrics/connectives.py:216-265',
+              detail:
+                '9 de 12 goldens oficiais valem 0,0000; o maior valor (dialogo_travessao = 0,0769) não contém "mas" nem "porém" — vem de 2 ocorrências temporais de "ainda" capturadas por ignore_pos=True.',
+            },
           ].map((item) => (
             <div
               key={item.title}
@@ -174,7 +210,7 @@ export function MethodologyPage() {
         </div>
       </section>
 
-      {/* Como expandir das 26 para as 200 métricas sem tocar em React */}
+      {/* Como expandir das 34 para as 200 métricas sem tocar em React */}
       <section className="rounded-2xl border border-rule bg-panel p-6 text-white space-y-3">
         <h2 className="font-editorial text-2xl font-bold">
           Como adicionar novas métricas (expansão declarativa — zero código de interface)
@@ -182,15 +218,15 @@ export function MethodologyPage() {
         <p className="text-sm text-stone-300">
           Para cadastrar qualquer uma das outras {catalog.generatedFrom.totalDocumentedMetrics - catalog.metrics.length}{' '}
           métricas oficiais (ex.:{' '}
-          <code className="font-code text-teal-300">cross_entropy</code>,{' '}
-          <code className="font-code text-teal-300">gunning_fox</code>,{' '}
-          <code className="font-code text-teal-300">anaphoric_refs</code>):
+          <code className="font-code text-teal-300">subordinate_clauses</code>,{' '}
+          <code className="font-code text-teal-300">familiaridade_mean</code>,{' '}
+          <code className="font-code text-teal-300">abstract_nouns_ratio</code>):
         </p>
         <pre className="overflow-x-auto rounded-xl bg-black/40 p-4 font-code text-xs text-teal-200">
 {`# 1. Gera definition.yaml pré-preenchido a partir do manifesto oficial de 200 métricas
-python3 pipeline/scripts/scaffold_metric.py cross_entropy
+python3 pipeline/scripts/scaffold_metric.py subordinate_clauses
 
-# 2. Edita o contrato pedagógico de 5 blocos em content/metrics/cross_entropy/definition.yaml
+# 2. Edita o contrato pedagógico de 5 blocos em content/metrics/subordinate_clauses/definition.yaml
 # 3. Recompila o catálogo validando código-fonte e schema Zod
 npm run pipeline:build && npm run test`}
         </pre>

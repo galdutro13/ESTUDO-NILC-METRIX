@@ -1,0 +1,174 @@
+id: long_sentence_ratio
+status: published
+difficulty: introductory
+scaleDirection: higher-more-complex
+tags:
+  - simplicidade-textual
+  - limiar-discreto
+  - efeito-precipicio
+  - sentencas-longas
+
+audit:
+  officialSlug: long_sentence_ratio
+  officialNameEn: Very Long Sentences Rate (slug long_sentence_ratio)
+  officialNamePt: Proporção de Sentenças Muito Longas (> 15 palavras)
+  officialCategoryId: simplicidade-textual
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: VeryLongSentencesRate
+    lineRange: [3308, 3375]
+  paperCitation: Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Dois achados críticos em `guten.py:3308-3375`: (1) o slug `long_sentence_ratio` corresponde na verdade à classe **`VeryLongSentencesRate`** ("Sentenças Muito Longas", `> 15` palavras), enquanto a faixa "Longas" (`14–15` palavras) é exportada como `medium_long_sentence_ratio`; (2) os 4 baldes aplicam os cortes decimais empíricos **`CURTA = 11.763`**, **`MEDIA = 13.027`** e **`LONGA = 15.908`** sobre contagens inteiras de palavras — deixando duas faixas intermediárias estreitíssimas de apenas **2 palavras cada** (`12–13` e `14–15`) e criando um **efeito precipício** abrupto entre 15 e 16 palavras!
+  codeHighlightPt: >-
+    Em `guten.py:3355-3368`, `VeryLongSentencesRate` (`column_name = 'long_sentence_ratio'`) classifica cada sentença em 4 faixas com `CURTA = 11.763`, `MEDIA = 13.027` e `LONGA = 15.908` e devolve `result[3] / sum(result)` (frações de sentenças com $\ge 16$ palavras).
+
+intuition:
+  oneLinerPt: >-
+    Mede a fração de sentenças com mais de 15 palavras usando os cortes empíricos `11,763 / 13,027 / 15,908` — criando um **efeito precipício** onde acrescentar 1 única palavra por frase pode fazer a métrica saltar de `0%` para `100%`.
+  bodyMarkdownPt: |-
+    A métrica `long_sentence_ratio` calcula a proporção de sentenças com **16 ou mais palavras** em relação ao total de sentenças do texto. Sentenças mais extensas podem conter um maior número de orações subordinadas, modificadores e estruturas sintáticas intercaladas, exigindo do leitor maior capacidade de retenção e integração de informações durante a leitura.
+
+    O NILC-Metrix classifica as sentenças em quatro faixas de comprimento, desconsiderando os sinais de pontuação na contagem de palavras:
+
+    • **Curtas** (`short_sentence_ratio`) — até 11 palavras.
+
+    • **Médias** (`medium_short_sentence_ratio`) — 12 ou 13 palavras.
+
+    • **Longas** (`medium_long_sentence_ratio`) — 14 ou 15 palavras.
+
+    • **Muito longas** (`long_sentence_ratio`) — 16 ou mais palavras.
+
+    Enquanto `words_per_sentence` expressa o comprimento médio das sentenças, `long_sentence_ratio` permite identificar com que frequência sentenças muito longas ocorrem no texto. Por exemplo, um texto com três sentenças de 13 palavras e outro com sentenças de 7, 15 e 17 palavras apresentam a mesma média de 13 palavras por sentença. Entretanto, apenas o segundo possui uma sentença classificada como muito longa, resultando em um `long_sentence_ratio` de aproximadamente `0,3333` (33,33%).
+
+    Como a métrica considera apenas a classificação das sentenças segundo um limiar fixo, uma sentença de 16 palavras e outra de 40 palavras contribuem igualmente para o cálculo. Por isso, sua interpretação pode ser complementada por métricas como `words_per_sentence`, `sentence_length_standard_deviation` e `sentence_length_max`.
+  cognitiveMechanismPt: >-
+    Aproximação em degrau do limite de capacidade de memória de trabalho por cláusula/sentença, assumindo que períodos acima de 15 palavras impõem maior custo de integração para leitores iniciantes ou em projetos de Linguagem Simples.
+  interpretationBands:
+    - rangeLabel: "0,00 – 0,20"
+      meaningPt: "Predomínio de sentenças curtas a médias (≤ 15 palavras; ex.: `menino_colou` = 0,000; `dialogo_travessao` = 0,000; `memorias_postumas_cap1` = 0,012)."
+      tone: low
+    - rangeLabel: "0,20 – 0,75"
+      meaningPt: "Mistura de períodos curtos e longos (ex.: `macacos_rapel` = 0,400; `cartomante_enredo` = 0,500; `alienista_enredo` = 0,697; `nobel_circadiano` = 0,750)."
+      tone: mid
+    - rangeLabel: "0,75 – 1,00"
+      meaningPt: "Saturação no teto: quase todas ou 100% das sentenças excedem 15 palavras (ex.: `bone_uniforme`, `pau_brasil`, `pau_brasil_urbano`, `trump_guantanamo` e `trump_saipov` = 1,000!)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{long\\_sentence\\_ratio}(T) = \\frac{1}{S} \\sum_{i=1}^{S} \\mathbb{I}\\!\\left(L_i \\ge 15{,}908\\right) = \\frac{1}{S} \\sum_{i=1}^{S} \\mathbb{I}\\!\\left(L_i \\ge 16\\right)"
+  variables:
+    - symbolLatex: "L_i"
+      namePt: "Número inteiro de tokens na sentença S_i"
+      descriptionPt: "Obtido via `len(sentence)` em `rp.tagged_words_in_sents(t)` (`guten.py:3358-3359`)."
+    - symbolLatex: "15{,}908"
+      namePt: "Limiar de classificação de sentenças muito longas"
+      descriptionPt: "Valor de corte utilizado pelo NILC-Metrix para classificar uma sentença como muito longa. Como $L_i$ é sempre um número inteiro de palavras, a condição $L_i \\geq 15{,}908$ equivale a $L_i \\geq 16$."
+    - symbolLatex: "S"
+      namePt: "Total de sentenças do texto"
+      descriptionPt: "Denominador `sum(result)` (`guten.py:3372`), retornando `0` em caso de exceção/texto vazio."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Segmentar o texto em sentenças"
+      detailPt: "Identifica as sentenças do texto e separa as palavras de cada uma, desconsiderando os sinais de pontuação."
+      highlightSelector: sentences
+    - stepNumber: 2
+      titlePt: "Calcular o comprimento de cada sentença"
+      detailPt: "Conta o número de palavras de cada sentença, obtendo o comprimento $L_i$."
+      highlightSelector: lengths
+    - stepNumber: 3
+      titlePt: "Identificar as sentenças muito longas"
+      detailPt: "Verifica quais sentenças apresentam comprimento $L_i \\geq 15{,}908$. Como a quantidade de palavras é sempre inteira, essa condição equivale a possuir 16 ou mais palavras."
+      highlightSelector: buckets
+    - stepNumber: 4
+      titlePt: "Calcular a proporção de sentenças muito longas"
+      detailPt: "Divide o número de sentenças classificadas como muito longas pelo número total de sentenças do texto. O resultado varia entre 0 e 1. Caso o texto não contenha sentenças, retorna 0."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Comparação entre sentenças de diferentes comprimentos"
+  controlNotePt: >-
+    Os dois textos apresentam a mesma notícia sobre uma biblioteca municipal, distribuída em três sentenças. No Texto B, foram acrescentadas algumas palavras a cada sentença, permitindo observar como pequenas alterações no comprimento das sentenças afetam o resultado de `long_sentence_ratio`.
+  interpretationPt: >-
+    Embora o comprimento médio das sentenças tenha aumentado de 14,67 para 16,33 palavras, a proporção de sentenças muito longas passou de 0% para 100%. Isso ocorre porque a métrica considera quantas sentenças atingem o limiar estabelecido, independentemente de quantas palavras excedem esse valor.
+  samples:
+    - id: low
+      labelPt: "Texto A — Sentenças com menos de 16 palavras"
+      domainPt: "Informativo comunitário"
+      rawText: "A biblioteca municipal recebeu novos livros didáticos de ciências naturais para estudantes do bairro. Os bibliotecários organizaram todas as estantes principais antes da abertura oficial na manhã de segunda. Diversas turmas escolares visitaram o espaço renovado para pesquisar conteúdos importantes sobre ecologia urbana brasileira."
+      deltaNotePt: "As três sentenças possuem, respectivamente, 14, 15 e 15 palavras. Nenhuma delas atinge o limiar de 15,908 palavras. **Resultado:** $0/3 = 0{,}000$ (0%)."
+      annotations:
+        sentences: []
+    - id: high
+      labelPt: "Texto B — Sentenças com 16 ou mais palavras"
+      domainPt: "Informativo comunitário"
+      rawText: "A biblioteca municipal pública recebeu novos livros didáticos ilustrados de ciências naturais para estudantes do bairro. Os bibliotecários experientes organizaram todas as estantes principais antes da abertura oficial na manhã de segunda. Diversas turmas escolares animadas visitaram o espaço recentemente renovado para pesquisar conteúdos importantes sobre ecologia urbana brasileira."
+      deltaNotePt: "As três sentenças possuem, respectivamente, 16, 16 e 17 palavras. Todas ultrapassam o limiar de 15,908 palavras e são classificadas como muito longas. **Resultado:** $3/3 = 1{,}000$ (100%)."
+      annotations:
+        sentences: []
+
+benchmarkIds:
+  - menino_colou
+  - memorias_postumas_cap1
+  - macacos_rapel
+  - alienista_enredo
+  - pau_brasil
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: sentence-threshold-cliff
+  controls:
+    - id: useCrossed
+      labelPt: "Texto B ([16, 16, 17] → 100%)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Alterne entre os textos A e B para ver as três barras passarem de Média-Longa (14–15) para Muito Longa (≥16)."
+    - id: deltaWords
+      labelPt: "Deslocamento global de palavras por sentença (Δ)"
+      kind: slider
+      min: -5
+      max: 6
+      step: 1
+      defaultValue: 0
+      pedagogicalPromptPt: "Explore a transição estreita de apenas 2 palavras nos baldes intermediários (12–13 e 14–15)."
+  guidedExperimentPt: >-
+    No Texto A (`[14, 15, 15]`), desloque o controle para `+1`. Com `[15, 16, 16]`, duas das três sentenças chegam a 16 palavras (`66,7%`). Em `+2`, as três chegam ao limiar ou o ultrapassam (`[16, 17, 17]`, `100%`). O botão **Texto B** carrega `[16, 16, 17]`, também com `100%`.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar aderência a guias de Linguagem Simples ou textos infantis cujo teto recomendado é de 15 palavras por frase."
+    - "Contrastar métricas contínuas (`words_per_sentence`, `sentence_length_standard_deviation`) com discretizações em faixas fixas."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Efeito precipício entre 15 e 16 palavras e faixas intermediárias minúsculas"
+      explanationMarkdownPt: >-
+        Como a própria crítica em `guten.py:3333-3338` reconhece, as duas faixas do meio (`12–13` e `14–15`) têm apenas **2 palavras de largura** — e a diferença entre 15 e 16 palavras (irrelevante para leitores adultos) causa saltos de até `100%`.
+    - kind: length-bias
+      titlePt: "Efeito teto severo (`1,000`) em jornalismo e textos científicos"
+      explanationMarkdownPt: >-
+        Em `5` dos `12` *golden snapshots* oficiais (`bone_uniforme`, `pau_brasil`, `pau_brasil_urbano`, `trump_guantanamo`, `trump_saipov`), **100%** das sentenças superam 15 palavras (`long_sentence_ratio = 1,000`), destruindo a variância para distinguir textos moderados de extremamente complexos.
+    - kind: parser-limitation
+      titlePt: "Diferença sutil de tokenização: `tagged_words_in_sents` vs. `sentence_lengths`"
+      explanationMarkdownPt: >-
+        `VeryLongSentencesRate` conta `len(sentence)` em `rp.tagged_words_in_sents(t)` (que já remove pontuação, mas depende do etiquetador `nlpnet`), além de sofrer com quebras falsas de sentença em abreviações (`Dr.`, `C.`).
+  whenNotToUsePt: >-
+    Não utilize `long_sentence_ratio` como único descritor de extensão sentencial em corpora acadêmicos, jurídicos ou jornalísticos (onde quase todos os textos saturam em `1,000`); prefira `words_per_sentence` + `sentence_length_standard_deviation`.
+
+relations:
+  - targetMetricId: words_per_sentence
+    type: contrasts-with
+    rationalePt: "Enquanto `words_per_sentence` mede o comprimento médio contínuo, `long_sentence_ratio` aplica o limiar discreto `≥ 15,908` palavras (sujeito a efeito precipício e saturação em 1,000)."
+  - targetMetricId: sentence_length_standard_deviation
+    type: complements
+    rationalePt: "Revela se uma média moderada esconde fração alta de períodos acima de 15 palavras combinados com frases muito curtas."
+  - targetMetricId: simple_word_ratio
+    type: complements
+    rationalePt: "Ambas compõem a Categoria #02 (Simplicidade Textual): `simple_word_ratio` avalia acessibilidade lexical (Biderman) e `long_sentence_ratio` avalia acessibilidade por extensão de frase."

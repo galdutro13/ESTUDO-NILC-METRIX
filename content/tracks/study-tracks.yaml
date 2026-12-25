@@ -1,19 +1,22 @@
 tracks:
   - id: tamanho-do-texto-mente
     titlePt: O Tamanho do Texto Mente?
-    subtitlePt: Legibilidade silábica vs. lexical (Flesch vs. Dale-Chall) e riqueza vocabular (TTR vs. Brunet vs. Honoré)
+    subtitlePt: Extensão, dispersão, precipícios (15→16), 5/5 Índices de Leiturabilidade (Flesch, Dale-Chall, Gunning Fog) e riqueza vocabular
     level: introductory
-    estimatedMinutes: 35
+    estimatedMinutes: 45
     summaryPt: >-
-      Comece pelos índices mais populares de legibilidade e riqueza lexical e confronte os dois grandes duelos de superfície: contagem de sílabas vs. vocabulário familiar e extensão do texto vs. hapax legomena.
+      Comece pelas medidas de superfície, dispersão e todos os 5/5 Índices de Leiturabilidade do NILC-Metrix: confronte média vs. desvio-padrão (ddof=0) vs. limiar discreto (>15,908), o duelo triplo Flesch vs. Dale-Chall vs. Gunning Fog e a trilogia de riqueza vocabular (TTR, Brunet e Honoré).
     learningObjectivesPt:
-      - Compreender como outliers e falsas quebras em abreviações distorcem words_per_sentence.
-      - Confrontar Flesch PT-BR (sílabas) com Dale-Chall adaptado (lista Biderman + degrau descontínuo em PDW = 5%).
-      - Visualizar o colapso da TTR clássica, a janela MATTR (w = 100) do NILC-Metrix, a escala invertida de Brunet e o salto não-monotônico de Honoré em V1 = V.
+      - Compreender como outliers, desvio-padrão populacional (ddof=0) e o efeito precipício (>15,908) moldam medidas de tamanho sentencial.
+      - Confrontar os 3 grandes índices de leiturabilidade — Flesch PT-BR, Dale-Chall adaptado e Gunning Fog (gunning_fox, ≥3 sílabas sem adaptação).
+      - Visualizar o colapso da TTR clássica, a janela MATTR (w = 100), a escala invertida de Brunet e o salto não-monotônico de Honoré em V1 = V.
     metricIds:
       - words_per_sentence
+      - sentence_length_standard_deviation
+      - long_sentence_ratio
       - flesch
       - dalechall_adapted
+      - gunning_fox
       - ttr
       - brunet
       - honore
@@ -59,17 +62,18 @@ tracks:
 
   - id: conectivos-logica-temporalidade
     titlePt: Conectivos, Operadores Lógicos e Temporalidade
-    subtitlePt: Trade-off ignore_pos (conn_ratio vs. logic_operators) e fronteira Open-source vs. PALAVRAS
+    subtitlePt: Polaridade adversativa & esparsidade, trade-off ignore_pos e fronteira Open-source vs. PALAVRAS
     level: advanced
-    estimatedMinutes: 30
+    estimatedMinutes: 35
     summaryPt: >-
-      Examine como escolhas de implementação de listas lexicais e parsers moldam métricas discursivas: alta revocação com falsos positivos (conn_ratio), filtro POS com bugs de tagset (logic_operators) e temporalidade via lista vs. parser PALAVRAS.
+      Examine como escolhas de implementação de listas lexicais e parsers moldam métricas discursivas: alta revocação com falsos positivos (conn_ratio, add_neg_conn_ratio, tmp_pos_conn_ratio), filtro POS com bugs de tagset (logic_operators) e a fronteira do parser PALAVRAS.
     learningObjectivesPt:
-      - Contrastar ignore_pos=True em conn_ratio e tmp_pos_conn_ratio com ignore_pos=False em logic_operators.
-      - Auditar o impacto real dos bugs de macmorpho.py ('PROAJD' e locuções KS) na revocação de logic_operators.
-      - Compreender a fronteira entre as 152 métricas open-source e as 48 dependentes do parser proprietário PALAVRAS (verbal_time_moods_diversity).
+      - Contrastar ignore_pos=True em conn_ratio, add_neg_conn_ratio e tmp_pos_conn_ratio com ignore_pos=False em logic_operators.
+      - Identificar esparsidade zero-inflacionada e falsos positivos de "antes"/"ainda" em add_neg_conn_ratio.
+      - Auditar o impacto real dos bugs de macmorpho.py ('PROAJD' e locuções KS) e a fronteira das 48 métricas do PALAVRAS (verbal_time_moods_diversity).
     metricIds:
       - conn_ratio
+      - add_neg_conn_ratio
       - logic_operators
       - tmp_pos_conn_ratio
       - verbal_time_moods_diversity
@@ -80,7 +84,7 @@ tracks:
     level: advanced
     estimatedMinutes: 35
     summaryPt: >-
-      Feche os dois grandes pares dialéticos de coesão textual: veja até onde a lematização salva a sobreposição referencial antes de esbarrar em sinônimos, e compare similaridade local adjacente com givenness cumulativo no espaço LSA.
+      Domine os dois grandes pares dialéticos de coesão textual: veja até onde a lematização salva a sobreposição referencial antes de esbarrar em sinônimos, e compare similaridade local adjacente com givenness cumulativo no espaço LSA.
     learningObjectivesPt:
       - Verificar como adj_stem_ovl recupera conexões flexionadas invisíveis a adj_arg_ovl usando lematizador DELAF sem POS.
       - Perceber por que sinônimos zeram ambas as métricas de sobreposição mas são preservados no espaço LSA.
@@ -90,3 +94,21 @@ tracks:
       - adj_stem_ovl
       - lsa_adj_mean
       - lsa_givenness_mean
+
+  - id: novos-recursos-pln-fronteiras
+    titlePt: "Novos Recursos de PLN: KenLM, WordNet.Br, Anáforas e LIWC"
+    subtitlePt: Previsibilidade sequencial (cross_entropy), resolução anafórica DELAF, hierarquia verbal e o bug explosivo do LIWC
+    level: advanced
+    estimatedMinutes: 40
+    summaryPt: >-
+      Explore os quatro recursos de PLN especializados da Onda 3 e audite ao vivo suas peculiaridades reais no código do NILC-Metrix: divisão por caracteres no KenLM, candidatos anafóricos não deduplicados no DELAF, auxiliares etiquetados como V no cálculo de hiperônimos e o bug re.findall sem \b no LIWC.
+    learningObjectivesPt:
+      - Contrastar a sensibilidade à ordem do KenLM 3-gram (cross_entropy, normalizado por caracteres!) com a cegueira bag-of-words do LSA.
+      - Auditar o resolvedor anafórico morfológico (anaphoric_refs) em 5 sentenças e o efeito da ausência de deduplicação no DELAF.
+      - Explorar a profundidade de hiperônimos verbais na WordNet.Br (hypernyms_verbs) vs. polissemia no TeP 2.0.
+      - Desmontar os 3 achados críticos de positive_words/negative_words em liwc.py (bug re.findall sem \b, cegueira à negação e filtro content_words).
+    metricIds:
+      - cross_entropy
+      - anaphoric_refs
+      - hypernyms_verbs
+      - positive_words

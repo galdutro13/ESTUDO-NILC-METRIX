@@ -97,6 +97,10 @@ export const DEPENDENCY_LABEL: Record<string, string> = {
   'brwac-frequency-lexicon': 'Léxico de Frequência BrWaC (2,69 bi tokens)',
   'tep-thesaurus': 'TeP 2.0 (Thesaurus Eletrônico do Português)',
   'palavras-parser': 'Parser PALAVRAS (proprietário)',
+  'kenlm-language-model': 'Modelo de linguagem 3-gram KenLM',
+  'wordnet-br': 'Ontologia WordNet.Br',
+  'liwc-lexicon': 'Dicionário afetivo LIWC PT-BR',
+  'delaf-morph-lexicon': 'Léxico morfológico DELAF',
 };
 
 export const RELATION_LABEL: Record<string, string> = {

@@ -1,0 +1,170 @@
+id: gunning_fox
+status: published
+difficulty: introductory
+scaleDirection: higher-more-complex
+tags:
+  - leiturabilidade
+  - silabas
+  - gunning-fog
+  - adaptacao-portugues
+  - typo-oficial
+
+audit:
+  officialSlug: gunning_fox
+  officialNameEn: Gunning Fog Index (slug gunning_fox)
+  officialNamePt: Índice de Gunning Fog (gunning_fox)
+  officialCategoryId: indices-leiturabilidade
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: GunningFog
+    lineRange: [5155, 5201]
+  paperCitation: Gunning (1952); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - syllabifier-pt
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Fecha **5/5 (100%) da Categoria #14 (Índices de Leiturabilidade)**! Dois achados imediatos em `guten.py:5155-5201`: (1) o slug oficial no CSV/JSON e em `metrixdoc.html` contém o *typo* permanente **`gunning_fox`** (apesar de a classe Python se chamar `GunningFog`); (2) o código importa sem qualquer adaptação o limiar inglês de **$\ge 3$ sílabas** (`len(i) >= 3`) e o multiplicador `0,4` — e nem sequer aplica as exclusões originais de Gunning (nomes próprios, compostos ou sufixos flexionais `-es/-ed`), empurrando até uma frase infantil de 12 palavras (`menino_colou`) para **`18,13`**.
+  codeHighlightPt: >-
+    Em `guten.py:5194-5201`, `GunningFog` (exportada como `column_name = 'gunning_fox'`) conta `complex_words = [i for i in syllables if len(i) >= 3]` sobre `CECISyllableSeparator` e devolve `0.4 * (average_words + 100 * len(complex_words) / len(words))` — sem adaptar o corte de 3 sílabas ao português.
+
+intuition:
+  oneLinerPt: >-
+    Estima os anos de escolaridade necessários para ler um texto somando comprimento médio de sentença e percentual de palavras com $\ge 3$ sílabas — mas, sem adaptação ao português, pode atribuir escores altos até a frases infantis.
+  bodyMarkdownPt: |-
+    A métrica `gunning_fox`, também conhecida como **Índice de Gunning Fog**, estima a dificuldade de leitura de um texto a partir de duas características linguísticas: o **comprimento médio das sentenças** e o **percentual de palavras complexas**.
+
+    Sentenças mais extensas podem exigir maior capacidade de retenção e integração de informações durante a leitura. Já as palavras complexas, definidas pelo NILC-Metrix como aquelas que possuem **três ou mais sílabas**, são utilizadas como um indicador de dificuldade lexical.
+
+    Originalmente desenvolvido para a língua inglesa, o índice busca estimar os anos de escolaridade necessários para compreender um texto na primeira leitura. Entretanto, essa interpretação exige cautela no português brasileiro, pois palavras de uso cotidiano, como *banana*, *escola*, *caderno* e *menina*, também possuem três sílabas e são, portanto, classificadas como complexas.
+  cognitiveMechanismPt: >-
+    Tenta aproximar o esforço combinado de integração sintática (`ASL`) e decodificação lexical (proporção de palavras polissílabas), mas confunde morfologia românica naturalmente mais longa com raridade cognitiva.
+  interpretationBands:
+    - rangeLabel: "14 – 19 (em PT-BR)"
+      meaningPt: "Faixa mais baixa observada nos goldens do NILC-Metrix (ex.: `memorias_postumas_cap1` = 14,32; `menino_colou` = 18,13)."
+      tone: low
+    - rangeLabel: "19 – 24 (em PT-BR)"
+      meaningPt: "Textos narrativos, científicos e jornalísticos intermediários em português (ex.: `macacos_rapel` = 20,60; `dialogo_travessao` = 21,73; `pau_brasil` = 22,62; `nobel_circadiano` = 22,93)."
+      tone: mid
+    - rangeLabel: "> 24 (em PT-BR)"
+      meaningPt: "Frases extensas combinadas com alta proporção de palavras de 3+ sílabas (ex.: `trump_saipov` = 25,92; `pau_brasil_urbano` = 26,23; `bone_uniforme` = 28,45)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{Fog}_{\\text{NILC}} = 0{,}4 \\cdot \\left( \\frac{W}{S} + 100 \\cdot \\frac{W_{\\ge 3\\text{ síl}}}{W} \\right)"
+  variables:
+    - symbolLatex: "W / S"
+      namePt: "Palavras por sentença (ASL)"
+      descriptionPt: "Calculado em `guten.py:5198` como `len(rp.tagged_words(t)) / ilen(rp.sentences(t))`."
+    - symbolLatex: "W_{\\ge 3\\text{ síl}}"
+      namePt: "Palavras com 3 ou mais sílabas"
+      descriptionPt: "Todas as palavras de `rp.all_words(t)` com `len(ceci.separate(w)) >= 3`, sem excluir nomes próprios nem flexões verbais."
+    - symbolLatex: "0{,}4"
+      namePt: "Constante de escala americana (Gunning, 1952)"
+      descriptionPt: "Mantida inalterada do inglês para mapear a soma para 'anos de escolaridade', gerando forte inflação numérica em português."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Separar cada palavra em sílabas via CECI"
+      detailPt: "Aplica `CECISyllableSeparator.separate` sobre todas as palavras em `rp.all_words(t)`."
+      highlightSelector: syllables
+    - stepNumber: 2
+      titlePt: "Classificar como 'complexa' toda palavra com 3+ sílabas"
+      detailPt: "Filtra `len(i) >= 3` sem diferenciar palavras cotidianas (*banana, escola*) de termos raros."
+      highlightSelector: threshold
+    - stepNumber: 3
+      titlePt: "Calcular ASL e o percentual de palavras polissílabas"
+      detailPt: "Obtém `average_words = W / S` e `percentage_complex = 100 * complex / W`."
+      highlightSelector: parts
+    - stepNumber: 4
+      titlePt: "Somar os dois termos e multiplicar por 0,4"
+      detailPt: "Retorna `0.4 * (average_words + percentage_complex)` sob o slug `gunning_fox`."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Comprimento das sentenças, número de sílabas e familiaridade do vocabulário"
+  controlNotePt: >-
+    Os dois textos ilustram como o Índice de Gunning Fog pode atribuir uma pontuação menor a um texto com vocabulário especializado do que a um texto com palavras de uso cotidiano.
+  samples:
+    - id: low
+      labelPt: "Texto A — Vocabulário jurídico (Gunning Fog = 1,70)"
+      domainPt: "Armadilha de vocabulário técnico curto"
+      rawText: "O réu tem dolo. O juiz vê nexo. A lei fixa o ônus. O ato gera risco."
+      deltaNotePt: |-
+        O texto possui **17 palavras distribuídas em 4 sentenças**, com uma média de 4,25 palavras por sentença. Nenhuma palavra possui três ou mais sílabas. Embora termos como *dolo*, *nexo* e *ônus* possam ser pouco familiares ao leitor, a métrica não os classifica como palavras complexas.
+
+        **Cálculo:** 0,4 × (4,25 + 0) = **1,70**
+      annotations:
+        sentences: []
+    - id: high
+      labelPt: "Texto B — Vocabulário cotidiano (Gunning Fog = 26,00)"
+      domainPt: "Narrativa infantil cotidiana"
+      rawText: "A cozinheira preparou bolo de banana e chocolate para as crianças. A professora entregou caderno, caneta e laranja na escola."
+      deltaNotePt: |-
+        O texto possui **20 palavras distribuídas em 2 sentenças**, com uma média de 10 palavras por sentença. Das 20 palavras, 11 (55%) possuem três ou mais sílabas. Embora sejam de uso cotidiano, palavras como *banana*, *caderno*, *caneta*, *laranja* e *escola* são classificadas como complexas.
+
+        **Cálculo:** 0,4 × (10 + 55) = **26,00**
+      annotations:
+        sentences: []
+
+benchmarkIds:
+  - memorias_postumas_cap1
+  - menino_colou
+  - pau_brasil
+  - nobel_circadiano
+  - bone_uniforme
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: gunning-fog-triple-duel
+  controls:
+    - id: minSyllables
+      labelPt: "Limiar de 'palavra complexa' (3 sílabas oficial inglês vs. 4 sílabas adaptado PT-BR)"
+      kind: slider
+      min: 2
+      max: 5
+      step: 1
+      defaultValue: 3
+      pedagogicalPromptPt: "Mude o corte de 3 para 4 sílabas no Texto B e veja o índice desabar de 26,00 para 10,00 sem alterar uma única palavra!"
+    - id: duelSample
+      labelPt: "Alternar Jargão jurídico curto vs. Cena escolar cotidiana (Duelo Triplo)"
+      kind: variant-switch
+      defaultValue: high
+      pedagogicalPromptPt: "Compare simultaneamente `gunning_fox`, `flesch` e `dalechall_adapted` nos dois cenários extremos."
+  guidedExperimentPt: >-
+    No Texto B (*"A cozinheira preparou bolo de banana..."*), deslize o **corte silábico** de **`3` (oficial)** para **`4` sílabas** para observar `gunning_fox` cair de `26,00` para `10,00` quando trissílabas banais do português (*banana, escola, caderno, laranja*) deixam de contar como "palavras complexas". Depois alterne para o **Jargão jurídico curto** no duelo triplo com Flesch e Dale-Chall!
+
+practicalImplications:
+  useCasesPt:
+    - "Comparação relativa (ranking interno) entre versões de um mesmo texto em português, desde que não se interprete o número absoluto como anos de escolaridade."
+    - "Contraste didático dentro da Categoria #14 mostrando os riscos de importar fórmulas silábicas do inglês sem recalibração (ao contrário de `flesch`, recalibrado por Martins et al., 1996)."
+  pitfalls:
+    - kind: surface-illusion
+      titlePt: "Inflação sistemática em português pelo corte `≥ 3` sílabas"
+      explanationMarkdownPt: >-
+        Enquanto `flesch` ganhou a constante brasileira `248,835` (elevada em `+42` pontos frente ao inglês `206,835` para compensar palavras mais longas do português), `gunning_fox` não recebeu nenhuma recalibração — empurrando textos simples para `18–28`.
+    - kind: surface-illusion
+      titlePt: "Cegueira ao jargão técnico curto (compartilhada com Flesch)"
+      explanationMarkdownPt: >-
+        Qualquer termo difícil de 1 ou 2 sílabas (*dolo, ônus, réu, nexo, pH, gene, quark*) contribui com **zero** para a taxa de palavras complexas.
+    - kind: parser-limitation
+      titlePt: "Slug oficial com typo (`gunning_fox`) e omissão das regras de exclusão originais"
+      explanationMarkdownPt: >-
+        Cuidado ao automatizar scripts: o nome da coluna na saída do NILC-Metrix é `gunning_fox` (com **x**), não `gunning_fog`. Além disso, o código não exclui nomes próprios, compostos nem flexões verbais como previa a especificação original de Gunning (1952).
+  whenNotToUsePt: >-
+    Jamais apresente o escore bruto de `gunning_fox` em português como "anos de escolaridade necessários"; use-o apenas como variável relativa ao lado de `flesch` e `dalechall_adapted`.
+
+relations:
+  - targetMetricId: flesch
+    type: contrasts-with
+    rationalePt: "Ambas são fórmulas silábicas da Categoria #14, mas `flesch` foi recalibrada para o português (Martins et al., 1996) enquanto `gunning_fox` importou o corte inglês de `≥ 3` sílabas."
+  - targetMetricId: dalechall_adapted
+    type: contrasts-with
+    rationalePt: "No duelo triplo da Categoria #14, `dalechall_adapted` consulta familiaridade lexical (Biderman) e detecta jargão curto invisível a `gunning_fox` e `flesch`."
+  - targetMetricId: words_per_sentence
+    type: uses-as-input
+    rationalePt: "O termo `average_words` (`W / S`) entra diretamente multiplicado por `0,4` na equação de Gunning Fog."

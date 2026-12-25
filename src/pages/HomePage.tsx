@@ -71,6 +71,34 @@ const DIALECTIC_PAIRS = [
     summary:
       'Separe conceitos abstratos infantis (fada, amor, medo) de objetos concretos de aquisição tardia (bisturi, pipeta, válvula).',
   },
+  {
+    a: 'lsa_adj_mean',
+    b: 'cross_entropy',
+    title: 'Bag-of-words vs. Ordem sequencial KenLM',
+    summary:
+      'Enquanto o LSA é cego à ordem das palavras, cross_entropy (KenLM 3-gram) detecta embaralhamentos — mas normalizando por caracteres!',
+  },
+  {
+    a: 'words_per_sentence',
+    b: 'sentence_length_standard_deviation',
+    title: 'Média vs. Dispersão sentencial (ddof=0)',
+    summary:
+      'Mesma média 15,0 em ritmos opostos ([14,15,16,15] vs. [4,5,6,45]), revelando a diferença entre np.std (ddof=0) e amostral (ddof=1).',
+  },
+  {
+    a: 'content_words_ambiguity',
+    b: 'hypernyms_verbs',
+    title: 'Polissemia TeP 2.0 vs. Ontologia WordNet.Br',
+    summary:
+      'Confronte amplitude de sentidos no TeP 2.0 com profundidade taxonômica de hiperônimos verbais na WordNet.Br e veja como os auxiliares etiquetados como V afetam a média.',
+  },
+  {
+    a: 'flesch',
+    b: 'gunning_fox',
+    title: 'Recalibração PT-BR vs. Corte ≥ 3 sílabas',
+    summary:
+      'Fecha 5/5 (100%) de Índices de Leiturabilidade: veja por que gunning_fox sem adaptação atribui 18,13 pontos à frase de menino_colou.',
+  },
 ];
 
 export function HomePage() {
@@ -128,7 +156,7 @@ export function HomePage() {
             [String(catalog.goldenSnapshots.length), 'Golden snapshots reais'],
           ].map(([value, label]) => (
             <div key={label} className="rounded-xl bg-paper p-3 border border-rule-soft">
-              <div className="font-code text-2xl font-bold text-ink">{value}</div>
+              <div className="whitespace-nowrap font-code text-2xl font-bold text-ink">{value}</div>
               <div className="mt-0.5 text-xs text-ink-muted">{label}</div>
             </div>
           ))}
@@ -217,7 +245,7 @@ export function HomePage() {
               Pares contrastantes para estudo crítico
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Os 8 grandes pares dialéticos do atlas expõem diretamente vieses estatísticos,
+              Os {DIALECTIC_PAIRS.length} grandes pares dialéticos do atlas expõem diretamente vieses estatísticos,
               limites de analisadores e trade-offs metodológicos.
             </p>
           </div>

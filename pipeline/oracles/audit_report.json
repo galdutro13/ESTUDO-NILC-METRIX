@@ -1,7 +1,14 @@
 {
   "commitSha": "5416e430747530e0054a45259329a306d37c8b69",
-  "verifiedCount": 26,
+  "verifiedCount": 34,
   "entries": [
+    {
+      "id": "add_neg_conn_ratio",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
     {
       "id": "adj_arg_ovl",
       "verified": true,
@@ -11,6 +18,13 @@
     },
     {
       "id": "adj_stem_ovl",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "anaphoric_refs",
       "verified": true,
       "vendorAvailable": true,
       "fileExists": true,
@@ -46,6 +60,13 @@
     },
     {
       "id": "content_words_ambiguity",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "cross_entropy",
       "verified": true,
       "vendorAvailable": true,
       "fileExists": true,
@@ -94,7 +115,21 @@
       "symbolFound": true
     },
     {
+      "id": "gunning_fox",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
       "id": "honore",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "hypernyms_verbs",
       "verified": true,
       "vendorAvailable": true,
       "fileExists": true,
@@ -109,6 +144,13 @@
     },
     {
       "id": "logic_operators",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "long_sentence_ratio",
       "verified": true,
       "vendorAvailable": true,
       "fileExists": true,
@@ -137,6 +179,20 @@
     },
     {
       "id": "min_cw_freq_brwac",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "positive_words",
+      "verified": true,
+      "vendorAvailable": true,
+      "fileExists": true,
+      "symbolFound": true
+    },
+    {
+      "id": "sentence_length_standard_deviation",
       "verified": true,
       "vendorAvailable": true,
       "fileExists": true,

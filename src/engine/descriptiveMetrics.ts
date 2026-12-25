@@ -54,3 +54,104 @@ export function simulateAbbreviationSplit(
   const right = target - left;
   return [...lengths.slice(0, idx), left, right, ...lengths.slice(idx + 1)];
 }
+
+export interface SentenceDispersionStats {
+  mean: number;
+  stdPop: number;
+  stdSample: number;
+  min: number;
+  max: number;
+  cv: number;
+}
+
+/**
+ * Réplica exata de `SentenceLengthStandardDeviation` (`guten.py:3471-3515`):
+ * `np.std(lengths)` aplica `ddof=0` (populacional, divisor S), contrastado
+ * aqui com o desvio-padrão amostral (`ddof=1`, divisor S − 1).
+ */
+export function computeSentenceDispersion(
+  lengths: number[]
+): SentenceDispersionStats {
+  const n = lengths.length;
+  if (n === 0) {
+    return { mean: 0, stdPop: 0, stdSample: 0, min: 0, max: 0, cv: 0 };
+  }
+  const mean = lengths.reduce((a, b) => a + b, 0) / n;
+  const ss = lengths.reduce((acc, l) => acc + Math.pow(l - mean, 2), 0);
+  const stdPop = Math.sqrt(ss / n);
+  const stdSample = n > 1 ? Math.sqrt(ss / (n - 1)) : 0;
+  return {
+    mean,
+    stdPop,
+    stdSample,
+    min: Math.min(...lengths),
+    max: Math.max(...lengths),
+    cv: mean > 0 ? stdPop / mean : 0,
+  };
+}
+
+export const SENTENCE_LENGTH_CUTOFFS = {
+  CURTA: 11.763,
+  MEDIA: 13.027,
+  LONGA: 15.908,
+} as const;
+
+export interface SentenceBucketStats {
+  totalSentences: number;
+  mean: number;
+  shortCount: number;
+  mediumShortCount: number;
+  mediumLongCount: number;
+  veryLongCount: number;
+  shortRatio: number;
+  mediumShortRatio: number;
+  mediumLongRatio: number;
+  veryLongRatio: number;
+}
+
+/**
+ * Réplica exata de `VeryLongSentencesRate` (`guten.py:3308-3375`, slug `long_sentence_ratio`)
+ * com os 3 cortes decimais empíricos 11.763 / 13.027 / 15.908.
+ */
+export function classifySentenceLengthBuckets(
+  lengths: number[]
+): SentenceBucketStats {
+  const n = lengths.length;
+  if (n === 0) {
+    return {
+      totalSentences: 0,
+      mean: 0,
+      shortCount: 0,
+      mediumShortCount: 0,
+      mediumLongCount: 0,
+      veryLongCount: 0,
+      shortRatio: 0,
+      mediumShortRatio: 0,
+      mediumLongRatio: 0,
+      veryLongRatio: 0,
+    };
+  }
+  let shortCount = 0;
+  let mediumShortCount = 0;
+  let mediumLongCount = 0;
+  let veryLongCount = 0;
+  for (const len of lengths) {
+    if (len < SENTENCE_LENGTH_CUTOFFS.CURTA) shortCount += 1;
+    else if (len < SENTENCE_LENGTH_CUTOFFS.MEDIA) mediumShortCount += 1;
+    else if (len < SENTENCE_LENGTH_CUTOFFS.LONGA) mediumLongCount += 1;
+    else veryLongCount += 1;
+  }
+  const mean = lengths.reduce((a, b) => a + b, 0) / n;
+  return {
+    totalSentences: n,
+    mean,
+    shortCount,
+    mediumShortCount,
+    mediumLongCount,
+    veryLongCount,
+    shortRatio: shortCount / n,
+    mediumShortRatio: mediumShortCount / n,
+    mediumLongRatio: mediumLongCount / n,
+    veryLongRatio: veryLongCount / n,
+  };
+}

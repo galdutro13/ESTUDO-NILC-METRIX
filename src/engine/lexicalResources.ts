@@ -367,3 +367,164 @@ export function computeMinBrwacZipf(
 
   return { meanOfMins, cwMean, oovWords, perSentence };
 }
+
+/**
+ * Réplica exata de `HypernymsVerbs` (`hypernyms.py:23-75`):
+ * seleciona verbos e particípios, omite OOV, mantém 0 para verbos sem hiperônimos
+ * e aceita auxiliares etiquetados como V pelo modelo distribuído.
+ */
+export function computeVerbHypernyms(
+  tokens: TokenAnnotation[],
+  options: { excludeAuxiliaries?: boolean } = {}
+): {
+  mean: number;
+  totalHypernyms: number;
+  coveredVerbs: number;
+  oovVerbs: number;
+  auxiliaryVerbs: number;
+  totalVerbs: number;
+} {
+  const { excludeAuxiliaries = false } = options;
+  const verbs = tokens.filter(
+    (t) => t.pos === 'V' || t.pos === 'PCP'
+  );
+  let totalHypernyms = 0;
+  let coveredVerbs = 0;
+  let oovVerbs = 0;
+  let auxiliaryVerbs = 0;
+
+  for (const tok of verbs) {
+    if (tok.highlightTag === 'verb-aux') {
+      auxiliaryVerbs += 1;
+      if (excludeAuxiliaries) continue;
+    }
+    if (tok.lexiconScore === null || tok.lexiconScore === undefined) {
+      oovVerbs += 1;
+      continue;
+    }
+    totalHypernyms += tok.lexiconScore;
+    coveredVerbs += 1;
+  }
+
+  return {
+    mean: coveredVerbs > 0 ? totalHypernyms / coveredVerbs : 0,
+    totalHypernyms,
+    coveredVerbs,
+    oovVerbs,
+    auxiliaryVerbs,
+    totalVerbs: verbs.length,
+  };
+}
+
+// As listas guardam o trecho encontrado por cada padrão, inclusive repetições.
+// Na simulação com fullmatch, cada palavra contribui no máximo uma vez por léxico.
+export function liwcTokenHits(tok: TokenAnnotation, fullMatch: boolean, negate: boolean) {
+  const pos = tok.liwcPositiveMatches ?? [];
+  const neg = tok.liwcNegativeMatches ?? [];
+  const fullPositive = Number(pos.includes(tok.text));
+  const positive = fullMatch ? fullPositive : pos.length;
+  const negative = fullMatch ? Number(neg.includes(tok.text)) : neg.length;
+  const negated = tok.highlightTag === 'liwc-pos-negated';
+  const transfer = negate && negated;
+  return {
+    positive: transfer ? 0 : positive,
+    negative: negative + (transfer ? positive : 0),
+    extra: transfer ? 0 : positive - fullPositive,
+    negated: negated && !transfer ? fullPositive : 0,
+  };
+}
+
+/**
+ * Réplica auditada de `PositiveWords` / `NegativeWords` (`liwc.py:26-135` + `tools/liwc.py:5-22`)
+ * permitindo alternar independentemente os 3 achados críticos do código:
+ * (1) bug `re.findall` sem `\b` (`simulateSubstringBug`),
+ * (2) cegueira à negação (`accountForNegation`),
+ * (3) denominador `content_words` do código vs. todas as palavras da docstring (`divideByAllWords`).
+ */
+export function computeLiwcPositiveStats(
+  tokens: TokenAnnotation[],
+  options: {
+    simulateSubstringBug?: boolean;
+    accountForNegation?: boolean;
+    divideByAllWords?: boolean;
+  } = {}
+): {
+  positiveRatio: number;
+  negativeRatio: number;
+  positiveHits: number;
+  negativeHits: number;
+  truePositives: number;
+  substringBugHits: number;
+  negatedPositives: number;
+  denominator: number;
+  contentWords: number;
+  totalWords: number;
+} {
+  const {
+    simulateSubstringBug = true,
+    accountForNegation = false,
+    divideByAllWords = false,
+  } = options;
+  const cw = tokens.filter((t) => t.isContentWord === true);
+  let positiveHits = 0;
+  let negativeHits = 0;
+  let substringBugHits = 0;
+  let negatedPositives = 0;
+  for (const tok of cw) {
+    const hits = liwcTokenHits(tok, !simulateSubstringBug, accountForNegation);
+    positiveHits += hits.positive;
+    negativeHits += hits.negative;
+    substringBugHits += hits.extra;
+    negatedPositives += hits.negated;
+  }
+  const truePositives = positiveHits - substringBugHits - negatedPositives;
+  const denominator = divideByAllWords ? tokens.length : cw.length;
+
+  return {
+    positiveRatio: denominator > 0 ? positiveHits / denominator : 0,
+    negativeRatio: denominator > 0 ? negativeHits / denominator : 0,
+    positiveHits,
+    negativeHits,
+    truePositives,
+    substringBugHits,
+    negatedPositives,
+    denominator,
+    contentWords: cw.length,
+    totalWords: tokens.length,
+  };
+}
+
+/**
+ * Réplica de `AddNegConnectivesRatio` (`connectives.py:216-265`):
+ * usa ignore_pos=True. A simulação contextual remove os usos temporais anotados.
+ */
+export function computeAdversativeConnectives(
+  tokens: TokenAnnotation[],
+  options: { filterTemporal?: boolean } = {}
+): {
+  ratio: number;
+  count: number;
+  trueAdversatives: number;
+  ignorePosTraps: number;
+  totalWords: number;
+} {
+  const { filterTemporal = false } = options;
+  let trueAdversatives = 0;
+  let ignorePosTraps = 0;
+
+  for (const tok of tokens) {
+    if (tok.highlightTag === 'conn-add-neg') trueAdversatives += 1;
+    else if (tok.highlightTag === 'conn-trap') ignorePosTraps += 1;
+  }
+
+  const count = trueAdversatives + (filterTemporal ? 0 : ignorePosTraps);
+  const totalWords = tokens.length;
+
+  return {
+    ratio: totalWords > 0 ? count / totalWords : 0,
+    count,
+    trueAdversatives,
+    ignorePosTraps,
+    totalWords,
+  };
+}

@@ -186,6 +186,9 @@ practicalImplications:
     Evite usar `simple_word_ratio` sozinha em textos digitais contemporâneos ricos em termos de tecnologia/cotidiano recente ou em textos literários com verbos muito flexionados; combine sempre com `cw_freq_brwac` e `concretude_mean`.
 
 relations:
+  - targetMetricId: long_sentence_ratio
+    type: complements
+    rationalePt: "Ambas compõem a Categoria #02 (Simplicidade Textual): `simple_word_ratio` avalia simplicidade lexical (Biderman) e `long_sentence_ratio` avalia extensão de sentenças."
   - targetMetricId: cw_freq_brwac
     type: contrasts-with
     rationalePt: "Enquanto simple_word_ratio classifica binariamente via dicionário curado (Biderman), cw_freq_brwac mede frequência contínua em um corpus moderno da web (BrWaC)."

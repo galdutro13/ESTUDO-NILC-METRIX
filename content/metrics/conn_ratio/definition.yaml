@@ -234,6 +234,9 @@ relations:
   - targetMetricId: tmp_pos_conn_ratio
     type: complements
     rationalePt: "tmp_pos_conn_ratio isola o subconjunto temporal positivo dentro do total agregado de conectivos."
+  - targetMetricId: add_neg_conn_ratio
+    type: complements
+    rationalePt: "add_neg_conn_ratio isola o subconjunto aditivo negativo (adversativo) dentro do total agregado de conectivos."
   - targetMetricId: adj_arg_ovl
     type: complements
     rationalePt: "Enquanto `conn_ratio` captura coesão sequencial/discursiva, `adj_arg_ovl` mede coesão referencial por repetição de entidades."

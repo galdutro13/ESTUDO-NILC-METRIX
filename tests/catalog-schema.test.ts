@@ -8,26 +8,28 @@ describe('Integridade do Catálogo Compilado (Zod Schema + 14/14 Categorias + Co
     expect(parsed.success).toBe(true);
   });
 
-  it('contém os 5 eixos (≥2 métricas cada), 14/14 categorias oficiais (200 métricas), 5 trilhas e 26 métricas publicadas', () => {
+  it('contém os 5 eixos (≥2 métricas cada), 14/14 categorias oficiais (200 métricas), 6 trilhas e 34 métricas publicadas', () => {
     const data = CatalogSchema.parse(rawCatalog);
     expect(data.axes).toHaveLength(5);
     expect(data.categories).toHaveLength(14);
-    expect(data.metrics).toHaveLength(26);
-    expect(data.tracks).toHaveLength(5);
+    expect(data.metrics).toHaveLength(34);
+    expect(data.tracks).toHaveLength(6);
     const sumOfficial = data.categories.reduce((acc, c) => acc + c.officialMetricCount, 0);
     expect(sumOfficial).toBe(200);
     for (const cat of data.categories) {
       expect(cat.publishedMetricIds.length).toBeGreaterThanOrEqual(1);
     }
+    const readability = data.categories.find((c) => c.id === 'indices-leiturabilidade')!;
+    expect(readability.publishedMetricIds).toHaveLength(5);
     for (const axis of data.axes) {
       const axisMetrics = data.metrics.filter((m) => m.audit.axisId === axis.id);
       expect(axisMetrics.length).toBeGreaterThanOrEqual(2);
     }
     const trackedIds = new Set(data.tracks.flatMap((t) => t.metricIds));
-    expect(trackedIds.size).toBe(26);
+    expect(trackedIds.size).toBe(34);
   });
 
-  it('garante que todas as 26 métricas cumprem integralmente os 5 blocos do contrato pedagógico', () => {
+  it('garante que todas as 34 métricas cumprem integralmente os 5 blocos do contrato pedagógico', () => {
     const data = CatalogSchema.parse(rawCatalog);
     for (const metric of data.metrics) {
       expect(metric.intuition.oneLinerPt.length).toBeGreaterThan(20);

@@ -174,6 +174,15 @@ def extract_golden_snapshots(commit_sha: str) -> dict:
         "logic_operators",
         "add_neg_conn_ratio",
         "anaphoric_refs",
+        # Onda 3 (novos recursos de PLN e fronteiras estatísticas)
+        "adjacent_refs",
+        "hypernyms_verbs",
+        "positive_words",
+        "negative_words",
+        "long_sentence_ratio",
+        "short_sentence_ratio",
+        "medium_short_sentence_ratio",
+        "medium_long_sentence_ratio",
     ]
     for txt_path in sorted(inputs_dir.glob("*.txt")):
         sample_id = txt_path.stem

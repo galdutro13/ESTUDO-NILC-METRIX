@@ -203,6 +203,9 @@ relations:
   - targetMetricId: concretude_mean
     type: uses-as-input
     rationalePt: "A seleção de palavras de conteúdo via `is_content_word` é a mesma etapa inicial usada antes da busca no repositório psicolinguístico."
+  - targetMetricId: positive_words
+    type: shares-parser-risk
+    rationalePt: "As duas métricas dependem da identificação de palavras de conteúdo pelo etiquetador. `positive_words` usa a lista `rp.content_words(t)` como base da contagem."
 
 benchmarkIds:
   - dialogo_travessao

@@ -4,8 +4,8 @@ import { catalog, getMetricById } from '../src/content/catalog';
 import { VisualizerRegistry } from '../src/visualizers/VisualizerRegistry';
 
 describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
-  it('renderiza sem erros todas as 26 métricas publicadas pelo VisualizerRegistry', () => {
-    expect(catalog.metrics).toHaveLength(26);
+  it('renderiza sem erros todas as 34 métricas publicadas pelo VisualizerRegistry', () => {
+    expect(catalog.metrics).toHaveLength(34);
     for (const metric of catalog.metrics) {
       const { unmount } = render(<VisualizerRegistry metric={metric} />);
       expect(document.body.textContent?.length).toBeGreaterThan(20);
@@ -192,5 +192,101 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     expect(screen.getAllByText('3,333').length).toBeGreaterThan(0);
     expect(screen.getByText('Palavras OOV excluídas')).toBeInTheDocument();
     h8.unmount();
+  });
+
+  it('testa os 8 novos laboratórios interativos da Onda 3', () => {
+    // 1. cross_entropy: ordem canônica vs embaralhada + toggle chars vs tokens
+    const ce = getMetricById('cross_entropy')!;
+    const r1 = render(<VisualizerRegistry metric={ce} />);
+    expect(screen.getAllByText('0,470').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Ordem embaralhada/i }));
+    expect(screen.getAllByText('0,762').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Dividir por palavras/i }));
+    expect(screen.getAllByText('5,069').length).toBeGreaterThan(0);
+    r1.unmount();
+
+    // 2. anaphoric_refs: deduplicação (5,667 -> 4,667) e janela 1 sentença (adjacent_refs)
+    const ana = getMetricById('anaphoric_refs')!;
+    const r2 = render(<VisualizerRegistry metric={ana} />);
+    const checkArcs = (expected: number) => {
+      const paths = Array.from(r2.container.querySelectorAll('svg path[d^="M 52 "]'));
+      expect(paths).toHaveLength(expected);
+      expect(new Set(paths.map((p) => p.getAttribute('d'))).size).toBe(expected);
+    };
+    checkArcs(11);
+    expect(screen.getAllByText('5,667').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Eliminar candidatos repetidos/i }));
+    checkArcs(8);
+    expect(screen.getAllByText('4,667').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /1 sentença \(adjacent_refs\)/i }));
+    checkArcs(7);
+    expect(screen.getAllByText('4,333').length).toBeGreaterThan(0);
+    r2.unmount();
+
+    // 3. hypernyms_verbs: excluir verbos auxiliares (1,833 -> 2,200)
+    const hyp = getMetricById('hypernyms_verbs')!;
+    const r3 = render(<VisualizerRegistry metric={hyp} />);
+    expect(screen.getByText(/1,833 níveis/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Excluir auxiliares das locuções/i }));
+    expect(screen.getByText(/2,200 níveis/)).toBeInTheDocument();
+    r3.unmount();
+
+    // 4. positive_words: comparativo positive vs negative + corrigir bug re.findall (0,4286 -> 0,0000) + negação
+    const pos = getMetricById('positive_words')!;
+    const r4 = render(<VisualizerRegistry metric={pos} />);
+    expect(screen.getByText('0,4286')).toBeInTheDocument();
+    expect(screen.getByText('0,1429')).toBeInTheDocument();
+    expect(screen.getByText('descobriu').parentElement).toHaveTextContent('2 POS');
+    expect(screen.getByText('artimanha').parentElement).toHaveTextContent('1 POS · 1 NEG');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Corrigir bug re\.findall/i }));
+    expect(screen.getByText('0,0000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reclamação negada/i }));
+    expect(screen.getByText('0,7500')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Respeitar escopo de negação/i }));
+    expect(screen.getByText(/negative_words no mesmo texto \(6 \/ 8\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Respeitar escopo de negação/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Corrigir bug re\.findall/i }));
+    expect(screen.getByText('1,7500')).toBeInTheDocument();
+    expect(screen.getByText('0,2500')).toBeInTheDocument();
+    r4.unmount();
+
+    // 5. sentence_length_standard_deviation: ddof=0 (17,33) vs ddof=1 (20,02) com média congelada 15,00
+    const slsd = getMetricById('sentence_length_standard_deviation')!;
+    const r5 = render(<VisualizerRegistry metric={slsd} />);
+    expect(screen.getByText('15,00')).toBeInTheDocument();
+    expect(screen.getByText(/Amostral ddof=1: 20,02 \(\+15,5%\)/)).toBeInTheDocument();
+    expect(screen.getAllByText('17,33').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Alternar para ddof=1/i }));
+    expect(screen.getByText(/Oficial ddof=0: 17,33 \(-13,4%\)/)).toBeInTheDocument();
+    expect(screen.getAllByText('20,02').length).toBeGreaterThan(0);
+    r5.unmount();
+
+    // 6. gunning_fox: corte ≥3 sílabas (26,00) -> ≥4 sílabas (10,00) + duelo triplo
+    const fog = getMetricById('gunning_fox')!;
+    const r6 = render(<VisualizerRegistry metric={fog} />);
+    expect(screen.getAllByText('26,00').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /≥ 4 sílabas \(adaptado PT-BR\)/i }));
+    expect(screen.getAllByText('10,00').length).toBeGreaterThan(0);
+    r6.unmount();
+
+    // 7. add_neg_conn_ratio: filtrar "Antes" (0,0588 -> 0,0000) e caso real dialogo_travessao
+    const adv = getMetricById('add_neg_conn_ratio')!;
+    const r7 = render(<VisualizerRegistry metric={adv} />);
+    expect(screen.getByText('0,0588')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Filtrar falsos positivos temporais/i }));
+    expect(screen.getByText('0,0000')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /5 adversativas/i }));
+    expect(screen.getByText('0,2381')).toBeInTheDocument();
+    r7.unmount();
+
+    // 8. long_sentence_ratio: deslocamento uniforme +1 e mudança para o Texto B
+    const lsr = getMetricById('long_sentence_ratio')!;
+    const r8 = render(<VisualizerRegistry metric={lsr} />);
+    expect(screen.getByText('0,000')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '1' } });
+    expect(screen.getByText('0,667')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Texto B/i }));
+    expect(screen.getByText('1,000')).toBeInTheDocument();
+    r8.unmount();
   });
 });

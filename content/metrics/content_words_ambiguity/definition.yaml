@@ -177,6 +177,12 @@ practicalImplications:
     Nunca apresente `content_words_ambiguity` a leigos como medida de "ambiguidade de interpretação humana" ou "falta de clareza" sem explicar a forte correlação positiva com a frequência lexical (`cw_freq_brwac`).
 
 relations:
+  - targetMetricId: hypernyms_verbs
+    type: contrasts-with
+    rationalePt: "Ambas estão na Categoria #12 (Informações Semânticas): `content_words_ambiguity` mede polissemia no TeP 2.0, enquanto `hypernyms_verbs` mede especificidade taxonômica verbal na WordNet.Br."
+  - targetMetricId: positive_words
+    type: complements
+    rationalePt: "Complementa a dimensão semântica da Categoria #12 combinando polissemia (TeP 2.0) com valência afetiva lexical (LIWC)."
   - targetMetricId: cw_freq_brwac
     type: contrasts-with
     rationalePt: "Nos 12 golden snapshots oficiais, textos com maior frequência Zipf tendem a apresentar maior content_words_ambiguity (palavras comuns são mais polissêmicas)."

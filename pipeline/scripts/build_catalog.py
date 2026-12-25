@@ -853,6 +853,235 @@ def enrich_sample(
         oracle_score = round(mean_min, 4)
         didactic_score = round(mean_min, 4)
 
+    elif metric_id == "cross_entropy":
+        # Réplica exata de syntax.py:258-282: -1 / len(sent) * lm.score(sent) (divide por caracteres!)
+        char_entropies = []
+        token_entropies = []
+        for s in sentences:
+            log_p = float(s.get("kenlmLogProb", -35.0))
+            char_len = int(s.get("charLength") or len(s["text"].strip()))
+            tok_len = max(len(s["tokens"]), 1)
+            if char_len > 0:
+                char_entropies.append(-log_p / char_len)
+            token_entropies.append(-log_p / tok_len)
+        mean_char = sum(char_entropies) / len(char_entropies) if char_entropies else 0.0
+        mean_tok = sum(token_entropies) / len(token_entropies) if token_entropies else 0.0
+        computed_metrics = {
+            "sentenceCount": float(len(sentences)),
+            "totalChars": float(sum(int(s.get("charLength") or len(s["text"].strip())) for s in sentences)),
+            "totalWords": float(len(all_tokens)),
+            "perTokenEntropy": round(mean_tok, 4),
+            "approxPerplexity": round(10.0 ** mean_tok, 1),
+        }
+        oracle_score = round(mean_char, 4)
+        didactic_score = round(mean_char, 4)
+
+    elif metric_id == "anaphoric_refs":
+        # Réplica exata de anaphoras.py:26-123, 267-318 (janela 5 frases, sem deduplicação!)
+        def match_gn(noun_gn: str | None, pron_gn: str | None) -> bool:
+            if not noun_gn or not pron_gn:
+                return False
+            if pron_gn == "ap":
+                return noun_gn in ("mp", "fp")
+            if pron_gn == "as":
+                return noun_gn in ("ms", "fs")
+            return noun_gn == pron_gn
+
+        total_cands_5 = 0
+        total_dedup_5 = 0
+        total_cands_1 = 0
+        n_pronouns = 0
+        links = []
+        for i in range(1, len(sentences)):
+            for tok in sentences[i]["tokens"]:
+                if tok.get("highlightTag") != "anaphor":
+                    continue
+                n_pronouns += 1
+                cat = tok.get("genderNumber")
+                seen_forms: set[str] = set()
+                for prev_idx in range(max(i - 5, 0), i):
+                    for cand in sentences[prev_idx]["tokens"]:
+                        if cand.get("pos") in ("N", "NPROP") and match_gn(cand.get("genderNumber"), cat):
+                            total_cands_5 += 1
+                            if prev_idx == i - 1:
+                                total_cands_1 += 1
+                            low = cand["text"].lower()
+                            if low not in seen_forms:
+                                seen_forms.add(low)
+                                total_dedup_5 += 1
+                            links.append(
+                                {
+                                    "fromSentence": prev_idx,
+                                    "toSentence": i,
+                                    "fromTokenId": cand["id"],
+                                    "toTokenId": tok["id"],
+                                    "sharedLemma": f"{cand['text'].lower()}→{tok['text'].lower()}",
+                                    "kind": "adjacent" if prev_idx == i - 1 else "global",
+                                }
+                            )
+        score_5 = total_cands_5 / n_pronouns if n_pronouns else 0.0
+        dedup_5 = total_dedup_5 / n_pronouns if n_pronouns else 0.0
+        adj_1 = total_cands_1 / n_pronouns if n_pronouns else 0.0
+        annotations["cohesionLinks"] = links
+        computed_metrics = {
+            "pronounCount": float(n_pronouns),
+            "totalCandidates5": float(total_cands_5),
+            "dedupedCandidates5": float(total_dedup_5),
+            "dedupedScore": round(dedup_5, 4),
+            "adjacentRefsScore": round(adj_1, 4),
+        }
+        oracle_score = round(score_5, 4)
+        didactic_score = round(score_5, 4)
+
+    elif metric_id == "hypernyms_verbs":
+        # hypernyms.py:66-74 seleciona V e PCP. O modelo distribuído marca auxiliares como V.
+        verb_tokens = [
+            tok for tok in all_tokens
+            if tok.get("pos") in ("V", "PCP")
+        ]
+        covered_all = [
+            float(tok["lexiconScore"])
+            for tok in verb_tokens
+            if tok.get("lexiconScore") is not None
+        ]
+        covered_no_aux = [
+            float(tok["lexiconScore"])
+            for tok in verb_tokens
+            if tok.get("lexiconScore") is not None and tok.get("highlightTag") != "verb-aux"
+        ]
+        aux_count = sum(1 for tok in verb_tokens if tok.get("highlightTag") == "verb-aux")
+        oov_count = len(verb_tokens) - len(covered_all)
+        mean_all = sum(covered_all) / len(covered_all) if covered_all else 0.0
+        mean_no_aux = sum(covered_no_aux) / len(covered_no_aux) if covered_no_aux else 0.0
+        computed_metrics = {
+            "totalVerbs": float(len(verb_tokens)),
+            "coveredVerbs": float(len(covered_all)),
+            "oovVerbs": float(oov_count),
+            "auxiliaryVerbs": float(aux_count),
+            "excludingAuxMean": round(mean_no_aux, 4),
+        }
+        oracle_score = round(mean_all, 4)
+        didactic_score = round(mean_all, 4)
+
+    elif metric_id == "positive_words":
+        # liwc.py:26-45 soma os resultados de cada regex, inclusive na mesma palavra.
+        cw_tokens = [tok for tok in all_tokens if tok.get("isContentWord") is True]
+        official_hits = sum(len(tok.get("liwcPositiveMatches", [])) for tok in cw_tokens)
+        true_neg = sum(len(tok.get("liwcNegativeMatches", [])) for tok in cw_tokens)
+        full_pos = [tok for tok in cw_tokens if tok["text"] in tok.get("liwcPositiveMatches", [])]
+        negated_pos = sum(1 for tok in full_pos if tok.get("highlightTag") == "liwc-pos-negated")
+        true_pos = len(full_pos) - negated_pos
+        bug_pos = official_hits - len(full_pos)
+        cw_count = len(cw_tokens)
+        total_w = len(all_tokens)
+        ratio_official = official_hits / cw_count if cw_count else 0.0
+        ratio_neg_official = true_neg / cw_count if cw_count else 0.0
+        ratio_all_words = official_hits / total_w if total_w else 0.0
+        computed_metrics = {
+            "contentWords": float(cw_count),
+            "totalWords": float(total_w),
+            "truePositives": float(true_pos),
+            "negatedPositives": float(negated_pos),
+            "substringBugHits": float(bug_pos),
+            "negativeWordsHits": float(true_neg),
+            "negativeWordsRatio": round(ratio_neg_official, 4),
+            "divideByAllWordsRatio": round(ratio_all_words, 4),
+        }
+        oracle_score = round(ratio_official, 4)
+        didactic_score = round(ratio_official, 4)
+
+    elif metric_id == "sentence_length_standard_deviation":
+        # Réplica exata de guten.py:3512-3514: np.std(lengths) (populacional ddof=0!)
+        lengths = [len(s["tokens"]) for s in sentences]
+        s_count = len(lengths)
+        mean_len = sum(lengths) / s_count if s_count else 0.0
+        ss = sum((x - mean_len) ** 2 for x in lengths)
+        std_pop = math.sqrt(ss / s_count) if s_count else 0.0
+        std_sample = math.sqrt(ss / (s_count - 1)) if s_count > 1 else 0.0
+        computed_metrics = {
+            "words": float(sum(lengths)),
+            "sentences": float(s_count),
+            "mean": round(mean_len, 4),
+            "stdPop": round(std_pop, 4),
+            "stdSample": round(std_sample, 4),
+            "minLen": float(min(lengths) if lengths else 0),
+            "maxLen": float(max(lengths) if lengths else 0),
+        }
+        oracle_score = round(std_pop, 4)
+        didactic_score = round(std_pop, 4)
+
+    elif metric_id == "gunning_fox":
+        # Réplica exata de guten.py:5194-5201: 0.4 * (ASL + 100 * complex(>=3 sílabas) / N)
+        for s in sentences:
+            for tok in s["tokens"]:
+                if not tok.get("syllables"):
+                    tok["syllables"] = (
+                        ceci_sep.separate(tok["text"])
+                        if ceci_sep is not None
+                        else fallback_syllabify_pt(tok["text"])
+                    )
+        w_count = len(all_tokens)
+        s_count = len(sentences)
+        syl_counts = [len(tok["syllables"]) for tok in all_tokens]
+        complex_3 = sum(1 for c in syl_counts if c >= 3)
+        complex_4 = sum(1 for c in syl_counts if c >= 4)
+        asl = w_count / s_count if s_count else 0.0
+        asw = sum(syl_counts) / w_count if w_count else 0.0
+        pct_3 = (100.0 * complex_3 / w_count) if w_count else 0.0
+        pct_4 = (100.0 * complex_4 / w_count) if w_count else 0.0
+        fog_3 = 0.4 * (asl + pct_3)
+        fog_4 = 0.4 * (asl + pct_4)
+        flesch_val = 248.835 - 1.015 * asl - 84.6 * asw
+        computed_metrics = {
+            "words": float(w_count),
+            "sentences": float(s_count),
+            "asl": round(asl, 4),
+            "complexWords3": float(complex_3),
+            "complexPct3": round(pct_3, 2),
+            "fog4Syllables": round(fog_4, 4),
+            "fleschContrast": round(flesch_val, 2),
+        }
+        oracle_score = round(fog_3, 4)
+        didactic_score = round(fog_3, 4)
+
+    elif metric_id == "add_neg_conn_ratio":
+        # Réplica exata de connectives.py:257-264 com ignore_pos=True
+        true_conn = sum(1 for tok in all_tokens if tok.get("highlightTag") == "conn-add-neg")
+        trap_conn = sum(1 for tok in all_tokens if tok.get("highlightTag") == "conn-trap")
+        total_w = len(all_tokens)
+        official_hits = true_conn + trap_conn
+        ratio_official = official_hits / total_w if total_w else 0.0
+        ratio_filtered = true_conn / total_w if total_w else 0.0
+        computed_metrics = {
+            "trueAdversatives": float(true_conn),
+            "ignorePosTraps": float(trap_conn),
+            "totalWords": float(total_w),
+            "contextFilteredRatio": round(ratio_filtered, 5),
+        }
+        oracle_score = round(ratio_official, 5)
+        didactic_score = round(ratio_official, 5)
+
+    elif metric_id == "long_sentence_ratio":
+        # Réplica exata de guten.py:3355-3375 (VeryLongSentencesRate: 11.763 / 13.027 / 15.908)
+        CURTA, MEDIA, LONGA = 11.763, 13.027, 15.908
+        lengths = [len(s["tokens"]) for s in sentences]
+        s_count = len(lengths)
+        c_short = sum(1 for l in lengths if l < CURTA)
+        c_med_short = sum(1 for l in lengths if CURTA <= l < MEDIA)
+        c_med_long = sum(1 for l in lengths if MEDIA <= l < LONGA)
+        c_very_long = sum(1 for l in lengths if l >= LONGA)
+        very_long_ratio = c_very_long / s_count if s_count else 0.0
+        computed_metrics = {
+            "sentences": float(s_count),
+            "meanLen": round(sum(lengths) / s_count, 2) if s_count else 0.0,
+            "shortRatio": round(c_short / s_count, 4) if s_count else 0.0,
+            "mediumShortRatio": round(c_med_short / s_count, 4) if s_count else 0.0,
+            "mediumLongRatio": round(c_med_long / s_count, 4) if s_count else 0.0,
+            "veryLongCount": float(c_very_long),
+        }
+        oracle_score = round(very_long_ratio, 4)
+        didactic_score = round(very_long_ratio, 4)
+
     else:
         oracle_score = float(sample.get("oracleScore", 0.0))
         didactic_score = float(sample.get("didacticScore", oracle_score))
@@ -921,8 +1150,7 @@ def main() -> None:
         metric_record = {
             **{k: v for k, v in raw.items() if k != "benchmarkIds"},
             "contrastingExamples": {
-                "themePt": raw["contrastingExamples"]["themePt"],
-                "controlNotePt": raw["contrastingExamples"]["controlNotePt"],
+                **raw["contrastingExamples"],
                 "samples": enriched_samples,
             },
             "officialBenchmarks": benchmarks,
@@ -931,35 +1159,43 @@ def main() -> None:
 
     # Ordena métricas conforme ordem dos 5 eixos mantendo pares dialéticos adjacentes
     preferred_order = [
-        # Eixo 01 — Superfície, Descritivas & Leiturabilidade
+        # Eixo 01 — Superfície, Descritivas & Leiturabilidade (7)
         "words_per_sentence",
+        "sentence_length_standard_deviation",
+        "long_sentence_ratio",
+        "simple_word_ratio",
         "flesch",
         "dalechall_adapted",
-        "simple_word_ratio",
-        # Eixo 02 — Léxico, Diversidade & Frequência
+        "gunning_fox",
+        # Eixo 02 — Léxico, Diversidade, Frequência & Semântica Lexical (8)
         "ttr",
         "brunet",
         "honore",
         "cw_freq_brwac",
         "min_cw_freq_brwac",
         "content_words_ambiguity",
-        # Eixo 03 — Morfossintaxe & Complexidade Sintática
+        "hypernyms_verbs",
+        "positive_words",
+        # Eixo 03 — Morfossintaxe & Complexidade Sintática (6)
         "content_density",
         "first_person_pronouns",
         "mean_noun_phrase",
         "dep_distance",
         "yngve",
         "frazier",
-        # Eixo 04 — Coesão, Conectivos & Temporalidade
+        # Eixo 04 — Coesão, Conectivos, Anáfora & Surpresa (11)
         "conn_ratio",
+        "add_neg_conn_ratio",
         "logic_operators",
         "tmp_pos_conn_ratio",
         "verbal_time_moods_diversity",
         "adj_arg_ovl",
         "adj_stem_ovl",
+        "anaphoric_refs",
         "lsa_adj_mean",
         "lsa_givenness_mean",
-        # Eixo 05 — Cognição & Psicolinguística
+        "cross_entropy",
+        # Eixo 05 — Cognição & Psicolinguística (2)
         "concretude_mean",
         "idade_aquisicao_mean",
     ]

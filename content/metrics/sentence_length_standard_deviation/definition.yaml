@@ -1,0 +1,163 @@
+id: sentence_length_standard_deviation
+status: published
+difficulty: introductory
+scaleDirection: contextual
+tags:
+  - medidas-descritivas
+  - dispersao
+  - desvio-padrao
+  - ddof
+  - ritmo-textual
+
+audit:
+  officialSlug: sentence_length_standard_deviation
+  officialNameEn: Sentence Length Standard Deviation
+  officialNamePt: Desvio-Padrão do Comprimento de Sentenças
+  officialCategoryId: medidas-descritivas
+  axisId: surface-readability
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/guten.py
+    symbolName: SentenceLengthStandardDeviation
+    lineRange: [3471, 3515]
+  paperCitation: Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Auditoria em `guten.py:3512-3514`: o código executa `np.std(lengths)` com o padrão do NumPy (**desvio-padrão populacional `ddof=0`**, dividindo a soma dos desvios quadráticos por $S$, e não por $S - 1$!). Em textos de 1 sentença (`menino_colou`), retorna exatamente `0,0`; em textos curtos de 3 ou 4 sentenças (`nobel_circadiano`, `bone_uniforme`, `trump_saipov`), o valor populacional fica entre 13% e 18% menor do que o desvio-padrão amostral clássico.
+  codeHighlightPt: >-
+    Em `guten.py:3512-3514`, `SentenceLengthStandardDeviation` retorna diretamente `np.std(rp.sentence_lengths(t))` (`ddof=0`, divisor $S$), sem opção de correção de Bessel ($S - 1$) — o que explica o `0,0` em textos de 1 sentença e a subestimação da dispersão em textos breves.
+
+intuition:
+  oneLinerPt: >-
+    Mede o ritmo e a variabilidade da extensão das sentenças ao redor de `words_per_sentence` — distinguindo textos com a mesma média e dispersões diferentes por meio do desvio-padrão populacional (`ddof=0`) via `np.std`.
+  bodyMarkdownPt: |-
+    A métrica `sentence_length_standard_deviation` calcula o **desvio-padrão do número de palavras por sentença**, desconsiderando os sinais de pontuação. Seu objetivo é medir quanto o comprimento das sentenças varia em relação à média do texto.
+
+    Quanto menor o desvio-padrão, mais homogêneos são os comprimentos das sentenças. Quando todas possuem o mesmo número de palavras, o desvio-padrão é zero. Valores mais elevados indicam maior dispersão dos comprimentos em torno da média.
+
+    Enquanto `words_per_sentence` expressa o comprimento médio das sentenças, `sentence_length_standard_deviation` permite identificar diferenças na distribuição desses comprimentos. Por exemplo, um texto com três sentenças de 13 palavras e outro com sentenças de 7, 15 e 17 palavras apresentam a mesma média de **13 palavras por sentença**. Entretanto, o primeiro apresenta desvio-padrão de **0 palavra**, enquanto o segundo apresenta aproximadamente **4,32 palavras**.
+  cognitiveMechanismPt: >-
+    Complementa a média de comprimento sentencial indicando se a carga de processamento por frase é previsível e constante ou marcada por picos abruptos de extensão intercalados com frases curtas.
+  interpretationBands:
+    - rangeLabel: "0,0 – 3,5"
+      meaningPt: "Frases de comprimento quase uniforme ou texto de sentença única (ex.: `menino_colou` = 0,00; `dialogo_travessao` = 2,05; `trump_guantanamo` = 3,49)."
+      tone: low
+    - rangeLabel: "3,5 – 8,5"
+      meaningPt: "Variação rítmica moderada típica de prosa jornalística e literária (ex.: `bone_uniforme` = 4,60; `memorias_postumas_cap1` = 4,62; `pau_brasil` = 6,10; `trump_saipov` = 8,22)."
+      tone: mid
+    - rangeLabel: "> 8,5"
+      meaningPt: "Alta heterogeneidade entre frases muito curtas e períodos extensos (ex.: `alienista_enredo` = 10,03; `nobel_circadiano` = 14,71)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\sigma_{\\text{pop}}(T) = \\sqrt{\\frac{1}{S} \\sum_{i=1}^{S} \\left(L_i - \\bar{L}\\right)^2}"
+  variables:
+    - symbolLatex: "L_i"
+      namePt: "Número de palavras da i-ésima sentença"
+      descriptionPt: "Obtido de `rp.sentence_lengths(t)` (tokens não-pontuação por sentença segmentada pelo NLTK)."
+    - symbolLatex: "\\bar{L}"
+      namePt: "Comprimento médio de sentença"
+      descriptionPt: "Igual a `words_per_sentence`: $\\bar{L} = \\frac{1}{S} \\sum_{i=1}^S L_i$."
+    - symbolLatex: "S"
+      namePt: "Número total de sentenças (divisor populacional `ddof=0`)"
+      descriptionPt: "Diferente do desvio-padrão amostral ($\\sqrt{\\frac{1}{S-1} \\sum (L_i - \\bar{L})^2}$), o divisor $S$ nunca produz `NaN` quando $S=1$, retornando `0,0`."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Segmentar o texto em sentenças e contar tokens em cada uma"
+      detailPt: "Extrai o vetor `lengths = rp.sentence_lengths(t)` com o número de palavras de cada sentença."
+      highlightSelector: lengths
+    - stepNumber: 2
+      titlePt: "Calcular a média aritmética das extensões"
+      detailPt: "Determina $\\bar{L} = \\text{words\\_per\\_sentence}$ como centro de referência."
+      highlightSelector: mean
+    - stepNumber: 3
+      titlePt: "Elevar ao quadrado os desvios em relação à média"
+      detailPt: "Computa $(L_i - \\bar{L})^2$ — penalizando quadraticamente sentenças muito longas ou muito curtas (outliers)."
+      highlightSelector: deviations
+    - stepNumber: 4
+      titlePt: "Dividir por S (`ddof=0`) e extrair a raiz quadrada"
+      detailPt: "Chama `np.std(lengths)` (fórmula populacional) e devolve o desvio na mesma unidade das palavras."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Mesma média de palavras por sentença, diferentes desvios-padrão"
+  controlNotePt: >-
+    Ambos os textos possuem **60 palavras distribuídas em 4 sentenças**, resultando em uma média de 15 palavras por sentença. A diferença está na distribuição dessas palavras entre as sentenças.
+  samples:
+    - id: low
+      labelPt: "Texto A — Baixa dispersão (σ = 0,71)"
+      domainPt: "Relatório institucional homogêneo"
+      rawText: "A equipe técnica revisou o relatório anual com muita calma na manhã de terça. Os analistas verificaram cada tabela numérica antes de enviar o documento final ao conselho escolar. Durante a reunião seguinte, todos os coordenadores aprovaram as metas previstas para o próximo semestre letivo. Ao encerrar o encontro, a diretora publicou o cronograma atualizado no mural central da escola."
+      deltaNotePt: "As sentenças possuem, respectivamente, **14, 15, 16 e 15 palavras**. Como seus comprimentos diferem da média em, no máximo, uma palavra, o desvio-padrão é baixo."
+      annotations:
+        sentences: []
+    - id: high
+      labelPt: "Texto B — Alta dispersão (σ = 17,33)"
+      domainPt: "Narrativa com pico sintático súbito"
+      rawText: "O alarme tocou cedo. Todos correram para o pátio. O silêncio tomou conta da sala. Enquanto a brigada escolar verificava cuidadosamente cada corredor do prédio principal, os professores organizavam as turmas em filas ordenadas perto do portão lateral, conferiam a lista completa de chamada e aguardavam a liberação definitiva dos bombeiros municipais para retomar todas as atividades letivas daquela manhã."
+      deltaNotePt: "As sentenças possuem, respectivamente, **4, 5, 6 e 45 palavras**. As três primeiras apresentam comprimentos consideravelmente inferiores à média, enquanto a última a supera em 30 palavras, resultando em um desvio-padrão elevado."
+      annotations:
+        sentences: []
+
+benchmarkIds:
+  - menino_colou
+  - dialogo_travessao
+  - bone_uniforme
+  - alienista_enredo
+  - nobel_circadiano
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: sentence-dispersion-ddof
+  controls:
+    - id: bimodalShift
+      labelPt: "Transferir palavras das frases S1–S3 para S4 (mantendo Média = 15,0 fixa!)"
+      kind: slider
+      min: 0
+      max: 30
+      step: 1
+      defaultValue: 30
+      pedagogicalPromptPt: "Arraste de 0 até 30 e veja `words_per_sentence` ficar congelado em 15,0 enquanto o desvio-padrão dispara de 0,71 até 17,33!"
+    - id: useSampleDdof
+      labelPt: "Alternar ddof=0 (`np.std` oficial) vs. ddof=1 (amostral R/pandas/Excel)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Observe a diferença de +15,5% em S=4 sentenças entre o divisor populacional S do NILC-Metrix e o divisor amostral S − 1."
+  guidedExperimentPt: >-
+    Arraste o slider de concentração mantendo **Média = 15,0 palavras/sentença** rigorosamente constante: observe como o perfil muda de homogêneo (`σ = 0,71`) para altamente disperso (`σ = 17,33`). Depois alterne **`ddof=0` vs. `ddof=1`** para ver por que planilhas e `pandas.std()` divergem do NILC-Metrix em textos curtos!
+
+practicalImplications:
+  useCasesPt:
+    - "Acompanhar obrigatoriamente `words_per_sentence` para distinguir médias representativas de médias produzidas por outliers extremos."
+    - "Caracterizar estilo e ritmo textual em análises de gênero (diálogos teatrais vs. jornalismo científico vs. literatura)."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Viés do estimador populacional (`ddof=0`) em textos curtos"
+      explanationMarkdownPt: >-
+        Para $S > 1$, o desvio-padrão amostral é o populacional multiplicado por $\sqrt{S / (S-1)}$. Quando há dispersão, o amostral é `41,4%` maior com 2 sentenças e `15,5%` maior com 4. Com uma sentença, o populacional é `0,0` e o amostral é indefinido.
+    - kind: surface-illusion
+      titlePt: "Interpretação não-monotônica frente à complexidade"
+      explanationMarkdownPt: >-
+        Como nota a própria docstring (`guten.py:3475`), não existe relação linear simples entre dispersão e dificuldade: um bom autor pode alternar frases breves e longas propositalmente para melhorar a fluidez, gerando alto desvio-padrão sem dificultar a leitura.
+    - kind: parser-limitation
+      titlePt: "Sensibilidade extrema a erros de segmentação e aspas etiquetadas"
+      explanationMarkdownPt: >-
+        A própria crítica oficial (`guten.py:3492`) alerta que o `nlpnet` pode etiquetar aspas de abertura como palavra, alterando a contagem. Pior ainda: quebrar erroneamente uma abreviação (*Jeffrey C. Hall*) cria uma micro-sentença artificial que dispara o desvio-padrão (`nobel_circadiano` = `14,71`)!
+  whenNotToUsePt: >-
+    Não use `sentence_length_standard_deviation` em textos com menos de 3 sentenças (onde o valor é dominado pelo viés `ddof=0` ou igual a `0,0`) nem como proxy isolado de complexidade sintática.
+
+relations:
+  - targetMetricId: words_per_sentence
+    type: complements
+    rationalePt: "Forma o par estatístico clássico média + dispersão: `words_per_sentence` dá o centro da distribuição e `sentence_length_standard_deviation` mede o espalhamento ao redor dela."
+  - targetMetricId: long_sentence_ratio
+    type: contrasts-with
+    rationalePt: "Enquanto o desvio-padrão mede variação contínua em relação à média, `long_sentence_ratio` aplica um corte binário rígido acima de `15,908` palavras."
+  - targetMetricId: dep_distance
+    type: complements
+    rationalePt: "Um grande desvio-padrão de comprimentos costuma sinalizar picos isolados de sentenças extensas que puxam para cima a média de `dep_distance`."

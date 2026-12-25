@@ -4,7 +4,10 @@ import type { MetricRecord, TokenAnnotation } from '../../schema/metric.schema';
 import { formatPtNumber } from '../../engine/formatters';
 import {
   VERBAL_TENSE_MOOD_SLOTS,
+  computeAdversativeConnectives,
   computeFirstPersonPronouns,
+  computeLiwcPositiveStats,
+  liwcTokenHits,
   computeLogicOperatorsStats,
   computeSimpleWordRatio,
   computeVerbalTimeMoodsDiversity,
@@ -256,9 +259,445 @@ function LogicOperatorsLens({ metric }: { metric: MetricRecord }) {
   );
 }
 
+const DIALOGO_AINDA_TRAP_TOKENS: TokenAnnotation[] = [
+  { id: 1, text: 'Você', pos: 'PROPESS', highlightTag: 'other' },
+  { id: 2, text: 'vem', pos: 'V', highlightTag: 'other' },
+  { id: 3, text: 'amanhã', pos: 'ADV', highlightTag: 'other' },
+  { id: 4, text: 'perguntou', pos: 'V', highlightTag: 'other' },
+  { id: 5, text: 'ela', pos: 'PROPESS', highlightTag: 'other' },
+  { id: 6, text: 'Ainda', pos: 'ADV temporal', highlightTag: 'conn-trap', morphNote: 'Golden dialogo_travessao: advérbio temporal contado como adversativo por ignore_pos=True!' },
+  { id: 7, text: 'não', pos: 'ADV', highlightTag: 'other' },
+  { id: 8, text: 'sei', pos: 'V', highlightTag: 'other' },
+  { id: 9, text: 'respondi', pos: 'V', highlightTag: 'other' },
+  { id: 10, text: 'Talvez', pos: 'ADV', highlightTag: 'other' },
+  { id: 11, text: 'na', pos: 'PREP+ART', highlightTag: 'other' },
+  { id: 12, text: 'terça-feira', pos: 'N', highlightTag: 'other' },
+  { id: 13, text: 'A', pos: 'ART', highlightTag: 'other' },
+  { id: 14, text: 'editora', pos: 'N', highlightTag: 'other' },
+  { id: 15, text: 'Mawson', pos: 'NPROP', highlightTag: 'other' },
+  { id: 16, text: 'Williams', pos: 'NPROP', highlightTag: 'other' },
+  { id: 17, text: 'ainda', pos: 'ADV temporal', highlightTag: 'conn-trap', morphNote: '2ª ocorrência temporal de "ainda" → 2/26 = 0,0769!' },
+  { id: 18, text: 'espera', pos: 'V', highlightTag: 'other' },
+  { id: 19, text: 'a', pos: 'ART', highlightTag: 'other' },
+  { id: 20, text: 'resposta', pos: 'N', highlightTag: 'other' },
+  { id: 21, text: 'Ela', pos: 'PROPESS', highlightTag: 'other' },
+  { id: 22, text: 'sorriu', pos: 'V', highlightTag: 'other' },
+  { id: 23, text: 'acenou', pos: 'V', highlightTag: 'other' },
+  { id: 24, text: 'e', pos: 'KC', highlightTag: 'other' },
+  { id: 25, text: 'foi', pos: 'V', highlightTag: 'other' },
+  { id: 26, text: 'embora', pos: 'ADV', highlightTag: 'other' },
+];
+
+function LiwcPositiveLens({ metric }: { metric: MetricRecord }) {
+  const [sampleIdx, setSampleIdx] = useState<0 | 1>(0);
+  const [compareNegative, setCompareNegative] = useState(true);
+  const [fixSubstringBug, setFixSubstringBug] = useState(false);
+  const [accountForNegation, setAccountForNegation] = useState(false);
+  const [divideByAllWords, setDivideByAllWords] = useState(false);
+
+  const sample = metric.contrastingExamples.samples[sampleIdx];
+  const tokens = useMemo(
+    () => sample.annotations.sentences.flatMap((s) => s.tokens),
+    [sample]
+  );
+
+  const official = useMemo(
+    () =>
+      computeLiwcPositiveStats(tokens, {
+        simulateSubstringBug: true,
+        accountForNegation: false,
+        divideByAllWords: false,
+      }),
+    [tokens]
+  );
+
+  const current = useMemo(
+    () =>
+      computeLiwcPositiveStats(tokens, {
+        simulateSubstringBug: !fixSubstringBug,
+        accountForNegation,
+        divideByAllWords,
+      }),
+    [tokens, fixSubstringBug, accountForNegation, divideByAllWords]
+  );
+  const barMax = Math.max(1, official.positiveRatio, official.negativeRatio, current.negativeRatio);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <div className="flex flex-wrap gap-2">
+          {([0, 1] as const).map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setSampleIdx(idx)}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                sampleIdx === idx
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
+              }`}
+            >
+              {idx === 0
+                ? 'Texto A (Golden menino_colou · 0,429)'
+                : 'Texto B (Reclamação negada · 1,750)'}
+            </button>
+          ))}
+        </div>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-purple-300 dark:border-purple-700 bg-purple-50/70 dark:bg-purple-950/55 px-3 py-1.5 text-xs font-semibold text-purple-950 dark:text-purple-100">
+          <input
+            type="checkbox"
+            checked={compareNegative}
+            onChange={(e) => setCompareNegative(e.target.checked)}
+            className="h-4 w-4 accent-purple-700 dark:accent-atlas-purple"
+          />
+          <span>Comparar positive_words vs. negative_words no mesmo texto</span>
+        </label>
+      </div>
+
+      {/* 3 toggles independentes para os 3 achados de liwc.py */}
+      <div className="flex flex-wrap gap-2.5">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-300 dark:border-rose-700 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100">
+          <input
+            type="checkbox"
+            checked={fixSubstringBug}
+            onChange={(e) => setFixSubstringBug(e.target.checked)}
+            className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
+          />
+          <AlertTriangle className="h-3.5 w-3.5 text-rose-700 dark:text-rose-300" />
+          <span>Corrigir bug re.findall sem \b (usar re.fullmatch)</span>
+        </label>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100">
+          <input
+            type="checkbox"
+            checked={accountForNegation}
+            onChange={(e) => setAccountForNegation(e.target.checked)}
+            className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
+          />
+          <span>Respeitar escopo de negação na simulação (&quot;Jamais&quot;, &quot;nada&quot;)</span>
+        </label>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/55 px-3 py-1.5 text-xs font-medium text-amber-950 dark:text-amber-100">
+          <input
+            type="checkbox"
+            checked={divideByAllWords}
+            onChange={(e) => setDivideByAllWords(e.target.checked)}
+            className="h-4 w-4 accent-amber-700 dark:accent-atlas-amber"
+          />
+          <span>Dividir por todas as palavras (docstring) em vez de content_words</span>
+        </label>
+      </div>
+
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          compareNegative ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+        }`}
+      >
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
+          <div className="text-[11px] uppercase tracking-wide text-stone-300">
+            positive_words ({current.positiveHits} / {current.denominator}{' '}
+            {divideByAllWords ? 'palavras' : 'content_words'})
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold">
+            {formatPtNumber(current.positiveRatio, 4)}
+          </div>
+          {current.positiveRatio !== official.positiveRatio && (
+            <div className="text-[11px] text-amber-300">
+              Oficial (liwc.py): {formatPtNumber(official.positiveRatio, 4)}
+            </div>
+          )}
+        </div>
+
+        {compareNegative && (
+          <div className="rounded-xl border border-purple-300 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/55 p-3.5">
+            <div className="text-[11px] uppercase tracking-wide text-purple-900 dark:text-purple-100">
+              negative_words no mesmo texto ({current.negativeHits} / {current.denominator})
+            </div>
+            <div className="mt-1 font-code text-2xl font-bold text-purple-950 dark:text-purple-100">
+              {formatPtNumber(current.negativeRatio, 4)}
+            </div>
+            <div className="text-[11px] text-purple-800 dark:text-purple-200">
+              Saldo líquido (Pos − Neg):{' '}
+              <strong>
+                {formatPtNumber(current.positiveRatio - current.negativeRatio, 3)}
+              </strong>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            Origem dos acertos positivos
+          </div>
+          <div className="mt-1 font-code text-sm font-bold text-ink">
+            {current.substringBugHits} extras de re.findall ·{' '}
+            {current.negatedPositives} palavras sob negação
+          </div>
+          <div className="text-[11px] text-ink-muted">
+            Golden real bone_uniforme: 0,661 pos + 0,475 neg = 1,136 (&gt;100%!)
+          </div>
+        </div>
+      </div>
+
+      {compareNegative && (
+        <div className="rounded-xl border border-rule bg-paper p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs font-medium text-ink">
+            <span>positive_words × negative_words (escala até {formatPtNumber(barMax * 100, 0)}%)</span>
+            <span className="font-code text-ink-muted">
+              Pos {formatPtNumber(current.positiveRatio * 100, 1)}% · Neg{' '}
+              {formatPtNumber(current.negativeRatio * 100, 1)}%
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="space-y-1">
+              <div className="text-[11px] text-teal-800 dark:text-teal-200 font-semibold">
+                positive_words
+              </div>
+              <div className="h-3 w-full overflow-hidden rounded-full bg-paper-muted">
+                <div
+                  style={{ width: `${(current.positiveRatio / barMax) * 100}%` }}
+                  className="h-full rounded-full bg-atlas-teal transition-all"
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-[11px] text-purple-800 dark:text-purple-200 font-semibold">
+                negative_words
+              </div>
+              <div className="h-3 w-full overflow-hidden rounded-full bg-paper-muted">
+                <div
+                  style={{ width: `${(current.negativeRatio / barMax) * 100}%` }}
+                  className="h-full rounded-full bg-atlas-purple transition-all"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
+            Inspeção token a token (palavras de conteúdo filtradas em liwc.py:87)
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded bg-rose-100 dark:bg-rose-900/65 px-2 py-0.5 text-rose-900 dark:text-rose-100">
+              Correspondência parcial
+            </span>
+            <span className="rounded bg-amber-100 dark:bg-amber-900/65 px-2 py-0.5 text-amber-900 dark:text-amber-100">
+              Positivo negado
+            </span>
+            {compareNegative && (
+              <span className="rounded bg-purple-100 dark:bg-purple-900/65 px-2 py-0.5 text-purple-900 dark:text-purple-100">
+                LIWC negativo
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {tokens.map((tok) => {
+            if (!tok.isContentWord) {
+              return (
+                <span
+                  key={tok.id}
+                  className="inline-flex flex-col items-center rounded-lg border border-transparent px-2 py-1 text-sm text-ink-subtle"
+                >
+                  <span>{tok.text}</span>
+                  <span className="font-code text-[9.5px]">
+                    {divideByAllWords ? `${tok.pos} (denom)` : `${tok.pos} (fora)`}
+                  </span>
+                </span>
+              );
+            }
+
+            let cls = 'border-rule bg-paper text-ink-body';
+            let badge = tok.pos ?? 'CW';
+
+            const hits = liwcTokenHits(tok, fixSubstringBug, accountForNegation);
+            const labels = [];
+            if (hits.positive) labels.push(`${hits.positive} POS`);
+            if (compareNegative && hits.negative) labels.push(`${hits.negative} NEG`);
+            if (labels.length) badge = labels.join(' · ');
+
+            if (tok.highlightTag === 'liwc-pos-negated') {
+              cls = accountForNegation
+                ? 'border-purple-400 dark:border-purple-600 bg-purple-100 dark:bg-purple-900/65 text-purple-950 dark:text-purple-100 font-semibold'
+                : 'border-amber-400 dark:border-amber-600 bg-amber-100 dark:bg-amber-900/65 text-amber-950 dark:text-amber-100 font-semibold';
+              if (accountForNegation) badge = `negado → ${hits.negative} NEG`;
+            } else if (hits.extra) {
+              cls = 'border-dashed border-rose-500 bg-rose-50 dark:bg-rose-950/55 text-rose-950 dark:text-rose-100 font-semibold';
+            } else if (hits.negative && compareNegative) {
+              cls = 'border-purple-400 dark:border-purple-600 bg-purple-50 dark:bg-purple-950/55 text-purple-950 dark:text-purple-100 font-semibold';
+            }
+
+            return (
+              <span
+                key={tok.id}
+                title={tok.morphNote ?? `${tok.text} (${tok.pos})`}
+                className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm ${cls}`}
+              >
+                <span>{tok.text}</span>
+                <span className="font-code text-[10px] opacity-90">{badge}</span>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdversativeConnectivesLens({ metric }: { metric: MetricRecord }) {
+  const [sampleIdx, setSampleIdx] = useState<0 | 1>(0);
+  const [dialogoTrap, setDialogoTrap] = useState(false);
+  const [filterTemporal, setFilterTemporal] = useState(false);
+
+  const sample = metric.contrastingExamples.samples[sampleIdx];
+  const tokens = useMemo(() => {
+    if (dialogoTrap) return DIALOGO_AINDA_TRAP_TOKENS;
+    return sample.annotations.sentences.flatMap((s) => s.tokens);
+  }, [dialogoTrap, sample]);
+
+  const official = useMemo(
+    () => computeAdversativeConnectives(tokens),
+    [tokens]
+  );
+  const current = useMemo(
+    () => computeAdversativeConnectives(tokens, { filterTemporal }),
+    [tokens, filterTemporal]
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <div className="flex flex-wrap gap-2">
+          {([0, 1] as const).map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setDialogoTrap(false);
+                setSampleIdx(idx);
+              }}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                !dialogoTrap && sampleIdx === idx
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
+              }`}
+            >
+              {idx === 0
+                ? 'Texto A (Armadilha temporal "Antes")'
+                : 'Texto B (Argumentativo · 5 adversativas)'}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/55 px-3 py-1.5 text-xs font-medium text-rose-950 dark:text-rose-100">
+            <input
+              type="checkbox"
+              checked={dialogoTrap}
+              onChange={(e) => setDialogoTrap(e.target.checked)}
+              className="h-4 w-4 accent-rose-700 dark:accent-atlas-rose"
+            />
+            <AlertTriangle className="h-3.5 w-3.5 text-rose-700 dark:text-rose-300" />
+            <span>Caso real dialogo_travessao (2/26 = 0,077 via &quot;Ainda&quot;!)</span>
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100">
+            <input
+              type="checkbox"
+              checked={filterTemporal}
+              onChange={(e) => setFilterTemporal(e.target.checked)}
+              className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
+            />
+            <span>Filtrar falsos positivos temporais (simulação contextual)</span>
+          </label>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
+          <div className="text-[11px] uppercase tracking-wide text-stone-300">
+            add_neg_conn_ratio ({current.count} / {current.totalWords})
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold">
+            {formatPtNumber(current.ratio, 4)}
+          </div>
+          {current.count !== official.count && (
+            <div className="text-[11px] text-amber-300">
+              Oficial (ignore_pos=True): {formatPtNumber(official.ratio, 4)}
+            </div>
+          )}
+        </div>
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            Adversativas reais vs. Falsos positivos
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-rose">
+            {current.trueAdversatives}{' '}
+            <span className="text-xs font-normal text-ink-muted">
+              reais · {filterTemporal ? 0 : current.ignorePosTraps} falsos positivos
+            </span>
+          </div>
+        </div>
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            Esparsidade nos 12 goldens oficiais
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-amber">
+            9 / 12 = 75%
+          </div>
+          <div className="text-[11px] text-ink-muted">
+            75% dos textos oficiais zeram esta coluna!
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-rule bg-paper-card p-4">
+        <div className="flex flex-wrap gap-2">
+          {tokens.map((tok) => {
+            const isAdv = tok.highlightTag === 'conn-add-neg';
+            const isTrap = tok.highlightTag === 'conn-trap';
+            let cls = 'border-rule bg-paper text-ink-body';
+            let badge = tok.pos ?? '';
+            if (isAdv) {
+              cls =
+                'border-rose-400 dark:border-rose-600 bg-rose-100 dark:bg-rose-900/65 text-rose-950 dark:text-rose-100 font-semibold';
+              badge = 'adversativo ✓';
+            } else if (isTrap) {
+              cls = filterTemporal
+                ? 'border-teal-400 dark:border-teal-600 bg-teal-50 dark:bg-teal-950/55 text-teal-900 dark:text-teal-100'
+                : 'border-dashed border-amber-500 bg-amber-100 dark:bg-amber-900/65 text-amber-950 dark:text-amber-100 font-semibold';
+              badge = filterTemporal ? 'temporal filtrado ✓' : 'Falso positivo!';
+            }
+            return (
+              <span
+                key={tok.id}
+                title={tok.morphNote ?? `${tok.text} (${tok.pos})`}
+                className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm ${cls}`}
+              >
+                <span>{tok.text}</span>
+                <span className="font-code text-[10px] opacity-90">{badge}</span>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TokenLens({ metric }: TokenLensProps) {
   if (metric.visualization.interactivePreset === 'logic-operators-pos-bugs') {
     return <LogicOperatorsLens metric={metric} />;
+  }
+  if (metric.visualization.interactivePreset === 'liwc-substring-bug') {
+    return <LiwcPositiveLens metric={metric} />;
+  }
+  if (metric.visualization.interactivePreset === 'adversative-connectives-sparsity') {
+    return <AdversativeConnectivesLens metric={metric} />;
   }
   return <StandardTokenLens metric={metric} />;
 }

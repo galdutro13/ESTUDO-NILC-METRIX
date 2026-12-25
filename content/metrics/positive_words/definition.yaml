@@ -1,0 +1,204 @@
+id: positive_words
+status: published
+difficulty: advanced
+scaleDirection: contextual
+tags:
+  - informacoes-semanticas
+  - liwc
+  - sentimento
+  - bug-regex
+  - negacao
+
+audit:
+  officialSlug: positive_words
+  officialNameEn: Ratio of Positive Words (LIWC PT-BR)
+  officialNamePt: Proporção de Palavras Positivas (LIWC)
+  officialCategoryId: informacoes-semanticas
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/liwc.py
+    symbolName: PositiveWords
+    lineRange: [48, 88]
+  paperCitation: Balage Filho et al. (2013); Cunha (2015); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+    - liwc-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Três achados críticos auditados em `liwc.py:26-88` + `tools/liwc.py:5-22`: (1) a docstring (`liwc.py:55-68`) afirma dividir por **todas as palavras do texto** e critica a falta de filtro de palavras de conteúdo, mas o código ativo (`liwc.py:87-88`) **já filtra `rp.content_words(t)`** (e sem guarda de divisão por zero!); (2) `tools/liwc.py:16` converte o curinga `*` do LIWC em `[A-Za-z]*` sem acentos nem fronteira `\b`; (3) em `liwc.py:36-44`, `re.fullmatch` foi comentado e substituído por `re.findall(r, "w1|w2|...")`, causando **falsos positivos massivos de substring** (por isso `menino_colou` pontua `0,429` positivo, `trump_guantanamo` pontua `0,613`, e em `bone_uniforme` `positive_words` = `0,661` + `negative_words` = `0,475` somam `1,136 > 100%`!).
+  codeHighlightPt: >-
+    Em `liwc.py:36-45`, o algoritmo comenta `re.fullmatch(r, s)`, concatena todas as palavras de conteúdo separadas por `|` (`all += s + "|"`) e acumula `len(re.findall(r, all))` para cada regex `r` do LIWC sem âncoras `\b` — permitindo múltiplos casamentos de substring dentro de palavras neutras ou negativas!
+
+intuition:
+  oneLinerPt: >-
+    Estima a densidade de vocabulário de polaridade positiva via dicionário afetivo **LIWC PT-BR** — expondo um caso clássico de auditoria de código onde `re.findall` sem fronteiras de palavra (`\b`) e cegueira à negação inflam drasticamente os resultados.
+  bodyMarkdownPt: |-
+    A métrica `positive_words` calcula a razão entre o número de correspondências com o vocabulário de polaridade positiva do dicionário **LIWC** (*Linguistic Inquiry and Word Count*) e o total de palavras de conteúdo do texto.
+
+    O LIWC reúne palavras e radicais associados a diferentes categorias psicológicas e emocionais. Entre os termos de polaridade positiva encontram-se palavras como *feliz*, *alegre* e *bom*.
+
+    > [!WARNING] Na implementação do NILC-Metrix, a busca também identifica correspondências parciais dentro das palavras. Por exemplo, a palavra *descobriu* contém duas sequências presentes no dicionário positivo (*ri* e *riu*), contribuindo duas vezes para o cálculo. Por isso, o resultado pode ultrapassar 1,0.
+
+    Além disso, a métrica desconsidera o contexto e o escopo da negação. Assim, expressões como *“estou feliz”* e *“não estou feliz”* contabilizam igualmente as correspondências positivas da palavra *feliz*.
+  cognitiveMechanismPt: >-
+    Busca quantificar a valência emocional léxica do discurso, mas abordagens puramente baseadas em dicionário (*lexicon lookup*) ignoram escopo de negação (*"não gostei"*), ironia e contexto sintático — agravados aqui pelo casamento irrestrito de substrings.
+  interpretationBands:
+    - rangeLabel: "0,25 – 0,38"
+      meaningPt: "Faixa inferior observada nos goldens oficiais (mesmo textos neutros raramente ficam abaixo de 0,25 devido ao bug `re.findall`; ex.: `trump_saipov` = 0,269; `pau_brasil` = 0,313)."
+      tone: low
+    - rangeLabel: "0,38 – 0,55"
+      meaningPt: "Faixa típica inflamada por casamentos parciais de substring (ex.: `menino_colou` = 0,429; `cartomante_enredo` = 0,445; `nobel_circadiano` = 0,491)."
+      tone: mid
+    - rangeLabel: "> 0,55"
+      meaningPt: "Valores altos onde falsos positivos de substring ou múltiplos casamentos por palavra dominam (ex.: `alienista_enredo` = 0,551; `trump_guantanamo` = 0,613; `bone_uniforme` = 0,661)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{positive\\_words}(T) = \\frac{1}{|W_{\\text{cont}}|} \\sum_{r \\in \\mathcal{R}_{\\text{LIWC}}^+} \\left| \\operatorname{findall}\\!\\left(r,\\; \\operatorname{join}_{|}(W_{\\text{cont}})\\right) \\right|"
+  variables:
+    - symbolLatex: "W_{\\text{cont}}"
+      namePt: "Palavras de conteúdo do texto"
+      descriptionPt: "Lista achatada `chain.from_iterable(rp.content_words(t))` (`liwc.py:87`); não há guarda `if len(words) == 0`, gerando `ZeroDivisionError` se o texto não tiver palavras de conteúdo."
+    - symbolLatex: "\\mathcal{R}_{\\text{LIWC}}^+"
+      namePt: "Padrões regex do arquivo LIWC positivo"
+      descriptionPt: "Cada linha do dicionário tem `*` trocado por `[A-Za-z]*` (`tools/liwc.py:16`), sem âncoras `^...$` nem `\\b`. A restrição a letras sem acento vale apenas para o curinga."
+    - symbolLatex: "\\operatorname{findall}(r, \\operatorname{join}_{|}(W_{\\text{cont}}))"
+      namePt: "Contagem de substrings sem fronteira"
+      descriptionPt: "Concatena todas as palavras de conteúdo com `|` e soma todos os casamentos de substring de cada regex — podendo contar a mesma palavra mais de uma vez!"
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Extrair apenas palavras de conteúdo"
+      detailPt: "Diferente do que diz a docstring, `liwc.py:87` chama `rp.content_words(t)` e achata todas as sentenças numa lista única."
+      highlightSelector: content-words
+    - stepNumber: 2
+      titlePt: "Converter curingas `*` do LIWC para `[A-Za-z]*`"
+      detailPt: "Em `tools/liwc.py:16`, o curinga aceita apenas letras de A a Z, maiúsculas ou minúsculas, sem acentos. As letras acentuadas literais do padrão são preservadas."
+      highlightSelector: regexes
+    - stepNumber: 3
+      titlePt: "Concatenar com `|` e executar `re.findall`"
+      detailPt: "Monta uma única string `w1|w2|...` e soma `len(re.findall(r, all))` para cada padrão — gerando falsos positivos de substring."
+      highlightSelector: findall-bug
+    - stepNumber: 4
+      titlePt: "Dividir por `len(words)` (palavras de conteúdo)"
+      detailPt: "Retorna a razão acumulada (sem truncar em `1,0` e sem proteção contra `len(words) == 0`)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Dupla armadilha do LIWC no NILC-Metrix: bug `re.findall` (`menino_colou`) vs. cegueira à negação"
+  controlNotePt: >-
+    O Texto A reproduz o golden `menino_colou` (12 palavras, 7 de conteúdo). Há três correspondências positivas parciais (`3/7 = 0,4286`) e uma negativa (`1/7 = 0,1429`). No Texto B, as oito palavras de conteúdo geram 14 correspondências positivas (`1,7500`). Uma mesma palavra pode contribuir várias vezes, mesmo sob negação.
+  samples:
+    - id: low
+      labelPt: "Texto A — Golden `menino_colou`: 0 positivos reais, mas 0,429 pelo bug `re.findall`!"
+      domainPt: "Caso real dos golden snapshots oficiais"
+      rawText: "O menino colou na prova até que a professora descobriu sua artimanha."
+      deltaNotePt: "Em 'descobriu' casam 'ri' e 'riu'. Em 'artimanha' casam 'ha' no dicionário positivo e 'artimanha*' no negativo. Com correspondência integral por palavra, a razão positiva cai de 3/7 para 0 e a negativa permanece em 1/7."
+      annotations:
+        sentences:
+          - index: 0
+            text: "O menino colou na prova até que a professora descobriu sua artimanha."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "menino", pos: "N", isContentWord: true }
+              - { id: 3, text: "colou", pos: "V", isContentWord: true }
+              - { id: 4, text: "na", pos: "PREP+ART", isContentWord: false }
+              - { id: 5, text: "prova", pos: "N", isContentWord: true }
+              - { id: 6, text: "até", pos: "PDEN", isContentWord: true }
+              - { id: 7, text: "que", pos: "KS", isContentWord: false }
+              - { id: 8, text: "a", pos: "ART", isContentWord: false }
+              - { id: 9, text: "professora", pos: "N", isContentWord: true }
+              - { id: 10, text: "descobriu", pos: "V", isContentWord: true, liwcPositiveMatches: ["ri", "riu"], morphNote: "Duas correspondências positivas parciais, ‘ri’ e ‘riu’." }
+              - { id: 11, text: "sua", pos: "PROADJ", isContentWord: false }
+              - { id: 12, text: "artimanha", pos: "N", isContentWord: true, liwcPositiveMatches: ["ha"], liwcNegativeMatches: ["artimanha"], morphNote: "‘ha’ casa no léxico positivo e ‘artimanha*’ no negativo." }
+    - id: high
+      labelPt: "Texto B — Reclamação negada (14 correspondências positivas em 8 palavras de conteúdo)"
+      domainPt: "Armadilha clássica de análise de sentimento"
+      rawText: "Jamais gostei disso: nada pareceu bom, seguro, justo, alegre ou feliz."
+      deltaNotePt: "Os padrões positivos casam 3 vezes em 'Jamais' e 11 vezes nas seis palavras sob negação. Os dois negativos também casam em 'Jamais'. As razões são 14/8 = 1,7500 e 2/8 = 0,2500. Com re.fullmatch e uma contagem por palavra, ficam em 6/8 e 0/8."
+      annotations:
+        sentences:
+          - index: 0
+            text: "Jamais gostei disso: nada pareceu bom, seguro, justo, alegre ou feliz."
+            tokens:
+              - { id: 1, text: "Jamais", pos: "ADV", isContentWord: true, liwcPositiveMatches: ["ama", "amai", "amais"], liwcNegativeMatches: ["ai", "ais"], morphNote: "Três correspondências parciais positivas e duas negativas no próprio negador." }
+              - { id: 2, text: "gostei", pos: "V", isContentWord: true, liwcPositiveMatches: ["goste", "gostei"], highlightTag: "liwc-pos-negated", morphNote: "Contado como positivo no LIWC apesar de precedido por 'Jamais'!" }
+              - { id: 3, text: "disso", pos: "PREP+PROSUB", isContentWord: false }
+              - { id: 4, text: "nada", pos: "PROSUB", isContentWord: false, morphNote: "Negador que inverte toda a enumeração seguinte" }
+              - { id: 5, text: "pareceu", pos: "V", isContentWord: true }
+              - { id: 6, text: "bom", pos: "ADJ", isContentWord: true, liwcPositiveMatches: ["bom"], highlightTag: "liwc-pos-negated", morphNote: "Positivo no LIWC sob escopo de 'nada'" }
+              - { id: 7, text: "seguro", pos: "N", isContentWord: true, liwcPositiveMatches: ["seguro", "seguro"], highlightTag: "liwc-pos-negated", morphNote: "Positivo no LIWC sob escopo de 'nada'" }
+              - { id: 8, text: "justo", pos: "ADJ", isContentWord: true, liwcPositiveMatches: ["justo"], highlightTag: "liwc-pos-negated", morphNote: "Positivo no LIWC sob escopo de 'nada'" }
+              - { id: 9, text: "alegre", pos: "ADJ", isContentWord: true, liwcPositiveMatches: ["alegre", "alegre", "alegre"], highlightTag: "liwc-pos-negated", morphNote: "Positivo no LIWC sob escopo de 'nada'" }
+              - { id: 10, text: "ou", pos: "KC", isContentWord: false }
+              - { id: 11, text: "feliz", pos: "ADJ", isContentWord: true, liwcPositiveMatches: ["feliz", "feliz"], highlightTag: "liwc-pos-negated", morphNote: "Positivo no LIWC sob escopo de 'nada'" }
+
+benchmarkIds:
+  - trump_saipov
+  - pau_brasil
+  - menino_colou
+  - alienista_enredo
+  - trump_guantanamo
+  - bone_uniforme
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: liwc-substring-bug
+  controls:
+    - id: compareNegative
+      labelPt: "Comparar positive_words vs. negative_words no mesmo texto"
+      kind: toggle
+      defaultValue: true
+      pedagogicalPromptPt: "Visualize lado a lado a polaridade positiva e negativa (incluindo o caso real bone_uniforme onde a soma ultrapassa 100%)."
+    - id: fixSubstringBug
+      labelPt: "Corrigir bug re.findall (usar re.fullmatch comentado em liwc.py:36)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto A (menino_colou), observe o escore positivo desabar de 0,429 para 0,000 ao exigir casamento de palavra inteira!"
+    - id: accountForNegation
+      labelPt: "Respeitar escopo de negação na simulação ('Jamais', 'nada')"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto B, ative primeiro re.fullmatch. Simule então a transferência das seis palavras sob negação para a contagem negativa (0/8 positivas e 6/8 negativas)."
+    - id: divideByAllWords
+      labelPt: "Dividir por TODAS as palavras (como afirma a docstring) em vez de content_words"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Compare o denominador real do código (palavras de conteúdo) com o denominador descrito na docstring oficial."
+  guidedExperimentPt: >-
+    No Texto A (`menino_colou`), ative **"Corrigir bug `re.findall`"** e veja `positive_words` cair de `0,429` para `0,000`. Mantenha esse controle ativo e passe ao Texto B. A simulação com **"Respeitar escopo de negação"** transfere as correspondências positivas de seis palavras para a contagem negativa. Com `re.findall`, as correspondências parciais de *Jamais* permanecem nas duas contagens.
+
+practicalImplications:
+  useCasesPt:
+    - "Estudo crítico de armadilhas em análise de sentimento lexical e auditoria de código em pipelines legados de PLN."
+    - "Comparação exploratória de polaridade entre documentos apenas após corrigir o casamento por `re.fullmatch` e inspecionar falsos positivos."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Bug crítico `re.findall` sem `\\b` em `liwc.py:38-44` gera falsos positivos massivos"
+      explanationMarkdownPt: >-
+        Ao comentar `re.fullmatch` e rodar `re.findall(r, "w1|w2|...")`, radicais curtos do dicionário LIWC casam dentro de palavras completamente neutras ou até negativas — fazendo uma notícia sobre Guantánamo (`trump_guantanamo`) marcar `0,613` positivo e permitindo que `positive_words + negative_words` ultrapasse `1,0` (`bone_uniforme`: `1,136`)!
+    - kind: surface-illusion
+      titlePt: "Cegueira total à negação, ironia e sarcasmo"
+      explanationMarkdownPt: >-
+        A busca puramente lexical não analisa modificadores negativos (*não*, *nunca*, *jamais*, *nada*, *nem*). Assim, *"não gostei, nada bom, jamais feliz"* recebe nota positiva altíssima.
+    - kind: parser-limitation
+      titlePt: "Curinga `[A-Za-z]*` ignora acentos e falta guarda de divisão por zero"
+      explanationMarkdownPt: >-
+        Em `tools/liwc.py:16`, `*` expande apenas para letras ASCII (`[A-Za-z]*`), interrompendo o casamento antes de caracteres acentuados do português (`ç, á, é, ã, õ`). Além disso, `liwc.py:88` divide por `len(words)` sem verificar se a lista de palavras de conteúdo está vazia.
+  whenNotToUsePt: >-
+    Não utilize `positive_words` ou `negative_words` da versão padrão do NILC-Metrix como detector de sentimento confiável em pesquisas publicadas sem corrigir `count_regex_matches` (`liwc.py:36-45`) ou substituir por um modelo sensível ao contexto e à negação.
+
+relations:
+  - targetMetricId: content_density
+    type: shares-parser-risk
+    rationalePt: "As duas métricas dependem da identificação de palavras de conteúdo pelo etiquetador. `positive_words` divide a contagem de correspondências pelo tamanho da lista `rp.content_words(t)`."
+  - targetMetricId: logic_operators
+    type: contrasts-with
+    rationalePt: "`logic_operators` detecta negações (`não`, `nem`, `jamais`) que invertem completamente o valor afetivo mas são invisíveis a `positive_words`."
+  - targetMetricId: content_words_ambiguity
+    type: complements
+    rationalePt: "Ambas pertencem à Categoria #12 (Informações Semânticas de Palavras), consultando dicionários externos distintos (LIWC afetivo vs. TeP 2.0)."

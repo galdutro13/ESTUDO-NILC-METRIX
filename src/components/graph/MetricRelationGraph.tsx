@@ -22,62 +22,109 @@ export function MetricRelationGraph() {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterAxis, setFilterAxis] = useState<string>('all');
 
-  const width = 1080;
-  const height = 680;
+  const width = 1160;
+  const height = 760;
   const cx = width / 2;
   const cy = height / 2;
-  const rx = 285;
-  const ry = 238;
+  const rx = 282;
+  const ry = 250;
 
-  // Layout radial agrupado pelos 5 eixos pedagógicos com folgas angulares entre blocos
-  // e escalonamento suave nos polos para acomodar 26+ rótulos sem colisão nem recorte.
+  // Layout radial agrupado pelos 5 eixos pedagógicos com relaxação vertical determinística
+  // por hemisfério (left / right, minGap = 22px) + linhas-guia sutis, garantindo 0 colisões e 0 recortes em 34+ nós.
   const nodes = useMemo(() => {
     const grouped = catalog.axes.map((axis) => ({
       axis,
       metrics: catalog.metrics.filter((m) => m.audit.axisId === axis.id),
     }));
-    const gapSlots = 0.7;
+    const gapSlots = 0.65;
     const totalSlots =
       catalog.metrics.length + grouped.filter((g) => g.metrics.length > 0).length * gapSlots;
 
-    const placed: Array<{
+    type PlacedNode = {
       metric: (typeof catalog.metrics)[number];
       x: number;
       y: number;
       labelX: number;
       labelY: number;
-      textAnchor: 'start' | 'end' | 'middle';
+      side: 'right' | 'left';
+      textAnchor: 'start' | 'end';
       color: string;
-    }> = [];
+    };
 
-    let cursorSlot = 0.35; // deslocamento inicial leve para evitar nós simétricos colados no topo
+    const placed: PlacedNode[] = [];
+
+    let cursorSlot = 0.4; // deslocamento inicial leve para distribuir igualmente os hemisférios
     for (const group of grouped) {
       for (const m of group.metrics) {
         const angle = (cursorSlot / totalSlots) * Math.PI * 2 - Math.PI / 2;
         const cosA = Math.cos(angle);
         const sinA = Math.sin(angle);
-        const nearPole = Math.abs(cosA) < 0.24;
-        const textAnchor: 'start' | 'end' | 'middle' =
-          cosA > 0.14 ? 'start' : cosA < -0.14 ? 'end' : 'middle';
-
+        const side: 'right' | 'left' = cosA >= 0 ? 'right' : 'left';
         const x = cx + cosA * rx;
         const y = cy + sinA * ry;
-        const labelX = cx + cosA * (rx + (nearPole ? 20 : 24));
-        const labelY = cy + sinA * (ry + (nearPole ? 28 : 22));
 
         placed.push({
           metric: m,
           x,
           y,
-          labelX,
-          labelY,
-          textAnchor,
+          labelX: x,
+          labelY: cy + sinA * (ry + 28),
+          side,
+          textAnchor: side === 'right' ? 'start' : 'end',
           color: group.axis.accentColor,
         });
         cursorSlot += 1;
       }
       cursorSlot += gapSlots;
     }
+
+    // Passe determinístico de relaxação vertical anticolisão em cada hemisfério
+    const minGap = 22;
+    const yMin = 28;
+    const yMax = height - 28;
+
+    const relaxHemisphere = (items: PlacedNode[], side: 'right' | 'left') => {
+      items.sort((a, b) => a.labelY - b.labelY);
+      for (let i = 1; i < items.length; i++) {
+        if (items[i].labelY < items[i - 1].labelY + minGap) {
+          items[i].labelY = items[i - 1].labelY + minGap;
+        }
+      }
+      if (items.length > 0 && items[items.length - 1].labelY > yMax) {
+        items[items.length - 1].labelY = yMax;
+        for (let i = items.length - 2; i >= 0; i--) {
+          if (items[i].labelY > items[i + 1].labelY - minGap) {
+            items[i].labelY = items[i + 1].labelY - minGap;
+          }
+        }
+      }
+      if (items.length > 0 && items[0].labelY < yMin) {
+        const shift = yMin - items[0].labelY;
+        for (const item of items) item.labelY += shift;
+      }
+
+      // Posiciona labelX estritamente fora da elipse de nós e com margem central de segurança
+      const outerRx = rx + 26;
+      const outerRy = ry + 34;
+      for (const item of items) {
+        const normY = Math.min(1, Math.abs(item.labelY - cy) / outerRy);
+        const ellipseOffset = Math.sqrt(Math.max(0, 1 - normY * normY)) * outerRx;
+        const safeOffset = Math.max(26, ellipseOffset);
+        item.labelX =
+          side === 'right'
+            ? Math.max(item.x + 18, cx + safeOffset)
+            : Math.min(item.x - 18, cx - safeOffset);
+      }
+    };
+
+    relaxHemisphere(
+      placed.filter((n) => n.side === 'right'),
+      'right'
+    );
+    relaxHemisphere(
+      placed.filter((n) => n.side === 'left'),
+      'left'
+    );
 
     return placed;
   }, []);
@@ -231,6 +278,8 @@ export function MetricRelationGraph() {
               const isSelected = node.metric.id === selectedMetric.id;
               const inAxis =
                 filterAxis === 'all' || node.metric.audit.axisId === filterAxis;
+              const leaderEndX =
+                node.side === 'right' ? node.labelX - 5 : node.labelX + 5;
               return (
                 <g
                   key={node.metric.id}
@@ -238,13 +287,22 @@ export function MetricRelationGraph() {
                   className="cursor-pointer"
                   opacity={isSelected || inAxis ? 1 : 0.28}
                 >
+                  <line
+                    x1={node.x}
+                    y1={node.y}
+                    x2={leaderEndX}
+                    y2={node.labelY}
+                    stroke={node.color}
+                    strokeWidth={isSelected ? 1.5 : 0.85}
+                    opacity={isSelected ? 0.8 : 0.35}
+                  />
                   <circle
                     cx={node.x}
                     cy={node.y}
-                    r={isSelected ? 15 : 10}
+                    r={isSelected ? 13 : 8.5}
                     fill={isSelected ? node.color : 'var(--color-paper-card)'}
                     stroke={node.color}
-                    strokeWidth={isSelected ? 3 : 2.1}
+                    strokeWidth={isSelected ? 3 : 2}
                   />
                   <text
                     x={node.labelX}

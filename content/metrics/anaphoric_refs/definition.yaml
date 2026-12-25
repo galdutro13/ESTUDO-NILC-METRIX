@@ -1,0 +1,286 @@
+id: anaphoric_refs
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - coesao-referencial
+  - anafora
+  - delaf
+  - pronomes
+  - janela-5-sentencas
+
+audit:
+  officialSlug: anaphoric_refs
+  officialNameEn: Ratio of Candidates to Anaphoric Reference (5 Previous Sentences)
+  officialNamePt: Candidatos a Referente Anafórico (5 Sentenças)
+  officialCategoryId: coesao-referencial
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/anaphoras.py
+    symbolName: AnaphoricReferences
+    lineRange: [267, 318]
+  paperCitation: Cunha (2015); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+    - delaf-morph-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Auditoria em `anaphoras.py:26-123, 267-318`: os pronomes anafóricos são detectados por uma lista fixa de **26 regexes** (sem usar POS tagger!), incluindo enclíticos como `^.*-los$`, `^.*-las$` e `^lhes$`; já os candidatos nas até 5 sentenças anteriores exigem tag de substantivo (`nlpnet`) **e** concordância exata de gênero/número no léxico DELAF (`ms, mp, fs, fp, as, ap`). Ponto crítico reconhecido na própria docstring (`anaphoras.py:290-294`): o código **não deduplica** substantivos repetidos entre sentenças, multiplicando artificialmente o número de candidatos!
+  codeHighlightPt: >-
+    Em `anaphoras.py:72-123`, `AnaphoricReferencesBase.find_candidates` acumula `candidates.extend(...)` ao longo das até 5 frases anteriores sem usar `set()`, fazendo palavras repetidas como `"alunos"`, `"trabalhos"` e `"relatórios"` entrarem várias vezes para o mesmo pronome `"eles"`.
+
+intuition:
+  oneLinerPt: >-
+    Estima a carga de ambiguidade referencial contando quantos substantivos compatíveis em gênero e número no DELAF competem como candidatos para cada pronome anafórico nas 5 sentenças anteriores — sem deduplicar referentes repetidos.
+  bodyMarkdownPt: |-
+    A métrica `anaphoric_refs` calcula o **número médio de possíveis antecedentes por pronome anafórico**, considerando até cinco sentenças anteriores àquela em que o pronome ocorre.
+
+    Uma **referência anafórica** ocorre quando uma expressão retoma uma informação apresentada anteriormente no texto. Por exemplo, em *“A professora conversou com a aluna. Ela estava preocupada.”*, o pronome *ela* pode retomar tanto *professora* quanto *aluna*, pois ambos os substantivos são femininos e singulares.
+
+    O NILC-Metrix identifica possíveis antecedentes com base na compatibilidade de gênero e número, utilizando o dicionário morfológico **DELAF**. Cada ocorrência de um substantivo compatível é contabilizada separadamente, mesmo quando se refere à mesma entidade.
+
+    Quanto maior o número de possíveis antecedentes, maior tende a ser a ambiguidade referencial. Entretanto, a métrica não considera o contexto semântico para determinar qual antecedente o pronome efetivamente retoma.
+  cognitiveMechanismPt: >-
+    Aproximação da interferência por similaridade na memória de trabalho durante a resolução anafórica: múltiplos antecedentes com os mesmos traços morfológicos (gênero e número) aumentam a competição para ligar o pronome ao referente correto.
+  interpretationBands:
+    - rangeLabel: "0,00"
+      meaningPt: "Nenhum pronome da lista a partir da 2ª sentença ou nenhum candidato compatível para os pronomes encontrados (ex.: `menino_colou`, `macacos_rapel`, `cartomante_enredo` e `pau_brasil_urbano` = 0,000)."
+      tone: low
+    - rangeLabel: "1,0 – 5,0"
+      meaningPt: "Competição referencial baixa a moderada na janela de 5 sentenças (ex.: `dialogo_travessao` = 1,00; `trump_guantanamo` = 4,00; `memorias_postumas_cap1` = 4,43; `nobel_circadiano` = 5,00)."
+      tone: mid
+    - rangeLabel: "> 5,0"
+      meaningPt: "Alta densidade de substantivos compatíveis (frequentemente amplificada por repetição sem deduplicação; ex.: `trump_saipov` = 7,00; `bone_uniforme` = 9,00; `alienista_enredo` = 9,75; `pau_brasil` = 12,00)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{anaphoric\\_refs}(T) = \\frac{1}{|P_{\\ge 2}|} \\sum_{i=2}^{|S|} \\sum_{p \\in P_i} \\sum_{j=\\max(1, i-5)}^{i-1} \\left| \\{ n \\in N_j^{\\text{DELAF}} : \\text{gn}(n) \\sim \\text{gn}(p) \\} \\right|"
+  variables:
+    - symbolLatex: "P_i"
+      namePt: "Pronomes anafóricos casados por regex em S_i"
+      descriptionPt: "Tokens da sentença $S_i$ ($i \\ge 2$) que casam com uma das 26 regexes de `AnaphoricReferencesBase.referents` (`ele/ela/eles/elas`, `nele/dela`, `-lo/-la/-no/-na`, `lhe/lhes`)."
+    - symbolLatex: "N_j^{\\text{DELAF}}"
+      namePt: "Substantivos de S_j presentes no DELAF"
+      descriptionPt: "Tokens etiquetados como substantivo pelo `nlpnet` cujo verbete no DELAF possui atributo morfológico `ms`, `mp`, `fs` ou `fp`."
+    - symbolLatex: "\\text{gn}(n) \\sim \\text{gn}(p)"
+      namePt: "Compatibilidade de gênero e número"
+      descriptionPt: "Igualdade exata para `ms/mp/fs/fp`; para `lhe` (`as`), aceita `ms` ou `fs`; para `lhes` (`ap`), aceita `mp` ou `fp` (`anaphoras.py:90-98`)."
+    - symbolLatex: "i - 5 \\dots i - 1"
+      namePt: "Janela retroativa de até 5 sentenças"
+      descriptionPt: "Na métrica irmã `adjacent_refs`, o mesmo código roda com `nsentences=1` (apenas a sentença imediatamente anterior)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Percorrer sentenças a partir de S_2"
+      detailPt: "Textos com apenas 1 sentença retornam `0,0` (`anaphoras.py:109-110`); pronomes em $S_1$ não possuem sentenças anteriores e não são avaliados."
+      highlightSelector: sentences
+    - stepNumber: 2
+      titlePt: "Detectar pronomes anafóricos pelas 26 regexes"
+      detailPt: "Testa cada token em minúsculas contra o dicionário `referents` (sem POS tagger) e obtém sua categoria `ms/mp/fs/fp/as/ap`."
+      highlightSelector: pronouns
+    - stepNumber: 3
+      titlePt: "Coletar substantivos compatíveis no DELAF em até 5 frases prévias"
+      detailPt: "Para cada sentença $j$ na janela, consulta `db_helper.get_delaf_noun(w)` e acumula todos os substantivos compatíveis — mantendo repetições."
+      highlightSelector: candidates
+    - stepNumber: 4
+      titlePt: "Dividir a soma total de candidatos pelo número de pronomes"
+      detailPt: "Retorna `ncandidates / npronouns` (ou `0,0` se nenhum pronome da lista ocorrer a partir de $S_2$)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Quantidade de possíveis antecedentes por pronome anafórico"
+  controlNotePt: >-
+    Os dois textos ilustram como a quantidade de substantivos compatíveis em gênero e número com os pronomes anafóricos influencia o valor da métrica.
+  samples:
+    - id: low
+      labelPt: "Texto A — Um possível antecedente por pronome (1,000)"
+      domainPt: "Relato científico controlado"
+      rawText: "A pesquisadora analisou o dado no laboratório. Ela validou o protocolo. Depois ela enviou o parecer."
+      deltaNotePt: |-
+        O NILC-Metrix identifica **dois pronomes anafóricos**, ambos representados por *ela*. Nas duas ocorrências, *pesquisadora* é o único substantivo feminino singular presente nas sentenças anteriores. Portanto, cada pronome possui apenas um possível antecedente.
+
+        **Cálculo:** (1 + 1) ÷ 2 = **1,000**
+      annotations:
+        sentences:
+          - index: 0
+            text: "A pesquisadora analisou o dado no laboratório."
+            tokens:
+              - { id: 1, text: "A", pos: "ART" }
+              - { id: 2, text: "pesquisadora", pos: "N", genderNumber: "fs", morphNote: "Substantivo fs (único referente feminino singular)" }
+              - { id: 3, text: "analisou", pos: "V" }
+              - { id: 4, text: "o", pos: "ART" }
+              - { id: 5, text: "dado", pos: "N", genderNumber: "ms" }
+              - { id: 6, text: "no", pos: "PREP+ART" }
+              - { id: 7, text: "laboratório", pos: "N", genderNumber: "ms" }
+          - index: 1
+            text: "Ela validou o protocolo."
+            tokens:
+              - { id: 8, text: "Ela", pos: "PROPESS", highlightTag: "anaphor", genderNumber: "fs", morphNote: "Regex ^ela$ (fs) → 1 candidato em S1 (pesquisadora)" }
+              - { id: 9, text: "validou", pos: "V" }
+              - { id: 10, text: "o", pos: "ART" }
+              - { id: 11, text: "protocolo", pos: "N", genderNumber: "ms" }
+          - index: 2
+            text: "Depois ela enviou o parecer."
+            tokens:
+              - { id: 12, text: "Depois", pos: "ADV" }
+              - { id: 13, text: "ela", pos: "PROPESS", highlightTag: "anaphor", genderNumber: "fs", morphNote: "Regex ^ela$ (fs) → 1 candidato em S1 (pesquisadora); 0 em S2" }
+              - { id: 14, text: "enviou", pos: "V" }
+              - { id: 15, text: "o", pos: "ART" }
+              - { id: 16, text: "parecer", pos: "N", genderNumber: "ms" }
+    - id: high
+      labelPt: "Texto B — Múltiplos possíveis antecedentes por pronome (5,667)"
+      domainPt: "Caso de teste oficial do NILC-Metrix"
+      rawText: "Os professores recomendaram aos alunos que fizessem seus trabalhos de conclusão de curso com muita dedicação. Eles também lhes recomendaram que não deixassem os relatórios finais para serem escritos na última hora. São recomendações importantes, porque todos os anos os alunos pedem prorrogação dos prazos de entrega dos trabalhos e acabam entregando relatórios escritos às pressas e cheios de erros de português. Eles têm dificuldade em se planejar com antecedência."
+      deltaNotePt: |-
+        O NILC-Metrix identifica **três pronomes anafóricos** com as seguintes quantidades de possíveis antecedentes:
+
+        • *Eles* (2ª sentença) — 3 candidatos.
+        • *lhes* (2ª sentença) — 3 candidatos.
+        • *Eles* (4ª sentença) — 11 candidatos.
+
+        As palavras *alunos*, *trabalhos* e *relatórios* aparecem duas vezes nas sentenças anteriores ao último pronome *Eles*. Como a métrica contabiliza cada ocorrência separadamente, essas repetições contribuem para o aumento da média.
+
+        **Cálculo:** (3 + 3 + 11) ÷ 3 ≈ **5,667**
+      annotations:
+        sentences:
+          - index: 0
+            text: "Os professores recomendaram aos alunos que fizessem seus trabalhos de conclusão de curso com muita dedicação."
+            tokens:
+              - { id: 1, text: "Os", pos: "ART" }
+              - { id: 2, text: "professores", pos: "N", genderNumber: "mp" }
+              - { id: 3, text: "recomendaram", pos: "V" }
+              - { id: 4, text: "aos", pos: "PREP+ART" }
+              - { id: 5, text: "alunos", pos: "N", genderNumber: "mp" }
+              - { id: 6, text: "que", pos: "KS" }
+              - { id: 7, text: "fizessem", pos: "V" }
+              - { id: 8, text: "seus", pos: "PROADJ" }
+              - { id: 9, text: "trabalhos", pos: "N", genderNumber: "mp" }
+              - { id: 10, text: "de", pos: "PREP" }
+              - { id: 11, text: "conclusão", pos: "N", genderNumber: "fs" }
+              - { id: 12, text: "de", pos: "PREP" }
+              - { id: 13, text: "curso", pos: "N", genderNumber: "ms" }
+              - { id: 14, text: "com", pos: "PREP" }
+              - { id: 15, text: "muita", pos: "PROADJ" }
+              - { id: 16, text: "dedicação", pos: "N", genderNumber: "fs" }
+          - index: 1
+            text: "Eles também lhes recomendaram que não deixassem os relatórios finais para serem escritos na última hora."
+            tokens:
+              - { id: 17, text: "Eles", pos: "PROPESS", highlightTag: "anaphor", genderNumber: "mp", morphNote: "Regex ^eles$ (mp) → 3 candidatos em S1" }
+              - { id: 18, text: "também", pos: "ADV" }
+              - { id: 19, text: "lhes", pos: "PROPESS", highlightTag: "anaphor", genderNumber: "ap", morphNote: "Regex ^lhes$ (ap: mp ou fp) → 3 candidatos em S1" }
+              - { id: 20, text: "recomendaram", pos: "V" }
+              - { id: 21, text: "que", pos: "KS" }
+              - { id: 22, text: "não", pos: "ADV" }
+              - { id: 23, text: "deixassem", pos: "V" }
+              - { id: 24, text: "os", pos: "ART" }
+              - { id: 25, text: "relatórios", pos: "N", genderNumber: "mp" }
+              - { id: 26, text: "finais", pos: "ADJ" }
+              - { id: 27, text: "para", pos: "PREP" }
+              - { id: 28, text: "serem", pos: "V" }
+              - { id: 29, text: "escritos", pos: "PCP" }
+              - { id: 30, text: "na", pos: "PREP+ART" }
+              - { id: 31, text: "última", pos: "ADJ" }
+              - { id: 32, text: "hora", pos: "N", genderNumber: "fs" }
+          - index: 2
+            text: "São recomendações importantes, porque todos os anos os alunos pedem prorrogação dos prazos de entrega dos trabalhos e acabam entregando relatórios escritos às pressas e cheios de erros de português."
+            tokens:
+              - { id: 33, text: "São", pos: "V" }
+              - { id: 34, text: "recomendações", pos: "N", genderNumber: "fp" }
+              - { id: 35, text: "importantes", pos: "ADJ" }
+              - { id: 36, text: "porque", pos: "KS" }
+              - { id: 37, text: "todos", pos: "N", genderNumber: "mp", morphNote: "Candidato mp na contagem documentada em anaphoras.py:303" }
+              - { id: 38, text: "os", pos: "ART" }
+              - { id: 39, text: "anos", pos: "N", genderNumber: "mp" }
+              - { id: 40, text: "os", pos: "ART" }
+              - { id: 41, text: "alunos", pos: "N", genderNumber: "mp", morphNote: "Repetido de S1 (contado duas vezes sem deduplicação!)" }
+              - { id: 42, text: "pedem", pos: "V" }
+              - { id: 43, text: "prorrogação", pos: "N", genderNumber: "fs" }
+              - { id: 44, text: "dos", pos: "PREP+ART" }
+              - { id: 45, text: "prazos", pos: "N", genderNumber: "mp" }
+              - { id: 46, text: "de", pos: "PREP" }
+              - { id: 47, text: "entrega", pos: "N", genderNumber: "fs" }
+              - { id: 48, text: "dos", pos: "PREP+ART" }
+              - { id: 49, text: "trabalhos", pos: "N", genderNumber: "mp", morphNote: "Repetido de S1 (contado duas vezes sem deduplicação!)" }
+              - { id: 50, text: "e", pos: "KC" }
+              - { id: 51, text: "acabam", pos: "V" }
+              - { id: 52, text: "entregando", pos: "V" }
+              - { id: 53, text: "relatórios", pos: "N", genderNumber: "mp", morphNote: "Repetido de S2 (contado duas vezes sem deduplicação!)" }
+              - { id: 54, text: "escritos", pos: "PCP" }
+              - { id: 55, text: "às", pos: "PREP+ART" }
+              - { id: 56, text: "pressas", pos: "N", genderNumber: "fp" }
+              - { id: 57, text: "e", pos: "KC" }
+              - { id: 58, text: "cheios", pos: "ADJ" }
+              - { id: 59, text: "de", pos: "PREP" }
+              - { id: 60, text: "erros", pos: "N", genderNumber: "mp" }
+              - { id: 61, text: "de", pos: "PREP" }
+              - { id: 62, text: "português", pos: "N", genderNumber: "ms" }
+          - index: 3
+            text: "Eles têm dificuldade em se planejar com antecedência."
+            tokens:
+              - { id: 63, text: "Eles", pos: "PROPESS", highlightTag: "anaphor", genderNumber: "mp", morphNote: "Regex ^eles$ (mp) → 11 candidatos acumulados em S1–S3 (8 únicos)!" }
+              - { id: 64, text: "têm", pos: "V" }
+              - { id: 65, text: "dificuldade", pos: "N", genderNumber: "fs" }
+              - { id: 66, text: "em", pos: "PREP" }
+              - { id: 67, text: "se", pos: "PROPESS" }
+              - { id: 68, text: "planejar", pos: "V" }
+              - { id: 69, text: "com", pos: "PREP" }
+              - { id: 70, text: "antecedência", pos: "N", genderNumber: "fs" }
+
+benchmarkIds:
+  - dialogo_travessao
+  - memorias_postumas_cap1
+  - nobel_circadiano
+  - alienista_enredo
+  - pau_brasil
+
+visualization:
+  primaryFamily: cohesion-arc-viewer
+  interactivePreset: anaphora-5sent-candidates
+  controls:
+    - id: windowSize
+      labelPt: "Janela retroativa (5 sentenças: anaphoric_refs vs. 1 sentença: adjacent_refs)"
+      kind: variant-switch
+      defaultValue: 5
+      pedagogicalPromptPt: "Compare quantos candidatos alcançam o pronome olhando até 5 frases atrás vs. apenas a frase imediatamente anterior."
+    - id: deduplicate
+      labelPt: "Eliminar candidatos repetidos (correção da crítica oficial)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto B, veja o escore cair de 5,667 (17/3) para 4,667 (14/3) quando 'alunos', 'trabalhos' e 'relatórios' deixam de ser contados em dobro!"
+  guidedExperimentPt: >-
+    No Texto B (o caso de teste oficial de `anaphoras.py`), ative **"Eliminar candidatos repetidos"** para ver como a ausência de deduplicação no código inflaciona o 2º *"Eles"* de `8` para `11` candidatos. Em seguida, alterne a janela de **5 sentenças (`anaphoric_refs`)** para **1 sentença (`adjacent_refs`)**.
+
+practicalImplications:
+  useCasesPt:
+    - "Detectar trechos com excesso de referentes concorrentes do mesmo gênero/número antes de pronomes de 3ª pessoa em revisão de Linguagem Simples."
+    - "Contrastar coesão por repetição explícita (`adj_arg_ovl`) contra carga de desambiguação pronominal (`anaphoric_refs`)."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Ausência de deduplicação pune textos que repetem o mesmo referente"
+      explanationMarkdownPt: >-
+        Se um texto menciona *"os alunos"* em três frases seguidas (o que na verdade **ajuda** a manter o foco!), `anaphoric_refs` conta `"alunos"` três vezes como se fossem três candidatos rivais diferentes — crítica registrada pelos próprios autores em `anaphoras.py:290-294`.
+    - kind: parser-limitation
+      titlePt: "Falsos positivos de regex sem POS e cegueira a nomes próprios fora do DELAF"
+      explanationMarkdownPt: >-
+        Os pronomes são casados apenas por 26 regexes (`^.*-o$`, `^.*-a$` podem casar com hifenizações não pronominais). Tanto `N` quanto `NPROP` podem ser candidatos. A consulta ao DELAF usa a forma em minúsculas e exige um registro com gênero e número compatíveis.
+    - kind: surface-illusion
+      titlePt: "Esparsidade zero (`0,0`) quando não há pronomes da lista"
+      explanationMarkdownPt: >-
+        Em 4 dos 12 *golden snapshots* oficiais (`menino_colou`, `macacos_rapel`, `cartomante_enredo`, `pau_brasil_urbano`), o valor é exatamente `0,0` por não ocorrer nenhum pronome das 26 regexes a partir da 2ª frase (inclusive porque o português usa muito sujeito oculto e pronomes demonstrativos *este/esse/aquele*, ausentes da lista!).
+  whenNotToUsePt: >-
+    Não tome `anaphoric_refs = 0` como prova de clareza referencial perfeita (o texto pode usar demonstrativos, sujeito oculto ou pronomes fora das 26 regexes) nem interprete valores altos em textos com frases longas sem antes descontar a extensão sentencial (`words_per_sentence`).
+
+relations:
+  - targetMetricId: adj_arg_ovl
+    type: contrasts-with
+    rationalePt: "Enquanto `adj_arg_ovl` mede continuidade por repetição literal de substantivos/pronomes, `anaphoric_refs` mede a competição de candidatos morfológicos no DELAF para pronomes anafóricos."
+  - targetMetricId: first_person_pronouns
+    type: complements
+    rationalePt: "Complementa o perfil pronominal: `first_person_pronouns` foca na 1ª pessoa (`eu/nós`), enquanto `anaphoric_refs` analisa retomadas de 3ª pessoa (`ele/ela/eles/elas/lhe/lhes`)."
+  - targetMetricId: words_per_sentence
+    type: shares-parser-risk
+    rationalePt: "Sentenças muito longas concentram mais substantivos na janela de 5 sentenças, elevando naturalmente o número de candidatos por pronome."

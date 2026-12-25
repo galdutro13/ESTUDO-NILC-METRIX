@@ -251,7 +251,9 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
                   <FormulaRenderer latex={v.symbolLatex} />
                 </div>
                 <div className="text-xs leading-relaxed">
-                  <div className="font-semibold text-ink">{v.namePt}</div>
+                  <div className="font-semibold text-ink">
+                    <RichInline text={v.namePt} />
+                  </div>
                   <RichProse text={v.descriptionPt} className="mt-0.5 text-xs" />
                 </div>
               </div>
@@ -269,7 +271,9 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
                 {step.stepNumber}
               </span>
               <div>
-                <div className="text-sm font-semibold text-ink">{step.titlePt}</div>
+                <div className="text-sm font-semibold text-ink">
+                  <RichInline text={step.titlePt} />
+                </div>
                 <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                   <RichInline text={step.detailPt} />
                 </p>
@@ -293,7 +297,7 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
 
         <div className="rounded-xl border border-rule bg-paper-muted/70 p-4 text-sm text-ink-body">
           <strong className="text-ink">
-            Tema controlado: {metric.contrastingExamples.themePt}.
+            Tema controlado: <RichInline text={metric.contrastingExamples.themePt} />.
           </strong>{' '}
           <RichInline text={metric.contrastingExamples.controlNotePt} />
         </div>
@@ -314,7 +318,7 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
                         idx === 0 ? 'text-teal-800 dark:text-teal-200' : 'text-rose-800 dark:text-rose-200'
                       }`}
                     >
-                      {sample.labelPt}
+                      <RichInline text={sample.labelPt} />
                     </div>
                     <div className="text-xs text-ink-muted">{sample.domainPt}</div>
                   </div>
@@ -337,7 +341,7 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
                 </blockquote>
 
                 <p className="text-xs leading-relaxed text-ink-muted">
-                  <RichInline text={sample.deltaNotePt} />
+                  <RichInline text={sample.deltaNotePt} className="whitespace-pre-line" />
                 </p>
               </div>
 
@@ -354,6 +358,13 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
             </div>
           ))}
         </div>
+
+        {metric.contrastingExamples.interpretationPt && (
+          <div className="rounded-xl border border-rule bg-paper-muted/70 p-4 text-sm text-ink-body">
+            <h3 className="mb-1 font-semibold text-ink">Interpretação</h3>
+            <RichProse text={metric.contrastingExamples.interpretationPt} />
+          </div>
+        )}
 
         {/* Benchmarks oficiais nos Golden Snapshots reais do NILC-Metrix */}
         {metric.officialBenchmarks.length > 0 ? (

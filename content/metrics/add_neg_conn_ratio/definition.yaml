@@ -1,0 +1,209 @@
+id: add_neg_conn_ratio
+status: published
+difficulty: intermediate
+scaleDirection: contextual
+tags:
+  - conectivos
+  - adversativos
+  - polaridade-negativa
+  - esparsidade
+  - ignore-pos
+
+audit:
+  officialSlug: add_neg_conn_ratio
+  officialNameEn: Ratio of Additive Negative Connectives
+  officialNamePt: Conectivos Aditivos Negativos (Adversativos)
+  officialCategoryId: conectivos
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/connectives.py
+    symbolName: AddNegConnectivesRatio
+    lineRange: [216, 265]
+  paperCitation: Louwerse (2001); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - connective-lexicon
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Auditoria em `connectives.py:257-264`: busca a sublista `additive_neg` da tabela `connectives` (conjunções adversativas/concessivas como *mas, porém, todavia, contudo, entretanto, antes, ainda*) com **`ignore_pos=True`**! Dois efeitos reais nos 12 *golden snapshots*: (1) **altíssima esparsidade** — `9` dos `12` goldens retornam exatamente **`0,0000`**; (2) no único texto com valor elevado (`dialogo_travessao` = `0,0769`, ou `2/26`), não há nenhum *"mas"* nem *"porém"* — os dois acertos vêm do advérbio temporal **`"Ainda"` / `"ainda"`** (*"Ainda não sei"*, *"ainda espera"*) capturado como falso positivo pela lista com `ignore_pos=True`!
+  codeHighlightPt: >-
+    Em `connectives.py:257-264`, `AddNegConnectivesRatio` chama `count_occurrences_for_all(sent, get_add_neg_conn(rp), ignore_pos=True)` e divide pelo total de palavras `len(rp.all_words(t))`, herdando falsos positivos de `"antes"` e `"ainda"` temporais.
+
+intuition:
+  oneLinerPt: >-
+    Isola a proporção de conectivos adversativos e de contraste (*mas, porém, contudo, todavia, entretanto*) dentro do total de palavras — revelando alta esparsidade em textos expositivos e falsos positivos de `ignore_pos=True` em *"antes"* e *"ainda"*.
+  bodyMarkdownPt: |-
+    A métrica `add_neg_conn_ratio` calcula a **proporção de conectivos aditivos negativos** em relação ao total de palavras do texto.
+
+    Os conectivos aditivos negativos estabelecem relações de **oposição, contraste ou quebra de expectativa** entre ideias. No português brasileiro, essa categoria inclui conjunções adversativas como *mas*, *porém*, *contudo*, *todavia* e *entretanto*.
+
+    Por exemplo, na sentença *“O aluno estudou muito, mas não passou na prova”*, o conectivo *mas* introduz uma informação que contraria a expectativa gerada pela primeira oração.
+
+    O NILC-Metrix identifica esses conectivos por meio de uma lista predefinida, sem considerar a função gramatical que desempenham no contexto. Por isso, palavras como *antes* e *ainda* também podem ser contabilizadas como conectivos aditivos negativos, mesmo quando expressam uma relação temporal, como em *“Cheguei antes do amanhecer”*.
+  cognitiveMechanismPt: >-
+    Sinaliza descontinuidade retórica e revisão de expectativas: instrui o leitor a inibir uma inferência anterior e integrar uma contraposição explícita no modelo situacional do texto.
+  interpretationBands:
+    - rangeLabel: "0,000"
+      meaningPt: "Ausência completa de conectivos da sublista `additive_neg` — caso de 9 dos 12 golden snapshots oficiais (textos expositivos/descritivos sem contraposição explícita)."
+      tone: low
+    - rangeLabel: "0,005 – 0,025"
+      meaningPt: "Presença típica em narrativas longas ou resumos com reviravoltas (ex.: `memorias_postumas_cap1` = 0,0088; `alienista_enredo` = 0,0179)."
+      tone: mid
+    - rangeLabel: "> 0,025"
+      meaningPt: "Alta densidade argumentativa adversativa — ou concentração de falsos positivos de `ignore_pos=True` em textos curtos (ex.: `dialogo_travessao` = 0,0769 via 2 ocorrências temporais de 'ainda'!)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{add\\_neg\\_conn\\_ratio}(T) = \\frac{1}{N} \\sum_{s \\in S} \\text{count}\\!\\left(s,\\; \\mathcal{C}_{\\text{add-neg}},\\; \\texttt{ignore\\_pos}=\\text{True}\\right)"
+  variables:
+    - symbolLatex: "\\mathcal{C}_{\\text{add-neg}}"
+      namePt: "Sublista `additive_neg` do PostgreSQL"
+      descriptionPt: "Conectivos aditivos negativos/adversativos (*mas, porém, todavia, contudo, entretanto, antes, ainda*, etc.) retornados por `get_add_neg_conn(rp)` (`connectives.py:57-61`)."
+    - symbolLatex: "\\texttt{ignore\\_pos}=\\text{True}"
+      namePt: "Casamento lexical insensível à etiqueta POS"
+      descriptionPt: "Conta qualquer ocorrência literal da palavra na lista, mesmo quando 'antes' ou 'ainda' funcionam como advérbios temporais."
+    - symbolLatex: "N"
+      namePt: "Total de palavras do texto"
+      descriptionPt: "Comprimento de `rp.all_words(t)` (`connectives.py:263`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Carregar a sublista `additive_neg` do banco de conectivos"
+      detailPt: "Filtra registros da tabela `connectives` com `additive_neg = True` e marca cada palavra com `'NO_POS'`."
+      highlightSelector: list
+    - stepNumber: 2
+      titlePt: "Varrer cada sentença com `ignore_pos=True`"
+      detailPt: "Aplica `count_occurrences_for_all(sent, connectives, ignore_pos=True)` contando formas literais sem verificar a função sintática."
+      highlightSelector: scan
+    - stepNumber: 3
+      titlePt: "Somar ocorrências e dividir pelo total de palavras N"
+      detailPt: "Retorna `sum(occurrences) / len(rp.all_words(t))` (ou `0` se o texto for vazio)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Conectivos aditivos negativos e o contexto de uso"
+  controlNotePt: >-
+    Os dois textos ilustram como a identificação de conectivos por meio de uma lista predefinida pode incluir palavras que, em determinado contexto, não expressam oposição ou contraste.
+  samples:
+    - id: low
+      labelPt: "Texto A — Uso temporal de *antes* (0,0588)"
+      domainPt: "Relato sequencial sem adversativas"
+      rawText: "Antes do amanhecer, a equipe revisou o mapa, conferiu os sensores e iniciou a coleta sem imprevistos."
+      deltaNotePt: |-
+        O texto possui **17 palavras** e não apresenta nenhuma relação de oposição ou contraste. Entretanto, a palavra *antes*, embora tenha sentido temporal nesse contexto, é contabilizada como conectivo aditivo negativo por constar na lista utilizada pelo NILC-Metrix.
+
+        **Cálculo:** 1 ÷ 17 ≈ **0,0588**
+      annotations:
+        sentences:
+          - index: 0
+            text: "Antes do amanhecer, a equipe revisou o mapa, conferiu os sensores e iniciou a coleta sem imprevistos."
+            tokens:
+              - { id: 1, text: "Antes", pos: "PREP", highlightTag: "conn-trap", morphNote: "Falso positivo: 'antes' está na lista additive_neg (connectives.py:227), mas aqui é temporal!" }
+              - { id: 2, text: "do", pos: "PREP+ART", highlightTag: "other" }
+              - { id: 3, text: "amanhecer", pos: "N", highlightTag: "other" }
+              - { id: 4, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 5, text: "equipe", pos: "N", highlightTag: "other" }
+              - { id: 6, text: "revisou", pos: "V", highlightTag: "other" }
+              - { id: 7, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 8, text: "mapa", pos: "N", highlightTag: "other" }
+              - { id: 9, text: "conferiu", pos: "V", highlightTag: "other" }
+              - { id: 10, text: "os", pos: "ART", highlightTag: "other" }
+              - { id: 11, text: "sensores", pos: "N", highlightTag: "other" }
+              - { id: 12, text: "e", pos: "KC (aditivo +)", highlightTag: "other" }
+              - { id: 13, text: "iniciou", pos: "V", highlightTag: "other" }
+              - { id: 14, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 15, text: "coleta", pos: "N", highlightTag: "other" }
+              - { id: 16, text: "sem", pos: "PREP", highlightTag: "other" }
+              - { id: 17, text: "imprevistos", pos: "N", highlightTag: "other" }
+    - id: high
+      labelPt: "Texto B — Uso de conjunções adversativas (0,2381)"
+      domainPt: "Análise argumentativa de projeto"
+      rawText: "O projeto avançou, mas faltou verba; porém, a equipe insistiu, contudo o prazo venceu; todavia, tentou de novo, entretanto sem sucesso."
+      deltaNotePt: |-
+        O texto possui **21 palavras**, das quais cinco são conectivos aditivos negativos: *mas*, *porém*, *contudo*, *todavia* e *entretanto*. Nesse contexto, todos estabelecem relações de oposição, contraste ou quebra de expectativa entre as ideias apresentadas.
+
+        **Cálculo:** 5 ÷ 21 ≈ **0,2381**
+      annotations:
+        sentences:
+          - index: 0
+            text: "O projeto avançou, mas faltou verba; porém, a equipe insistiu, contudo o prazo venceu; todavia, tentou de novo, entretanto sem sucesso."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", highlightTag: "other" }
+              - { id: 2, text: "projeto", pos: "N", highlightTag: "other" }
+              - { id: 3, text: "avançou", pos: "V", highlightTag: "other" }
+              - { id: 4, text: "mas", pos: "KC", highlightTag: "conn-add-neg", morphNote: "Conectivo adversativo genuíno (additive_neg)" }
+              - { id: 5, text: "faltou", pos: "V", highlightTag: "other" }
+              - { id: 6, text: "verba", pos: "N", highlightTag: "other" }
+              - { id: 7, text: "porém", pos: "KC", highlightTag: "conn-add-neg", morphNote: "Conectivo adversativo genuíno (additive_neg)" }
+              - { id: 8, text: "a", pos: "ART", highlightTag: "other" }
+              - { id: 9, text: "equipe", pos: "N", highlightTag: "other" }
+              - { id: 10, text: "insistiu", pos: "V", highlightTag: "other" }
+              - { id: 11, text: "contudo", pos: "KC", highlightTag: "conn-add-neg", morphNote: "Conectivo adversativo genuíno (additive_neg)" }
+              - { id: 12, text: "o", pos: "ART", highlightTag: "other" }
+              - { id: 13, text: "prazo", pos: "N", highlightTag: "other" }
+              - { id: 14, text: "venceu", pos: "V", highlightTag: "other" }
+              - { id: 15, text: "todavia", pos: "KC", highlightTag: "conn-add-neg", morphNote: "Conectivo adversativo genuíno (additive_neg)" }
+              - { id: 16, text: "tentou", pos: "V", highlightTag: "other" }
+              - { id: 17, text: "de", pos: "PREP", highlightTag: "other" }
+              - { id: 18, text: "novo", pos: "ADJ", highlightTag: "other" }
+              - { id: 19, text: "entretanto", pos: "KC", highlightTag: "conn-add-neg", morphNote: "Conectivo adversativo genuíno (additive_neg)" }
+              - { id: 20, text: "sem", pos: "PREP", highlightTag: "other" }
+              - { id: 21, text: "sucesso", pos: "N", highlightTag: "other" }
+
+benchmarkIds:
+  - menino_colou
+  - pau_brasil
+  - memorias_postumas_cap1
+  - alienista_enredo
+  - dialogo_travessao
+
+visualization:
+  primaryFamily: token-lens
+  interactivePreset: adversative-connectives-sparsity
+  controls:
+    - id: filterTemporal
+      labelPt: "Filtrar falsos positivos temporais (simulação contextual)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto A e em dialogo_travessao, ative o filtro para retirar os usos temporais de 'Antes' e 'Ainda'."
+    - id: dialogoTrap
+      labelPt: "Carregar caso real `dialogo_travessao` (2/26 = 0,077 via 'Ainda' temporal!)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Inspecione o único golden snapshot com alto add_neg_conn_ratio e descubra que ele não contém nenhum 'mas' ou 'porém'!"
+  guidedExperimentPt: >-
+    No Texto A, ative **"Filtrar falsos positivos temporais"** para retirar `"Antes"` (`0,0588 → 0,0000`). A simulação usa as anotações de contexto e conserva as cinco adversativas do Texto B. Alterar apenas `ignore_pos` para `False` no código original também descartaria as cinco, pois a lista usa `NO_POS` e as etiquetas do texto são `KC`. No caso real `dialogo_travessao`, observe o efeito das duas ocorrências de *ainda* (`2/26 = 0,0769`).
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar presença de contraposição argumentativa em redações dissertativas, editoriais e resenhas críticas (em contraste com `conn_ratio` agregado)."
+    - "Ilustrar o problema estatístico da **esparsidade zero-inflacionada** ao treinar modelos preditivos com subtipos específicos de conectivos."
+  pitfalls:
+    - kind: length-bias
+      titlePt: "Distribuição fortemente inflacionada de zeros em textos curtos"
+      explanationMarkdownPt: >-
+        Em `9` dos `12` *golden snapshots*, `add_neg_conn_ratio` vale `0,0000`. Uma ocorrência em um texto de $N$ palavras produz $1/N$. O resultado supera `0,05` quando há menos de 20 palavras e é exatamente `0,05` quando há 20.
+    - kind: parser-limitation
+      titlePt: "Falsos positivos de `ignore_pos=True` em `'antes'` e `'ainda'` temporais"
+      explanationMarkdownPt: >-
+        Em português, `"antes"` raramente é usado no sentido retificativo/adversativo (*"não ajudou, antes atrapalhou"*), mas é frequentíssimo como advérbio temporal; o mesmo ocorre com `"ainda"`, responsável direto pelo pico de `0,0769` em `dialogo_travessao`!
+    - kind: surface-illusion
+      titlePt: "Equivalência de peso entre 'mas' coloquial e 'todavia/conquanto' eruditos"
+      explanationMarkdownPt: >-
+        A métrica trata *"mas"* (presente na fala infantil) e *"todavia / entretanto / contudo"* (típicos de registros formais) com exatamente o mesmo peso `1`.
+  whenNotToUsePt: >-
+    Evite usar `add_neg_conn_ratio` isoladamente em textos curtos ou narrativos (onde a maioria das observações será zero) sem checar falsos positivos de `"antes"` e `"ainda"`.
+
+relations:
+  - targetMetricId: conn_ratio
+    type: complements
+    rationalePt: "Desagrega a soma indiferenciada de `conn_ratio` isolando especificamente os conectivos de polaridade aditiva negativa (adversativos)."
+  - targetMetricId: tmp_pos_conn_ratio
+    type: contrasts-with
+    rationalePt: "Ambas rodam com `ignore_pos=True` e sofrem de falsos positivos cruzados entre eixos: `'assim'` conclusivo infla `tmp_pos_conn_ratio`, enquanto `'antes'`/`'ainda'` temporais inflam `add_neg_conn_ratio`!"
+  - targetMetricId: logic_operators
+    type: contrasts-with
+    rationalePt: "Contrasta busca sem POS (`ignore_pos=True`) contra filtragem estrita (`ignore_pos=False`) dentro da mesma Categoria #07 (Conectivos)."

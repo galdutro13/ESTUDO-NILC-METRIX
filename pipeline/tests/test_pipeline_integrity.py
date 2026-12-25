@@ -23,9 +23,9 @@ class TestPipelineIntegrity(unittest.TestCase):
         total_from_cats = sum(c["officialMetricCount"] for c in self.catalog["categories"])
         self.assertEqual(total_from_cats, 200)
 
-    def test_onda2_has_26_metrics_covering_14_categories_5_axes_and_6_families(self) -> None:
+    def test_onda3_has_34_metrics_covering_14_categories_5_axes_and_6_families(self) -> None:
         metrics = self.catalog["metrics"]
-        self.assertEqual(len(metrics), 26)
+        self.assertEqual(len(metrics), 34)
         families = {m["visualization"]["primaryFamily"] for m in metrics}
         self.assertEqual(
             families,
@@ -38,7 +38,7 @@ class TestPipelineIntegrity(unittest.TestCase):
                 "lexicon-profile-bar",
             },
         )
-        # Cada família visual deve atender >= 2 métricas na Onda 2
+        # Cada família visual deve atender >= 2 métricas na Onda 3
         for fam in families:
             count = sum(1 for m in metrics if m["visualization"]["primaryFamily"] == fam)
             self.assertGreaterEqual(count, 2, f"Família visual '{fam}' precisa ter >= 2 métricas")
@@ -56,6 +56,18 @@ class TestPipelineIntegrity(unittest.TestCase):
                 1,
                 f"Categoria oficial '{cat['officialNamePt']}' precisa ter ao menos 1 métrica publicada",
             )
+
+        # Categoria #14 (Índices de Leiturabilidade) fecha 5/5 (100%) na Onda 3
+        readability_cat = next(
+            c for c in self.catalog["categories"] if c["id"] == "indices-leiturabilidade"
+        )
+        self.assertEqual(len(readability_cat["publishedMetricIds"]), 5)
+        self.assertEqual(readability_cat["officialMetricCount"], 5)
+
+        # 6 trilhas guiadas cobrindo integralmente 34/34 métricas
+        self.assertEqual(len(self.catalog["tracks"]), 6)
+        tracked_ids = {mid for t in self.catalog["tracks"] for mid in t["metricIds"]}
+        self.assertEqual(len(tracked_ids), 34)
 
     def test_all_source_refs_verified_when_vendor_present(self) -> None:
         for entry in self.audit["entries"]:

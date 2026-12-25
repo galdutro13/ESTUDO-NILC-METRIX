@@ -1,0 +1,217 @@
+id: hypernyms_verbs
+status: published
+difficulty: intermediate
+scaleDirection: higher-more-complex
+tags:
+  - informacoes-semanticas
+  - wordnet-br
+  - hiperonimos
+  - verbos
+  - ontologia
+
+audit:
+  officialSlug: hypernyms_verbs
+  officialNameEn: Mean Number of WordNet.Br Hypernyms per Verb
+  officialNamePt: Hiperônimos por Verbo (WordNet.Br)
+  officialCategoryId: informacoes-semanticas
+  axisId: lexicon-diversity
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/hypernyms.py
+    symbolName: HypernymsVerbs
+    lineRange: [23, 75]
+  paperCitation: Dias-da-Silva (2006); Scarton & Aluísio (2010); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - pos-tagger
+    - delaf-morph-lexicon
+    - wordnet-br
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Em `hypernyms.py:66-74`, o filtro `is_verb(token) or is_participle(token)` aceita `V` e `PCP`. O modelo `tools/nlpnet` distribuído com o NILC-Metrix não emite `VAUX`. Auxiliares etiquetados como `V` passam pelo filtro. As formas sem lema em `delaf_verbs` e os lemas ausentes de `hypernyms_verbs` ficam fora da média. Registros com `hyper_levels = 0` entram no denominador.
+  codeHighlightPt: >-
+    Em `hypernyms.py:66-74`, `HypernymsVerbs` seleciona verbos e particípios, lematiza via `get_delaf_verb(verb)` e calcula `sum(hyper_levels) / len(hyper_levels)` sobre os registros encontrados, inclusive os de valor `0`.
+
+intuition:
+  oneLinerPt: >-
+    Mede a especificidade taxonômica média dos verbos e particípios do texto na ontologia **WordNet.Br** — contrastando profundidade hierárquica com a polissemia do TeP 2.0 (`content_words_ambiguity`), mas sofrendo com limitações de etiquetagem e cobertura da rede.
+  bodyMarkdownPt: |-
+    A métrica `hypernyms_verbs` calcula o **número médio de níveis de hiperônimos dos verbos e particípios** do texto, utilizando a base lexical **WordNet.Br**. Seu objetivo é estimar o grau de especificidade semântica do vocabulário verbal.
+
+    Um **hiperônimo** é uma palavra cujo significado é mais abrangente que o de outra. Por exemplo, *falar* é hiperônimo de *sussurrar*, pois sussurrar é uma maneira específica de falar. Quanto mais níveis de hiperônimos um verbo possui, mais específica tende a ser a ação que ele representa.
+
+    Na base utilizada pelo NILC-Metrix, *fazer* possui 0 níveis de hiperônimos, *sussurrar* possui 2 e *esculpir* possui 3. Assim, um texto com uma ocorrência de cada um desses verbos apresenta uma média de **1,67 níveis de hiperônimos por verbo**.
+
+    Verbos ausentes da base são desconsiderados no cálculo, enquanto aqueles registrados com zero hiperônimos participam da média.
+  cognitiveMechanismPt: >-
+    Captura a granularidade semântica da ação expressa pelo predicado: verbos superordenados ativam esquemas genéricos de alta frequência, ao passo que verbos subordinados codificam maneira, instrumento ou contexto especializado.
+  interpretationBands:
+    - rangeLabel: "0,00 – 0,35"
+      meaningPt: "Média baixa de níveis entre os verbos cobertos, inclusive os com zero níveis (ex.: `menino_colou` = 0,000 e `pau_brasil` = 0,222)."
+      tone: low
+    - rangeLabel: "0,35 – 0,70"
+      meaningPt: "Faixa típica de prosa jornalística e narrativa nos goldens oficiais (ex.: `alienista_enredo` = 0,356, `macacos_rapel` = 0,444; `memorias_postumas_cap1` = 0,548; `cartomante_enredo` = 0,674; `bone_uniforme` = 0,700)."
+      tone: mid
+    - rangeLabel: "> 0,70"
+      meaningPt: "Maior profundidade média entre os verbos cobertos (ex.: `nobel_circadiano` = 0,750 e `dialogo_travessao` = 0,857)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "\\text{hypernyms\\_verbs}(T) = \\frac{1}{|V_{\\text{WN}}|} \\sum_{v \\in V_{\\text{WN}}} d_{\\text{WN}}(\\text{lemma}(v))"
+  variables:
+    - symbolLatex: "V_{\\text{WN}}"
+      namePt: "Verbos e particípios encontrados na WordNet.Br"
+      descriptionPt: "Tokens etiquetados como verbo ou particípio (`is_verb` ou `is_participle`) cujo lema DELAF existe na tabela `hypernyms_verbs` (exclui apenas `None`/OOV)."
+    - symbolLatex: "d_{\\text{WN}}(\\text{lemma}(v))"
+      namePt: "Níveis de hiperônimos (`hyper_levels`)"
+      descriptionPt: "Inteiro $\\ge 0$ armazenado na base do NILC-Metrix para o lema verbal; verbos registrados sem hiperônimo acima entram com `0`."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Selecionar verbos e particípios pelo POS tagger"
+      detailPt: "Seleciona `V` e `PCP` por meio de `is_verb(token)` ou `is_participle(token)`. O filtro rejeitaria `VAUX`, mas aceita auxiliares etiquetados como `V`."
+      highlightSelector: verbs
+    - stepNumber: 2
+      titlePt: "Lematizar cada forma no banco DELAF de verbos"
+      detailPt: "Consulta `db_helper.get_delaf_verb(verb)` e descarta formas que não retornam lema (`verb is None`)."
+      highlightSelector: lemmas
+    - stepNumber: 3
+      titlePt: "Consultar `hyper_levels` na WordNet.Br"
+      detailPt: "Busca cada lema em `db_helper.get_hypernyms(lemma)`; omite resultados `None`, mas conserva explicitamente `hyper_levels == 0`."
+      highlightSelector: wordnet
+    - stepNumber: 4
+      titlePt: "Calcular a média aritmética sobre os verbos cobertos"
+      detailPt: "Divide a soma de `hyper_levels` por `len(hyper_levels)` (`0` se a lista estiver vazia)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "Verbos com diferentes níveis de especificidade semântica"
+  controlNotePt: >-
+    Os dois textos ilustram como a quantidade de níveis de hiperônimos dos verbos influencia o valor da métrica e como o NILC-Metrix trata as palavras ausentes de sua base lexical.
+  samples:
+    - id: low
+      labelPt: "Texto A — Baixa especificidade semântica (0,000)"
+      domainPt: "Descrição de baixa especificidade verbal"
+      rawText: "O técnico está acordado, tem um plano e vai logar no painel enquanto faz o registro."
+      deltaNotePt: |-
+        O NILC-Metrix identifica cinco verbos e um particípio. As formas *está*, *acordado*, *tem*, *vai* e *faz* correspondem a lemas com **zero níveis de hiperônimos**. O verbo *logar* é desconsiderado no cálculo por não possuir registro no DELAF.
+
+        **Cálculo:** (0 + 0 + 0 + 0 + 0) ÷ 5 = **0,000**
+      annotations:
+        sentences:
+          - index: 0
+            text: "O técnico está acordado, tem um plano e vai logar no painel enquanto faz o registro."
+            tokens:
+              - { id: 1, text: "O", pos: "ART", isContentWord: false }
+              - { id: 2, text: "técnico", pos: "N", isContentWord: true }
+              - { id: 3, text: "está", lemma: "estar", pos: "V", isContentWord: true, lexiconScore: 0, highlightTag: "verb-lex", morphNote: "Em ‘está acordado’, estar recebe V e entra com 0 níveis." }
+              - { id: 4, text: "acordado", lemma: "acordar", pos: "PCP", isContentWord: true, lexiconScore: 0, highlightTag: "verb-lex", morphNote: "Particípio incluído pelo código (caso oficial hypernyms.py:55: acordar = 0)" }
+              - { id: 5, text: "tem", lemma: "ter", pos: "V", isContentWord: true, lexiconScore: 0, highlightTag: "verb-lex", morphNote: "Em ‘tem um plano’, ter é o verbo principal e entra na média com 0 níveis." }
+              - { id: 6, text: "um", pos: "ART", isContentWord: false }
+              - { id: 7, text: "plano", pos: "N", isContentWord: true }
+              - { id: 8, text: "e", pos: "KC", isContentWord: false }
+              - { id: 9, text: "vai", lemma: "ir", pos: "V", isContentWord: true, lexiconScore: 0, highlightTag: "verb-aux", morphNote: "Auxiliar de futuro etiquetado como V e incluído no cálculo oficial." }
+              - { id: 10, text: "logar", pos: "V", isContentWord: true, lexiconScore: null, highlightTag: "verb-oov", morphNote: "Forma ausente de delaf_verbs, omitida antes da consulta de hiperônimos." }
+              - { id: 11, text: "no", pos: "PREP+ART", isContentWord: false }
+              - { id: 12, text: "painel", pos: "N", isContentWord: true }
+              - { id: 13, text: "enquanto", pos: "KS", isContentWord: false }
+              - { id: 14, text: "faz", lemma: "fazer", pos: "V", isContentWord: true, lexiconScore: 0, highlightTag: "verb-lex", morphNote: "O registro de fazer tem 0 níveis e entra no denominador." }
+              - { id: 15, text: "o", pos: "ART", isContentWord: false }
+              - { id: 16, text: "registro", pos: "N", isContentWord: true }
+    - id: high
+      labelPt: "Texto B — Maior especificidade semântica (1,833)"
+      domainPt: "Narrativa de alta especificidade verbal"
+      rawText: "A médica sussurrou o alerta, diagnosticou a fratura e esculpiu a tala. O cavaleiro que estava sonhando galopou pela trilha."
+      deltaNotePt: |-
+        O NILC-Metrix identifica seis verbos com os seguintes níveis de hiperônimos:
+
+        • *sussurrar* — 2 níveis.
+        • *diagnosticar* — 1 nível.
+        • *esculpir* — 3 níveis.
+        • *estar* — 0 níveis.
+        • *sonhar* — 3 níveis.
+        • *galopar* — 2 níveis.
+
+        O verbo auxiliar *estava*, embora possua zero níveis de hiperônimos, participa do cálculo da média.
+
+        **Cálculo:** (2 + 1 + 3 + 0 + 3 + 2) ÷ 6 ≈ **1,833**
+      annotations:
+        sentences:
+          - index: 0
+            text: "A médica sussurrou o alerta, diagnosticou a fratura e esculpiu a tala."
+            tokens:
+              - { id: 1, text: "A", pos: "ART", isContentWord: false }
+              - { id: 2, text: "médica", pos: "N", isContentWord: true }
+              - { id: 3, text: "sussurrou", lemma: "sussurrar", pos: "V", isContentWord: true, lexiconScore: 2, highlightTag: "verb-lex" }
+              - { id: 4, text: "o", pos: "ART", isContentWord: false }
+              - { id: 5, text: "alerta", pos: "N", isContentWord: true }
+              - { id: 6, text: "diagnosticou", lemma: "diagnosticar", pos: "V", isContentWord: true, lexiconScore: 1, highlightTag: "verb-lex" }
+              - { id: 7, text: "a", pos: "ART", isContentWord: false }
+              - { id: 8, text: "fratura", pos: "N", isContentWord: true }
+              - { id: 9, text: "e", pos: "KC", isContentWord: false }
+              - { id: 10, text: "esculpiu", lemma: "esculpir", pos: "V", isContentWord: true, lexiconScore: 3, highlightTag: "verb-lex" }
+              - { id: 11, text: "a", pos: "ART", isContentWord: false }
+              - { id: 12, text: "tala", pos: "N", isContentWord: true }
+          - index: 1
+            text: "O cavaleiro que estava sonhando galopou pela trilha."
+            tokens:
+              - { id: 13, text: "O", pos: "ART", isContentWord: false }
+              - { id: 14, text: "cavaleiro", pos: "N", isContentWord: true }
+              - { id: 15, text: "que", pos: "PRO-KS-REL", isContentWord: false }
+              - { id: 16, text: "estava", lemma: "estar", pos: "V", isContentWord: true, lexiconScore: 0, highlightTag: "verb-aux", morphNote: "Auxiliar de gerúndio etiquetado como V e incluído no cálculo oficial." }
+              - { id: 17, text: "sonhando", lemma: "sonhar", pos: "V", isContentWord: true, lexiconScore: 3, highlightTag: "verb-lex" }
+              - { id: 18, text: "galopou", lemma: "galopar", pos: "V", isContentWord: true, lexiconScore: 2, highlightTag: "verb-lex" }
+              - { id: 19, text: "pela", pos: "PREP+ART", isContentWord: false }
+              - { id: 20, text: "trilha", pos: "N", isContentWord: true }
+
+benchmarkIds:
+  - menino_colou
+  - pau_brasil
+  - alienista_enredo
+  - nobel_circadiano
+  - dialogo_travessao
+
+visualization:
+  primaryFamily: lexicon-profile-bar
+  interactivePreset: wordnet-verb-hypernyms
+  controls:
+    - id: excludeAuxiliaries
+      labelPt: "Excluir auxiliares das locuções verbais (simulação)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "No Texto B, observe o efeito de excluir o auxiliar com zero níveis no denominador."
+  guidedExperimentPt: >-
+    Clique em um verbo para consultar seu lema e a profundidade registrada na base do NILC-Metrix. No Texto B, marque **"Excluir auxiliares das locuções verbais"** e compare a média oficial de `1,833` com a simulada de `2,200`.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliar especificidade lexical de ações e predicados em narrativas, resumos científicos e estudos de simplificação verbal."
+    - "Contrastar precisão semântica hierárquica (`hypernyms_verbs`) contra amplitude polissêmica (`content_words_ambiguity`) na Categoria #12."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "A etiqueta determina se a forma verbal entra na média"
+      explanationMarkdownPt: >-
+        O filtro usa a etiqueta atribuída no texto. Tanto *tem* em *tem um plano* (verbo principal) quanto *vai* em *vai logar* (auxiliar) recebem `V`. Em *Ele sonha muito quando está acordado*, a documentação de `hypernyms.py` conta apenas *sonha* e *acordado* (`3/2 = 1,500`). Com o modelo distribuído, *está* também recebe `V` e entra com zero níveis (`3/3 = 1,000`).
+    - kind: oov-coverage
+      titlePt: "Esparsidade das relações de hiperonímia verbal na WordNet.Br"
+      explanationMarkdownPt: >-
+        A WordNet.Br possui muito menos links taxonômicos entre verbos do que a WordNet inglesa de Princeton. Por isso, nos 12 *golden snapshots* oficiais, até textos complexos como `pau_brasil` (`0,222`) e `alienista_enredo` (`0,356`) exibem médias abaixo de `1,0`, e `menino_colou` fica em `0,000`.
+    - kind: parser-limitation
+      titlePt: "Ausência de desambiguação de sentido (WSD) e uso do primeiro registro no SQL"
+      explanationMarkdownPt: >-
+        Em `database.py:210`, `get_hypernyms(verb)` retorna `filter_by(word=verb).first()` — pegando sempre uma única entrada estática sem considerar qual acepção do verbo está ativa no contexto.
+  whenNotToUsePt: >-
+    Não utilize `hypernyms_verbs` isoladamente em textos curtos (menos de 10 verbos) ou em domínios técnicos com muitos neologismos verbais ausentes da WordNet.Br; combine sempre com `cw_freq_brwac` e `content_words_ambiguity`.
+
+relations:
+  - targetMetricId: content_words_ambiguity
+    type: contrasts-with
+    rationalePt: "Ambas vivem na Categoria #12 (Informações Semânticas): `content_words_ambiguity` conta sentidos no TeP 2.0 (polissemia), enquanto `hypernyms_verbs` mede profundidade taxonômica verbal na WordNet.Br."
+  - targetMetricId: content_density
+    type: shares-parser-risk
+    rationalePt: "Ambas dependem da etiquetagem morfossintática. Um auxiliar etiquetado como `V` passa tanto pelo filtro de palavras de conteúdo quanto pelo de `hypernyms_verbs`."
+  - targetMetricId: verbal_time_moods_diversity
+    type: complements
+    rationalePt: "Enquanto `verbal_time_moods_diversity` mede variedade morfológica de tempos/modos verbais, `hypernyms_verbs` mede especificidade semântica dos lemas verbais."

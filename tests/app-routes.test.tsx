@@ -87,13 +87,21 @@ describe('Integração das rotas principais do Atlas NILC-Metrix', () => {
     r2.unmount();
   });
 
-  it('renderiza pares dialéticos da Onda 2 (yngve vs frazier e filtro por eixo no mapa de 26 nós)', () => {
+  it('renderiza pares dialéticos da Onda 2 e Onda 3 e mapa de 34 nós com filtro por eixo', () => {
     const r1 = renderAt('/comparar?a=yngve&b=frazier');
     expect(screen.getByText(/Correlação \(Pearson r, n=12\)/i)).toBeInTheDocument();
     r1.unmount();
 
-    const r2 = renderAt('/mapa');
-    expect(screen.getByText(/Todos os 5 eixos \(26\)/i)).toBeInTheDocument();
+    const r2 = renderAt('/comparar?a=lsa_adj_mean&b=cross_entropy');
+    expect(screen.getByText(/Correlação \(Pearson r, n=12\)/i)).toBeInTheDocument();
     r2.unmount();
+
+    const r3 = renderAt('/comparar?a=flesch&b=gunning_fox');
+    expect(screen.getByText(/Correlação \(Pearson r, n=12\)/i)).toBeInTheDocument();
+    r3.unmount();
+
+    const r4 = renderAt('/mapa');
+    expect(screen.getByText(/Todos os 5 eixos \(34\)/i)).toBeInTheDocument();
+    r4.unmount();
   });
 });

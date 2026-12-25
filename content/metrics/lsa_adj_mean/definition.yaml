@@ -190,6 +190,9 @@ relations:
   - targetMetricId: lsa_givenness_mean
     type: complements
     rationalePt: "Enquanto `lsa_adj_mean` compara apenas frases vizinhas $(S_{i-1}, S_i)$, `lsa_givenness_mean` mede a ancoragem de $S_i$ frente ao texto acumulado $S_1 \\dots S_{i-1}$."
+  - targetMetricId: cross_entropy
+    type: contrasts-with
+    rationalePt: "Enquanto o LSA é um modelo *bag-of-words* invariante à ordem das palavras, `cross_entropy` (KenLM 3-gram) mede previsibilidade sequencial local."
   - targetMetricId: adj_arg_ovl
     type: contrasts-with
     rationalePt: "LSA detecta elos entre sinônimos e campos semânticos ('galáxias' ↔ 'nebulosas') que escapam completamente à sobreposição lexical literal de `adj_arg_ovl`."

@@ -7,6 +7,7 @@ import {
   computeBrwacZipfMean,
   computeMinBrwacZipf,
   computeTepAmbiguity,
+  computeVerbHypernyms,
 } from '../../engine/lexicalResources';
 import { formatPtNumber, formatPtPercent } from '../../engine/formatters';
 
@@ -708,6 +709,219 @@ function MinBrwacBottleneckExplorer({ metric }: { metric: MetricRecord }) {
   );
 }
 
+function WordnetHypernymsExplorer({ metric }: { metric: MetricRecord }) {
+  const [sampleIdx, setSampleIdx] = useState<0 | 1>(1);
+  const [excludeAuxiliaries, setExcludeAuxiliaries] = useState(false);
+  const [selectedVerbId, setSelectedVerbId] = useState<number | null>(null);
+
+  const activeSample = metric.contrastingExamples.samples[sampleIdx];
+  const activeTokens = useMemo(
+    () => activeSample.annotations.sentences.flatMap((s) => s.tokens),
+    [activeSample]
+  );
+
+  const official = useMemo(
+    () => computeVerbHypernyms(activeTokens),
+    [activeTokens]
+  );
+  const current = useMemo(
+    () => computeVerbHypernyms(activeTokens, { excludeAuxiliaries }),
+    [activeTokens, excludeAuxiliaries]
+  );
+
+  const verbTokens = useMemo(
+    () => activeTokens.filter((t) => t.pos === 'V' || t.pos === 'PCP'),
+    [activeTokens]
+  );
+
+  const selectedVerb =
+    verbTokens.find((t) => t.id === selectedVerbId) ??
+    verbTokens.find((t) => (t.lexiconScore ?? 0) > 0) ??
+    verbTokens[0] ??
+    null;
+
+  const depthStyle = (depth: number) => {
+    if (depth >= 4) return SCALE_COLORS.teal;
+    if (depth >= 2) return SCALE_COLORS.green;
+    if (depth >= 1) return SCALE_COLORS.blue;
+    return SCALE_COLORS.amber;
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+        <div className="flex flex-wrap gap-2">
+          {([0, 1] as const).map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setSampleIdx(idx);
+                setSelectedVerbId(null);
+              }}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                sampleIdx === idx
+                  ? 'bg-ink text-on-ink'
+                  : 'bg-paper-muted text-ink-body hover:bg-paper-hover'
+              }`}
+            >
+              {idx === 0
+                ? 'Texto A (Zero níveis · 0,000)'
+                : 'Texto B (Verbos específicos · 1,833)'}
+            </button>
+          ))}
+        </div>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-teal-300 dark:border-teal-700 bg-teal-50/70 dark:bg-teal-950/55 px-3 py-1.5 text-xs font-medium text-teal-950 dark:text-teal-100 sm:text-sm">
+          <input
+            type="checkbox"
+            checked={excludeAuxiliaries}
+            onChange={(e) => setExcludeAuxiliaries(e.target.checked)}
+            className="h-4 w-4 accent-teal-700 dark:accent-atlas-teal"
+          />
+          <span>Excluir auxiliares das locuções verbais (simulação)</span>
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-ink/15 bg-panel p-3.5 text-white">
+          <div className="text-[11px] uppercase tracking-wide text-stone-300">
+            hypernyms_verbs {excludeAuxiliaries ? '(simulação sem auxiliares)' : '(oficial)'}
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold">
+            {formatPtNumber(current.mean, 3)} níveis
+          </div>
+          {excludeAuxiliaries && official.auxiliaryVerbs > 0 && (
+            <div className="text-[11px] text-teal-300">
+              Oficial (com auxiliares): {formatPtNumber(official.mean, 3)}
+            </div>
+          )}
+        </div>
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            Verbos / particípios cobertos na WordNet.Br
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold text-ink">
+            {current.coveredVerbs}{' '}
+            <span className="text-xs font-normal text-rose-700 dark:text-rose-300">
+              ({current.oovVerbs} OOV omitido{current.oovVerbs === 1 ? '' : 's'})
+            </span>
+          </div>
+        </div>
+        <div className="rounded-xl border border-rule bg-paper p-3.5">
+          <div className="text-[11px] uppercase tracking-wide text-ink-muted">
+            Auxiliares com 0 hiperônimos
+          </div>
+          <div className="mt-1 font-code text-2xl font-bold text-atlas-amber">
+            {official.auxiliaryVerbs}
+          </div>
+          <div className="text-[11px] text-ink-muted">
+            {excludeAuxiliaries ? 'Excluídos na simulação' : 'Incluídos no cálculo oficial'}
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-rule bg-paper-card p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span className="font-semibold text-ink">
+            Clique em um verbo para consultar o lema e os níveis de hiperônimos
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <span className="rounded bg-amber-soft px-1.5 py-0.5 text-amber-label">0 níveis</span>
+            <span className="rounded bg-blue-soft px-1.5 py-0.5 text-blue-label">1</span>
+            <span className="rounded bg-green-soft px-1.5 py-0.5 text-green-label">2–3</span>
+            <span className="rounded bg-teal-soft px-1.5 py-0.5 text-teal-label">4+ (específico)</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {activeTokens.map((tok) => {
+            const isVerb = tok.pos === 'V' || tok.pos === 'PCP';
+            if (!isVerb) {
+              return (
+                <span key={tok.id} className="px-1 py-1 text-sm text-ink-subtle">
+                  {tok.text}
+                </span>
+              );
+            }
+            const isAux = tok.highlightTag === 'verb-aux';
+            const isOov = tok.lexiconScore === null || tok.lexiconScore === undefined;
+            const isExcluded = excludeAuxiliaries && isAux;
+            const isSelected = selectedVerb?.id === tok.id;
+
+            if (isOov) {
+              return (
+                <button
+                  key={tok.id}
+                  type="button"
+                  onClick={() => setSelectedVerbId(tok.id)}
+                  className={`inline-flex flex-col items-center rounded-lg border border-dashed border-rose-500 bg-rose-50 dark:bg-rose-950/55 px-2.5 py-1 text-sm font-semibold text-rose-950 dark:text-rose-100 ${
+                    isSelected ? 'ring-2 ring-ink' : ''
+                  }`}
+                >
+                  <span>{tok.text}</span>
+                  <span className="font-code text-[10px]">OOV (omitido)</span>
+                </button>
+              );
+            }
+
+            const style = depthStyle(tok.lexiconScore!);
+            return (
+              <button
+                key={tok.id}
+                type="button"
+                onClick={() => setSelectedVerbId(tok.id)}
+                style={
+                  isExcluded
+                    ? undefined
+                    : {
+                        backgroundColor: style.bg,
+                        borderColor: style.border,
+                        color: style.text,
+                      }
+                }
+                className={`inline-flex flex-col items-center rounded-lg border px-2.5 py-1 text-sm font-medium transition-all ${
+                  isExcluded
+                    ? 'border-dashed border-stone-300 dark:border-rule bg-stone-50 dark:bg-paper text-stone-400 dark:text-ink-muted line-through'
+                    : ''
+                } ${isSelected ? 'ring-2 ring-ink' : ''}`}
+              >
+                <span>{tok.text}</span>
+                <span className="font-code text-[10px]">
+                  {tok.lexiconScore} hiper.{isAux ? ' · AUX' : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedVerb && (
+          <div className="rounded-xl border border-rule bg-paper p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-ink">
+                Forma verbal ·{' '}
+                <code className="font-code text-atlas-teal">
+                  {selectedVerb.text}
+                </code>{' '}
+                ({selectedVerb.pos})
+              </span>
+              <span className="font-code text-ink-muted">
+                {selectedVerb.lexiconScore === null || selectedVerb.lexiconScore === undefined
+                  ? 'Sem lema no DELAF (OOV)'
+                  : `${selectedVerb.lemma} → hyper_levels = ${selectedVerb.lexiconScore}`}
+              </span>
+            </div>
+
+            {selectedVerb.morphNote && (
+              <p className="text-xs text-ink-muted">{selectedVerb.morphNote}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function LexiconProfileBar({ metric }: LexiconProfileBarProps) {
   const preset = metric.visualization.interactivePreset;
   if (preset === 'brwac-zipf-frequency') {
@@ -721,6 +935,9 @@ export function LexiconProfileBar({ metric }: LexiconProfileBarProps) {
   }
   if (preset === 'brwac-min-bottleneck') {
     return <MinBrwacBottleneckExplorer metric={metric} />;
+  }
+  if (preset === 'wordnet-verb-hypernyms') {
+    return <WordnetHypernymsExplorer metric={metric} />;
   }
 
   return <ConcretenessProfileBar metric={metric} />;

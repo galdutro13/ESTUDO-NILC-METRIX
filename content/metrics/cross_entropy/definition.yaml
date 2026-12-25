@@ -1,0 +1,237 @@
+id: cross_entropy
+status: published
+difficulty: advanced
+scaleDirection: higher-more-complex
+tags:
+  - coesao-semantica
+  - modelo-linguagem
+  - kenlm
+  - entropia-cruzada
+  - ordem-palavras
+
+audit:
+  officialSlug: cross_entropy
+  officialNameEn: Cross Entropy
+  officialNamePt: Entropia Cruzada (KenLM 3-gram)
+  officialCategoryId: coesao-semantica
+  axisId: cohesion-discourse
+  repoRef:
+    repository: nilc-nlp/nilcmetrix
+    commitSha: 5416e430747530e0054a45259329a306d37c8b69
+    filePath: text_metrics/metrics/syntax.py
+    symbolName: CrossEntropy
+    lineRange: [258, 282]
+  paperCitation: Cunha (2015); Heafield (2011); Leal et al. (2023)
+  nlpDependencies:
+    - surface-tokenizer
+    - kenlm-language-model
+  oracleValidation:
+    oracleSource: nilcmetrix-source-port
+    validatedAt: "2026-12-25"
+    discrepancyNotePt: >-
+      Achado crítico em `syntax.py:279` + `tools/lm.py:50-72`: a expressão `-1/len(sent) * lm.score(sent)` divide a log-probabilidade base 10 do modelo 3-gram KenLM pelo **número de caracteres** (incluindo espaços!) da string limpa `sent`, e **não** pelo número de palavras/tokens! Além disso, `lm.clean()` substitui números por `<NUM>`, remove tudo que estiver entre parênteses `r'\(.*?\)'` e apaga caracteres fora do intervalo Latin-1 (`[^\u0000-\u00FF]`).
+  codeHighlightPt: >-
+    Em `syntax.py:274-281`, `CrossEntropy.value_for_text` limpa cada sentença com `lm.clean(sent)` e computa `scores = [-1/len(sent) * lm.score(sent) for sent in sents]` — onde `sent` é uma `str` Python, logo `len(sent)` mede caracteres com espaços, favorecendo artificialmente frases com palavras ortograficamente longas.
+
+intuition:
+  oneLinerPt: >-
+    Mede o grau de "surpresa" sequencial de cada sentença segundo um modelo estatístico 3-gram KenLM — enxergando a ordem das palavras onde o LSA (*bag-of-words*) é cego, mas dividindo a log-probabilidade pelo número de caracteres em vez de tokens.
+  bodyMarkdownPt: |-
+    A métrica `cross_entropy` (entropia cruzada) estima o **grau de previsibilidade das sequências de palavras** de um texto, utilizando um modelo estatístico de linguagem treinado em português.
+
+    O NILC-Metrix utiliza um modelo de **trigramas** (*3-gram*), implementado com o KenLM, que estima a probabilidade de ocorrência de cada palavra considerando até duas palavras anteriores.
+
+    Por exemplo, a sentença *“O ministro anunciou novas medidas econômicas”* tende a apresentar menor entropia cruzada que *“Econômicas medidas novas anunciou ministro O”*. Embora ambas contenham as mesmas palavras, a primeira apresenta uma sequência mais habitual na língua portuguesa.
+
+    Quanto maior a entropia cruzada, menos previsíveis são as sequências de palavras para o modelo. No NILC-Metrix, o cálculo é realizado individualmente para cada sentença, normalizado pelo número de caracteres, incluindo espaços. O resultado final corresponde à média dos valores obtidos.
+  cognitiveMechanismPt: >-
+    Modela a previsibilidade sequencial incremental (surprisal): construções frequentes e sintaticamente canônicas reduzem o custo de predição durante a leitura, enquanto sequências improváveis, nomes estrangeiros ou arcaísmos aumentam a surpresa cognitiva.
+  interpretationBands:
+    - rangeLabel: "0,40 – 0,55"
+      meaningPt: "Alta previsibilidade sequencial (prosa jornalística ou expositiva canônica; ex.: `pau_brasil_urbano` = 0,433; `trump_guantanamo` = 0,485; `pau_brasil` = 0,503)."
+      tone: low
+    - rangeLabel: "0,55 – 0,80"
+      meaningPt: "Previsibilidade intermediária com termos mais específicos ou estruturas breves (ex.: `alienista_enredo` = 0,613; `macacos_rapel` = 0,635; `menino_colou` = 0,691)."
+      tone: mid
+    - rangeLabel: "> 0,80"
+      meaningPt: "Alta surpresa para o modelo 3-gram — nomes próprios estrangeiros, diálogos elípticos ou sintaxe literária do século XIX (ex.: `dialogo_travessao` = 0,875; `nobel_circadiano` = 0,949; `memorias_postumas_cap1` = 1,033)."
+      tone: high
+
+formalDefinition:
+  latexFormula: "H_{\\text{NILC}}(T) = \\frac{1}{|S^+|} \\sum_{s \\in S^+} \\left( -\\frac{1}{\\operatorname{len}_{\\text{chars}}(\\tilde{s})} \\log_{10} P_{\\text{KenLM}}(\\tilde{s}) \\right)"
+  variables:
+    - symbolLatex: "\\tilde{s}"
+      namePt: "Sentença limpa por `lm.clean(sent)`"
+      descriptionPt: "String após substituir números por `<NUM>`, remover cláusulas entre parênteses `(.*?)`, apagar caracteres fora de Latin-1 e remover pontuação (exceto `%`)."
+    - symbolLatex: "\\log_{10} P_{\\text{KenLM}}(\\tilde{s})"
+      namePt: "Log-probabilidade 3-gram (base 10)"
+      descriptionPt: "Valor negativo devolvido por `kenlm.LanguageModel.score(sent)` incluindo fronteiras `<s>` e `</s>`."
+    - symbolLatex: "\\operatorname{len}_{\\text{chars}}(\\tilde{s})"
+      namePt: "Número de caracteres da string limpa"
+      descriptionPt: "No código real (`syntax.py:279`), `len(sent)` conta caracteres (com espaços), e não tokens — diferindo da entropia cruzada padrão por palavra $-\\frac{1}{N_s} \\log P(s)$."
+    - symbolLatex: "|S^+ |"
+      namePt: "Total de sentenças não vazias após limpeza"
+      descriptionPt: "Sentenças que se tornam vazias após `lm.clean()` são descartadas para evitar divisão por zero (`syntax.py:278`)."
+  algorithmSteps:
+    - stepNumber: 1
+      titlePt: "Limpar cada sentença via `lm.clean(sent)`"
+      detailPt: "Substitui dígitos por `<NUM>`, apaga trechos entre parênteses `(.*?)`, remove pontuação e caracteres fora de `\\u0000-\\u00FF` e colapsa espaços múltiplos."
+      highlightSelector: clean
+    - stepNumber: 2
+      titlePt: "Pontuar trigramas no modelo KenLM"
+      detailPt: "Calcula `lm.score(sent)` somando $\\log_{10} P(w_i \\mid w_{i-2}, w_{i-1})$ ao longo da sentença."
+      highlightSelector: kenlm
+    - stepNumber: 3
+      titlePt: "Normalizar pelo comprimento em caracteres (e não tokens)"
+      detailPt: "Multiplica `lm.score(sent)` por `-1 / len(sent)` — dividindo pela quantidade de caracteres da string limpa (`syntax.py:279`)."
+      highlightSelector: char-norm
+    - stepNumber: 4
+      titlePt: "Calcular a média entre as sentenças não vazias"
+      detailPt: "Soma os escores sentenciais e divide por `len(sents)` (`0` se nenhuma sentença restar)."
+      highlightSelector: formula
+
+contrastingExamples:
+  themePt: "A influência da ordem das palavras na entropia cruzada"
+  controlNotePt: >-
+    Ambos os textos possuem **22 palavras distribuídas em 2 sentenças**, com o mesmo vocabulário e o mesmo número de caracteres. A diferença está na ordem em que as palavras aparecem em cada sentença.
+  samples:
+    - id: low
+      labelPt: "Texto A — Sequências mais previsíveis (0,470)"
+      domainPt: "Jornalismo econômico previsível"
+      rawText: "O ministro anunciou novas medidas econômicas para reduzir a inflação no país. A equipe técnica apresentou o relatório completo ao congresso nacional."
+      deltaNotePt: |-
+        As palavras seguem uma ordem habitual na língua portuguesa. Sequências como *“O ministro anunciou”* e *“A equipe técnica”* são mais previsíveis para o modelo de linguagem, contribuindo para uma entropia cruzada menor.
+
+        **Cálculo:** (36,260 ÷ 76 + 32,353 ÷ 70) ÷ 2 ≈ **0,470**
+      annotations:
+        sentences:
+          - index: 0
+            text: "O ministro anunciou novas medidas econômicas para reduzir a inflação no país."
+            kenlmLogProb: -36.259849548339844
+            charLength: 76
+            tokens:
+              - { id: 1, text: "O", pos: "ART" }
+              - { id: 2, text: "ministro", pos: "N" }
+              - { id: 3, text: "anunciou", pos: "V" }
+              - { id: 4, text: "novas", pos: "ADJ" }
+              - { id: 5, text: "medidas", pos: "N" }
+              - { id: 6, text: "econômicas", pos: "ADJ" }
+              - { id: 7, text: "para", pos: "PREP" }
+              - { id: 8, text: "reduzir", pos: "V" }
+              - { id: 9, text: "a", pos: "ART" }
+              - { id: 10, text: "inflação", pos: "N" }
+              - { id: 11, text: "no", pos: "PREP+ART" }
+              - { id: 12, text: "país", pos: "N" }
+          - index: 1
+            text: "A equipe técnica apresentou o relatório completo ao congresso nacional."
+            kenlmLogProb: -32.35283279418945
+            charLength: 70
+            tokens:
+              - { id: 13, text: "A", pos: "ART" }
+              - { id: 14, text: "equipe", pos: "N" }
+              - { id: 15, text: "técnica", pos: "ADJ" }
+              - { id: 16, text: "apresentou", pos: "V" }
+              - { id: 17, text: "o", pos: "ART" }
+              - { id: 18, text: "relatório", pos: "N" }
+              - { id: 19, text: "completo", pos: "ADJ" }
+              - { id: 20, text: "ao", pos: "PREP+ART" }
+              - { id: 21, text: "congresso", pos: "N" }
+              - { id: 22, text: "nacional", pos: "ADJ" }
+    - id: high
+      labelPt: "Texto B — Sequências menos previsíveis (0,762)"
+      domainPt: "Experimento de quebra de ordem linear"
+      rawText: "País no inflação a reduzir para econômicas medidas novas anunciou ministro O. Nacional congresso ao completo relatório o apresentou técnica equipe A."
+      deltaNotePt: |-
+        A ordem das palavras de cada sentença foi invertida. Sequências como *“País no inflação”* e *“Nacional congresso ao”* são menos previsíveis para o modelo de linguagem, contribuindo para uma entropia cruzada maior.
+
+        **Cálculo:** (60,204 ÷ 76 + 51,208 ÷ 70) ÷ 2 ≈ **0,762**
+      annotations:
+        sentences:
+          - index: 0
+            text: "País no inflação a reduzir para econômicas medidas novas anunciou ministro O."
+            kenlmLogProb: -60.20350646972656
+            charLength: 76
+            tokens:
+              - { id: 1, text: "País", pos: "N" }
+              - { id: 2, text: "no", pos: "PREP+ART" }
+              - { id: 3, text: "inflação", pos: "N" }
+              - { id: 4, text: "a", pos: "ART" }
+              - { id: 5, text: "reduzir", pos: "V" }
+              - { id: 6, text: "para", pos: "PREP" }
+              - { id: 7, text: "econômicas", pos: "ADJ" }
+              - { id: 8, text: "medidas", pos: "N" }
+              - { id: 9, text: "novas", pos: "ADJ" }
+              - { id: 10, text: "anunciou", pos: "V" }
+              - { id: 11, text: "ministro", pos: "N" }
+              - { id: 12, text: "O", pos: "ART" }
+          - index: 1
+            text: "Nacional congresso ao completo relatório o apresentou técnica equipe A."
+            kenlmLogProb: -51.207916259765625
+            charLength: 70
+            tokens:
+              - { id: 13, text: "Nacional", pos: "ADJ" }
+              - { id: 14, text: "congresso", pos: "N" }
+              - { id: 15, text: "ao", pos: "PREP+ART" }
+              - { id: 16, text: "completo", pos: "ADJ" }
+              - { id: 17, text: "relatório", pos: "N" }
+              - { id: 18, text: "o", pos: "ART" }
+              - { id: 19, text: "apresentou", pos: "V" }
+              - { id: 20, text: "técnica", pos: "ADJ" }
+              - { id: 21, text: "equipe", pos: "N" }
+              - { id: 22, text: "A", pos: "ART" }
+
+benchmarkIds:
+  - pau_brasil_urbano
+  - trump_guantanamo
+  - alienista_enredo
+  - nobel_circadiano
+  - memorias_postumas_cap1
+
+visualization:
+  primaryFamily: formula-lab
+  interactivePreset: kenlm-char-vs-token
+  controls:
+    - id: textVariant
+      labelPt: "Alternar Ordem canônica vs. Ordem embaralhada (LSA idêntico)"
+      kind: variant-switch
+      defaultValue: low
+      pedagogicalPromptPt: "Observe `cross_entropy` mais que dobrar ao embaralhar as mesmas 22 palavras, enquanto um modelo bag-of-words (LSA) permanece inalterado."
+    - id: normalizeByTokens
+      labelPt: "Dividir por palavras/tokens em vez de caracteres (`syntax.py:279`)"
+      kind: toggle
+      defaultValue: false
+      pedagogicalPromptPt: "Veja a escala saltar de ~0,47 (por caractere) para ~3,13 (entropia por palavra padrão em PLN) e compare a perplexidade estimada."
+  guidedExperimentPt: >-
+    Compare primeiro **Ordem canônica** (`0,470`) vs. **Ordem embaralhada** (`0,762`) sobre exatamente as mesmas 22 palavras. Depois ative **"Dividir por palavras em vez de caracteres"** para revelar a diferença entre o código real do NILC-Metrix (`-lm.score(sent) / len(sent)`) e a definição canônica de entropia cruzada por token.
+
+practicalImplications:
+  useCasesPt:
+    - "Avaliação de fluência, naturalidade sequencial e atipicidade lexical em textos traduzidos, simplificados ou gerados automaticamente."
+    - "Complemento indispensável a `lsa_adj_mean` e `lsa_givenness_mean` para capturar sensibilidade à ordem das palavras."
+    - "Estudos clínicos (como o Coh-Metrix-Dementia original de Cunha, 2015) para detectar desvios locais de formulação linguística."
+  pitfalls:
+    - kind: parser-limitation
+      titlePt: "Divisão por caracteres (`len(sent)`) distorce comparações entre estilos"
+      explanationMarkdownPt: >-
+        Como `syntax.py:279` divide `lm.score(sent)` (que é uma soma por **token**) por `len(sent)` (número de **caracteres**), frases com palavras ortograficamente longas (muitas letras por token) recebem denominador maior e entropia aparente **menor** — invertendo parte do sinal em textos técnicos com vocábulos extensos!
+    - kind: oov-coverage
+      titlePt: "Sensibilidade forte a nomes próprios estrangeiros, arcaísmos e domínio de treino"
+      explanationMarkdownPt: >-
+        Um modelo 3-gram estático penaliza severamente nomes raros e grafias fora do corpus de treino: `nobel_circadiano` (`0,949`, repleto de nomes como *Jeffrey C. Hall*, *Michael Rosbash*) e `memorias_postumas_cap1` (`1,033`, português literário de 1881) superam amplamente textos jornalísticos densos.
+    - kind: surface-illusion
+      titlePt: "Limpeza agressiva em `tools/lm.py:66-70` remove parênteses e travessões"
+      explanationMarkdownPt: >-
+        A regex `r'\(.*?\)'` elimina completamente qualquer explicação entre parênteses antes de chamar o KenLM, e `[^\u0000-\u00FF]` apaga travessões Unicode (`—`), aspas tipográficas (`“ ”`) e símbolos modernos — encurtando `len(sent)` de maneira silenciosa.
+  whenNotToUsePt: >-
+    Não interprete valores altos de `cross_entropy` automaticamente como "texto mal escrito" em literatura clássica, textos históricos ou notícias cheias de nomes estrangeiros e siglas ausentes do modelo 3-gram original.
+
+relations:
+  - targetMetricId: lsa_adj_mean
+    type: contrasts-with
+    rationalePt: "O LSA é um modelo *bag-of-words* cego à ordem das palavras; `cross_entropy` (KenLM 3-gram) mede previsibilidade sequencial local."
+  - targetMetricId: cw_freq_brwac
+    type: complements
+    rationalePt: "Enquanto `cw_freq_brwac` avalia raridade isolada de unigramas (palavra por palavra), `cross_entropy` mede a probabilidade conjunta de sequências de 3 palavras."
+  - targetMetricId: dep_distance
+    type: complements
+    rationalePt: "Permite distinguir complexidade por dependência sintática de longa distância (`dep_distance`) de surpresa probabilística local em trigramas (`cross_entropy`)."
