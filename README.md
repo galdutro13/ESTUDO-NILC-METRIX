@@ -9,8 +9,8 @@ Site interativo de estudo aprofundado das métricas computacionais do **NILC-Met
 ## Arquitetura Estática Híbrida
 
 1. **Estágio 1 — Pipeline Offline de Auditoria (`pipeline/`)**:
-   - Extrai a taxonomia oficial de **14 categorias e 200 métricas** de `templates/metrixdoc.html` e os **12 golden snapshots** (38 métricas auditadas por texto) de `tests/goldens/` do repositório oficial `nilc-nlp/nilcmetrix` (commit pinado `5416e43`).
-   - Compila as **26 fichas pedagógicas interativas** em YAML (`content/metrics/*/definition.yaml`) cobrindo **14/14 categorias oficiais**, **8 grandes pares dialéticos** em todos os 5 eixos e **5 trilhas guiadas** (`content/tracks/study-tracks.yaml`), validando referências de arquivo/símbolo e consistência matemática em `src/content/generated/catalog.json`.
+   - Extrai a taxonomia oficial de **14 categorias e 200 métricas** de `templates/metrixdoc.html` e os **12 golden snapshots** (46 métricas auditadas por texto) de `tests/goldens/` do repositório oficial `nilc-nlp/nilcmetrix` (commit pinado `5416e43`).
+   - Compila as **34 fichas pedagógicas interativas** em YAML (`content/metrics/*/definition.yaml`) cobrindo **14/14 categorias oficiais**, **5/5 (100%) de Índices de Leiturabilidade**, **12 grandes pares dialéticos** em todos os 5 eixos e **6 trilhas guiadas** (`content/tracks/study-tracks.yaml`), validando referências de arquivo/símbolo e consistência matemática em `src/content/generated/catalog.json`.
 2. **Estágio 2 — Aplicação Web Estática (`src/`)**:
    - **Vite + React 19 + TypeScript + Tailwind CSS v4 + D3 modular/SVG + KaTeX + Zod**.
    - **Contrato pedagógico fixo de 5 blocos** em cada página de métrica.
@@ -37,9 +37,9 @@ npm run pipeline:test && npm run typecheck && npm run test && npm run build
 
 ```bash
 # 1. Cria scaffold pré-preenchido a partir do manifesto oficial de 200 métricas
-python3 pipeline/scripts/scaffold_metric.py cross_entropy
+python3 pipeline/scripts/scaffold_metric.py subordinate_clauses
 
-# 2. Complete os 5 blocos pedagógicos em content/metrics/cross_entropy/definition.yaml
+# 2. Complete os 5 blocos pedagógicos em content/metrics/subordinate_clauses/definition.yaml
 # 3. Recompile o catálogo e valide
 npm run pipeline:build && npm run test
 ```
