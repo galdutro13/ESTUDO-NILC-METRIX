@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { catalog, getMetricById } from '../src/content/catalog';
 import { VisualizerRegistry } from '../src/visualizers/VisualizerRegistry';
+import { LIVE_METRIC_IDS, isLiveAnalyzableMetric } from '../src/engine/liveTextAnalyzer';
 
 describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
   it('renderiza sem erros todas as 34 métricas publicadas pelo VisualizerRegistry', () => {
@@ -66,15 +67,27 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
   it('conta outra vez como um conectivo e duas palavras na varredura', () => {
     const metric = getMetricById('tmp_pos_conn_ratio')!;
     const sample = metric.contrastingExamples.samples[1];
-    expect(sample.oracleScore).toBeCloseTo(5 / 31, 5);
+    expect(sample.oracleScore).toBeCloseTo(6 / 31, 5);
     render(<VisualizerRegistry metric={metric} />);
     fireEvent.click(screen.getByRole('button', { name: 'Texto B' }));
-    expect(screen.getByText('0,161')).toBeInTheDocument();
+    expect(screen.getByText('0,194')).toBeInTheDocument();
     const cursor = screen.getByRole('slider');
     fireEvent.change(cursor, { target: { value: '17' } });
     expect(screen.getByText('0,118')).toBeInTheDocument();
     fireEvent.change(cursor, { target: { value: '18' } });
     expect(screen.getByText('0,167')).toBeInTheDocument();
+    fireEvent.change(cursor, { target: { value: '19' } });
+    expect(screen.getByText('0,211')).toBeInTheDocument();
+  });
+
+  it('inclui o advérbio ainda nas sete ocorrências do Texto B de conn_ratio', () => {
+    const metric = getMetricById('conn_ratio')!;
+    expect(metric.contrastingExamples.samples[1].oracleScore).toBeCloseTo(7 / 36, 5);
+    render(<VisualizerRegistry metric={metric} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Texto B' }));
+    expect(screen.getByText('0,194')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Usar Exemplo B' }));
+    expect(screen.getByTestId('live-sandbox-conn_ratio')).toHaveTextContent('conn_ratio ao vivo: 0,194');
   });
 
   it('testa armadilhas interativas da Onda 1 (pro-drop, OOV=0 no BrWaC, verbos leves TeP, PALAVRAS e LX-Parser)', () => {
@@ -288,5 +301,40 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     fireEvent.click(screen.getByRole('button', { name: /Texto B/i }));
     expect(screen.getByText('1,000')).toBeInTheDocument();
     r8.unmount();
+  });
+
+  it('monta LiveTextSandbox somente nas 12 métricas suportadas e reage a texto próprio digitado', () => {
+    let liveCount = 0;
+    for (const metric of catalog.metrics) {
+      const { container, unmount } = render(<VisualizerRegistry metric={metric} />);
+      const sandbox = container.querySelector(`[data-testid="live-sandbox-${metric.id}"]`);
+      if (isLiveAnalyzableMetric(metric.id)) {
+        expect(sandbox, `${metric.id} deve exibir LiveTextSandbox`).not.toBeNull();
+        liveCount += 1;
+      } else {
+        expect(sandbox, `${metric.id} NÃO deve exibir LiveTextSandbox`).toBeNull();
+      }
+      unmount();
+    }
+    expect(liveCount).toBe(LIVE_METRIC_IDS.length);
+
+    // Teste interativo com texto próprio em conectivos (Faixa 2) e pronomes (Faixa 1)
+    const connMetric = getMetricById('add_neg_conn_ratio')!;
+    const rConn = render(<VisualizerRegistry metric={connMetric} />);
+    const taConn = screen.getByLabelText(/teste ao vivo de add_neg_conn_ratio/i);
+    fireEvent.change(taConn, {
+      target: { value: 'Tentamos cedo, mas o teste falhou; porém insistimos.' },
+    });
+    expect(screen.getByText('0,250')).toBeInTheDocument();
+    rConn.unmount();
+
+    const fpMetric = getMetricById('first_person_pronouns')!;
+    const rFp = render(<VisualizerRegistry metric={fpMetric} />);
+    const taFp = screen.getByLabelText(/teste ao vivo de first_person_pronouns/i);
+    fireEvent.change(taFp, {
+      target: { value: 'A gente estudou tudo, mas ele discordou.' },
+    });
+    expect(screen.getByText(/Viés detectado:/i)).toBeInTheDocument();
+    rFp.unmount();
   });
 });

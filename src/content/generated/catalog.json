@@ -18162,7 +18162,7 @@
       },
       "contrastingExamples": {
         "themePt": "Uso de inteligência artificial em triagem médica",
-        "controlNotePt": "Os dois textos discutem a mesma aplicação clínica em ~42 palavras: o Texto A justapõe afirmações curtas sem sinalizar explicitamente causa ou concessão, enquanto o Texto B explicita encadeamento concessivo, causal, temporal e conclusivo.",
+        "controlNotePt": "Os dois textos discutem a mesma aplicação clínica. O Texto A reúne 37 palavras em frases curtas sem conectivos da lista. O Texto B tem 36 palavras e explicita relações de concessão, adição, causa, conclusão, tempo e contraste.",
         "samples": [
           {
             "id": "low",
@@ -18438,11 +18438,11 @@
             "labelPt": "Texto B — Argumentação densamente sinalizada por conectivos",
             "domainPt": "Editorial técnico-científico",
             "rawText": "Embora o algoritmo acelere a triagem e identifique anomalias rapidamente, os médicos ainda revisam cada exame, porque falsos positivos ocorrem; portanto, enquanto o sistema apoia a decisão, a responsabilidade clínica permanece humana, mas as filas diminuem.",
-            "oracleScore": 0.16667,
-            "didacticScore": 0.16667,
-            "deltaNotePt": "Seis conectivos explícitos (6/36 = 0,167) cobrindo concessão ('Embora'), adição ('e'), causa ('porque'), conclusão ('portanto'), tempo ('enquanto') e contraste ('mas').",
+            "oracleScore": 0.19444,
+            "didacticScore": 0.19444,
+            "deltaNotePt": "O NILC-Metrix encontra sete ocorrências em 36 palavras (7/36 ≈ 0,194). Além de “Embora”, “e”, “porque”, “portanto”, “enquanto” e “mas”, a busca com `ignore_pos=True` conta “ainda”, que aqui indica continuidade.",
             "computedMetrics": {
-              "connectives": 6.0,
+              "connectives": 7.0,
               "totalWords": 36.0
             },
             "annotations": {
@@ -18527,7 +18527,8 @@
                       "id": 13,
                       "text": "ainda",
                       "pos": "ADV",
-                      "highlightTag": "other"
+                      "highlightTag": "conn-trap",
+                      "morphNote": "Continuidade · contado pela lista"
                     },
                     {
                       "id": 14,
@@ -19894,7 +19895,7 @@
       },
       "contrastingExamples": {
         "themePt": "Fermentação e preparo artesanal de pão",
-        "controlNotePt": "Os dois textos descrevem a mesma receita de panificação em 29 e 31 palavras, respectivamente: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).",
+        "controlNotePt": "Os dois textos descrevem a mesma receita de panificação. O Texto A tem 29 palavras e descreve os ingredientes e o pão sem marcadores temporais da lista. O Texto B tem 31 palavras e encadeia as etapas do preparo com seis expressões da lista temporal positiva.",
         "samples": [
           {
             "id": "low",
@@ -20101,14 +20102,14 @@
           },
           {
             "id": "high",
-            "labelPt": "Texto B — Sequência cronológica explícita (0,161)",
+            "labelPt": "Texto B — Sequência cronológica explícita (0,194)",
             "domainPt": "Guia procedimental passo a passo",
             "rawText": "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa. Deixe descansar e dobre outra vez antes de assar. Assim o miolo cresce e finalmente surge a casca dourada.",
-            "oracleScore": 0.16129,
-            "didacticScore": 0.16129,
-            "deltaNotePt": "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 31 palavras. A locução ‘outra vez’ conta como um conectivo e duas palavras.",
+            "oracleScore": 0.19355,
+            "didacticScore": 0.19355,
+            "deltaNotePt": "O NILC-Metrix conta “Enquanto”, “imediatamente”, “outra vez”, “antes”, “Assim” e “finalmente”, totalizando seis ocorrências em 31 palavras (6/31 ≈ 0,194). A locução “outra vez” conta como um conectivo e duas palavras.",
             "computedMetrics": {
-              "temporalConnectives": 5.0,
+              "temporalConnectives": 6.0,
               "totalWords": 31.0
             },
             "annotations": {
@@ -20239,7 +20240,8 @@
                       "id": 19,
                       "text": "antes",
                       "pos": "ADV",
-                      "highlightTag": "other"
+                      "highlightTag": "conn-tmp",
+                      "morphNote": "anterioridade"
                     },
                     {
                       "id": 20,

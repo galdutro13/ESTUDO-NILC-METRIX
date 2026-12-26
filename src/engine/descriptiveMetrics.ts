@@ -67,19 +67,19 @@ export interface SentenceDispersionStats {
 /**
  * Réplica exata de `SentenceLengthStandardDeviation` (`guten.py:3471-3515`):
  * `np.std(lengths)` aplica `ddof=0` (populacional, divisor S), contrastado
- * aqui com o desvio-padrão amostral (`ddof=1`, divisor S − 1).
+ * aqui com o desvio-padrão amostral (`ddof=1`, divisor S − 1), indefinido para S < 2.
  */
 export function computeSentenceDispersion(
   lengths: number[]
 ): SentenceDispersionStats {
   const n = lengths.length;
   if (n === 0) {
-    return { mean: 0, stdPop: 0, stdSample: 0, min: 0, max: 0, cv: 0 };
+    return { mean: 0, stdPop: 0, stdSample: Number.NaN, min: 0, max: 0, cv: 0 };
   }
   const mean = lengths.reduce((a, b) => a + b, 0) / n;
   const ss = lengths.reduce((acc, l) => acc + Math.pow(l - mean, 2), 0);
   const stdPop = Math.sqrt(ss / n);
-  const stdSample = n > 1 ? Math.sqrt(ss / (n - 1)) : 0;
+  const stdSample = n > 1 ? Math.sqrt(ss / (n - 1)) : Number.NaN;
   return {
     mean,
     stdPop,

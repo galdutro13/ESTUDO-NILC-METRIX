@@ -1,6 +1,8 @@
-import { BookOpen, Code2, Database, Layers, ShieldCheck } from 'lucide-react';
+import { BookOpen, Code2, Database, Layers, ShieldCheck, Sparkles } from 'lucide-react';
 import { catalog } from '../content/catalog';
 import { formatPtNumber } from '../engine/formatters';
+import { CONNECTIVES_SOURCE } from '../engine/connectivesEngine';
+import { LIVE_METRIC_IDS } from '../engine/liveTextAnalyzer';
 
 export function MethodologyPage() {
   return (
@@ -57,6 +59,58 @@ export function MethodologyPage() {
             (validados por testes unitários Vitest contra os valores oficiais), permitindo
             hospedagem estática gratuita em GitHub Pages ou Vercel.
           </p>
+        </div>
+      </section>
+
+      {/* Motor de texto livre 100% client-side (12 métricas) */}
+      <section className="rounded-2xl border border-rule bg-paper-card p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-atlas-teal" />
+          <h2 className="font-editorial text-2xl font-bold text-ink">
+            Análise de Texto Próprio 100% Client-Side ({LIVE_METRIC_IDS.length} Métricas)
+          </h2>
+        </div>
+        <p className="text-sm leading-relaxed text-ink-body">
+          O Atlas calcula <strong>{LIVE_METRIC_IDS.length} métricas</strong> de texto livre no
+          navegador. São <strong>9 métricas de superfície</strong>{' '}
+          (tokenização PT-BR, silabificador <code className="font-code">CECISyllableSeparator</code>{' '}
+          portado de <code className="font-code">ceci.py</code> e lista fixa de 10 pronomes) e{' '}
+          <strong>3 métricas de conectivos</strong> alimentadas pela tabela oficial de{' '}
+          <strong>{CONNECTIVES_SOURCE.count} expressões</strong> ({CONNECTIVES_SOURCE.multiwordCount}{' '}
+          multipalavra) extraída de <code className="font-code">{CONNECTIVES_SOURCE.dumpPath}</code>{' '}
+          com <code className="font-code">ignore_pos=True</code>.
+        </p>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs text-ink-body">
+          <div className="rounded-xl border border-rule-soft bg-paper p-4 space-y-1">
+            <div className="font-bold text-ink">Paridade empírica nos 12 Golden Snapshots</div>
+            <p className="text-ink-muted leading-relaxed">
+              Em <strong>8 dos 12 textos oficiais</strong>, a diferença absoluta entre o Atlas e o
+              NILC-Metrix ficou abaixo de 0,00005 em cada uma das 12 métricas. Nos outros quatro,
+              houve diferenças na contagem de palavras ou na divisão em sentenças.
+            </p>
+            <p className="text-ink-muted leading-relaxed">
+              Em <code className="font-code">nobel_circadiano</code>, o Atlas iniciou uma nova
+              sentença entre “W.” e “Young”. A proporção de sentenças longas foi de 2/5 (0,400)
+              no Atlas e 3/4 (0,750) no NILC-Metrix. Em{' '}
+              <code className="font-code">memorias_postumas_cap1</code>, a quebra após as
+              reticências em “dramatica... Um solteirão” levou o Atlas a contar 84 sentenças.
+              A referência registra 83.
+            </p>
+            <p className="text-ink-muted leading-relaxed">
+              O Atlas contou 723 palavras em <code className="font-code">alienista_enredo</code>{' '}
+              e 109 em <code className="font-code">pau_brasil</code>. O NILC-Metrix registrou
+              725 e 110, respectivamente.
+            </p>
+          </div>
+          <div className="rounded-xl border border-rule-soft bg-paper p-4 space-y-1">
+            <div className="font-bold text-ink">Compatibilização de Licença (GNU AGPL-3.0)</div>
+            <p className="text-ink-muted leading-relaxed">
+              Por incorporar o porte de <code className="font-code">ceci.py</code> (Martins et al.,
+              1998; Cunha, 2014) e a tabela <code className="font-code">connectives</code> extraída
+              de <code className="font-code">nilc-nlp/nilcmetrix</code>, o repositório adota a
+              licença <strong>GNU AGPL-3.0</strong> com atribuição integral aos autores originais.
+            </p>
+          </div>
         </div>
       </section>
 

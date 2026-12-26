@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "pipeline:connectives": "python3 pipeline/scripts/extract_connectives.py",
     "pipeline:build": "python3 pipeline/scripts/build_catalog.py",
     "pipeline:test": "python3 -m unittest -v pipeline/tests/test_pipeline_integrity.py"
   },

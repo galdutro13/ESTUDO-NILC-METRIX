@@ -81,7 +81,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Fermentação e preparo artesanal de pão"
   controlNotePt: >-
-    Os dois textos descrevem a mesma receita de panificação em 29 e 31 palavras, respectivamente: o Texto A lista propriedades estáticas dos ingredientes sem ancoragem cronológica explícita (`0,000`), enquanto o Texto B encadeia as etapas com marcadores temporais positivos da lista oficial (`enquanto`, `imediatamente`, `assim`, `outra vez`, `finalmente`).
+    Os dois textos descrevem a mesma receita de panificação. O Texto A tem 29 palavras e descreve os ingredientes e o pão sem marcadores temporais da lista. O Texto B tem 31 palavras e encadeia as etapas do preparo com seis expressões da lista temporal positiva.
   samples:
     - id: low
       labelPt: "Texto A — Descrição estática sem conectivos temporais (0,000)"
@@ -126,10 +126,11 @@ contrastingExamples:
               - { id: 28, text: "pães", pos: "N", highlightTag: "other" }
               - { id: 29, text: "caseiros", pos: "ADJ", highlightTag: "other" }
     - id: high
-      labelPt: "Texto B — Sequência cronológica explícita (0,161)"
+      labelPt: "Texto B — Sequência cronológica explícita (0,194)"
       domainPt: "Guia procedimental passo a passo"
       rawText: "Enquanto o forno aquece, misture a farinha e sove imediatamente a massa. Deixe descansar e dobre outra vez antes de assar. Assim o miolo cresce e finalmente surge a casca dourada."
-      deltaNotePt: "Cinco ocorrências temporais positivas ('Enquanto', 'imediatamente', 'outra vez', 'Assim', 'finalmente') em 31 palavras. A locução ‘outra vez’ conta como um conectivo e duas palavras."
+      deltaNotePt: >-
+        O NILC-Metrix conta “Enquanto”, “imediatamente”, “outra vez”, “antes”, “Assim” e “finalmente”, totalizando seis ocorrências em 31 palavras (6/31 ≈ 0,194). A locução “outra vez” conta como um conectivo e duas palavras.
       annotations:
         sentences:
           - index: 0
@@ -156,7 +157,7 @@ contrastingExamples:
               - { id: 16, text: "dobre", pos: "V", highlightTag: "other" }
               - { id: 17, text: "outra", pos: "PROADJ", highlightTag: "other", morphNote: "início de outra vez" }
               - { id: 18, text: "vez", pos: "N", highlightTag: "conn-tmp", morphNote: "outra vez · reiteração temporal" }
-              - { id: 19, text: "antes", pos: "ADV", highlightTag: "other" }
+              - { id: 19, text: "antes", pos: "ADV", highlightTag: "conn-tmp", morphNote: "anterioridade" }
               - { id: 20, text: "de", pos: "PREP", highlightTag: "other" }
               - { id: 21, text: "assar", pos: "V", highlightTag: "other" }
           - index: 2

@@ -27,6 +27,7 @@ import { FormulaRenderer } from '../math/FormulaRenderer';
 import { RichInline, RichProse } from '../common/RichProse';
 import { VisualizerRegistry } from '../../visualizers/VisualizerRegistry';
 import { formatPtNumber } from '../../engine/formatters';
+import { isLiveAnalyzableMetric } from '../../engine/liveTextAnalyzer';
 
 interface MetricPedagogicalViewProps {
   metric: MetricRecord;
@@ -449,9 +450,16 @@ export function MetricPedagogicalView({ metric }: MetricPedagogicalViewProps) {
               </h2>
             </div>
           </div>
-          <span className="rounded-full border border-rule bg-paper-card px-3 py-1 text-xs font-medium text-ink-body">
-            Família Visual: <strong>{familyMeta.namePt}</strong>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {isLiveAnalyzableMetric(metric.id) && (
+              <span className="rounded-full border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/55 px-3 py-1 text-xs font-semibold text-teal-900 dark:text-teal-100">
+                Aceita texto próprio ao vivo
+              </span>
+            )}
+            <span className="rounded-full border border-rule bg-paper-card px-3 py-1 text-xs font-medium text-ink-body">
+              Família Visual: <strong>{familyMeta.namePt}</strong>
+            </span>
+          </div>
         </div>
 
         <div className="rounded-xl border border-atlas-purple/25 bg-purple-soft/50 p-4 text-sm text-purple-label">

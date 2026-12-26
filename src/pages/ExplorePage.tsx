@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronUp, Filter, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Filter, Search, Sparkles } from 'lucide-react';
 import {
   DEPENDENCY_LABEL,
   DIFFICULTY_LABEL,
@@ -12,6 +12,7 @@ import {
 } from '../content/catalog';
 import { FormulaRenderer } from '../components/math/FormulaRenderer';
 import { RichInline } from '../components/common/RichProse';
+import { isLiveAnalyzableMetric, LIVE_METRIC_IDS } from '../engine/liveTextAnalyzer';
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,6 +22,7 @@ export function ExplorePage() {
   const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
   const [familyFilter, setFamilyFilter] = useState<string>('all');
   const [depFilter, setDepFilter] = useState<string>('all');
+  const [onlyLiveText, setOnlyLiveText] = useState<boolean>(false);
   const [expandedCat, setExpandedCat] = useState<string | null>('indices-leiturabilidade');
 
   const filteredMetrics = useMemo(() => {
@@ -29,6 +31,7 @@ export function ExplorePage() {
       if (axisFilter !== 'all' && m.audit.axisId !== axisFilter) return false;
       if (difficultyFilter !== 'all' && m.difficulty !== difficultyFilter) return false;
       if (familyFilter !== 'all' && m.visualization.primaryFamily !== familyFilter) return false;
+      if (onlyLiveText && !isLiveAnalyzableMetric(m.id)) return false;
       if (
         depFilter !== 'all' &&
         !m.audit.nlpDependencies.includes(depFilter as (typeof m.audit.nlpDependencies)[number])
@@ -48,7 +51,7 @@ export function ExplorePage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [query, axisFilter, difficultyFilter, familyFilter, depFilter]);
+  }, [query, axisFilter, difficultyFilter, familyFilter, depFilter, onlyLiveText]);
 
   const filteredCategories = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -194,6 +197,30 @@ export function ExplorePage() {
             </>
           )}
         </div>
+
+        {tab === 'mvp' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule-soft pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
+              <input
+                type="checkbox"
+                checked={onlyLiveText}
+                onChange={(e) => setOnlyLiveText(e.target.checked)}
+                className="h-4 w-4 accent-atlas-teal"
+              />
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-atlas-teal" />
+                Somente métricas com texto próprio ao vivo ({LIVE_METRIC_IDS.length})
+              </span>
+            </label>
+            <Link
+              to="/analisar"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-atlas-teal hover:underline"
+            >
+              Abrir analisador unificado (12 métricas)
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* ABA 1: Cards das 10 métricas MVP */}
@@ -209,7 +236,8 @@ export function ExplorePage() {
               axisFilter !== 'all' ||
               difficultyFilter !== 'all' ||
               familyFilter !== 'all' ||
-              depFilter !== 'all') && (
+              depFilter !== 'all' ||
+              onlyLiveText) && (
               <button
                 type="button"
                 onClick={() => {
@@ -218,6 +246,7 @@ export function ExplorePage() {
                   setDifficultyFilter('all');
                   setFamilyFilter('all');
                   setDepFilter('all');
+                  setOnlyLiveText(false);
                 }}
                 className="font-semibold text-atlas-teal hover:underline"
               >
@@ -253,6 +282,12 @@ export function ExplorePage() {
                         <span className="rounded-full bg-paper-muted px-2.5 py-0.5 text-[11px] font-medium text-ink-body">
                           {DIFFICULTY_LABEL[m.difficulty]}
                         </span>
+                        {isLiveAnalyzableMetric(m.id) && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/55 px-2 py-0.5 text-[10px] font-semibold text-teal-900 dark:text-teal-100">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            Texto livre
+                          </span>
+                        )}
                       </div>
                       <span
                         className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${scale.tone}`}

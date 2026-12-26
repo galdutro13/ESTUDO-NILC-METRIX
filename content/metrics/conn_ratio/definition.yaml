@@ -81,7 +81,7 @@ formalDefinition:
 contrastingExamples:
   themePt: "Uso de inteligência artificial em triagem médica"
   controlNotePt: >-
-    Os dois textos discutem a mesma aplicação clínica em ~42 palavras: o Texto A justapõe afirmações curtas sem sinalizar explicitamente causa ou concessão, enquanto o Texto B explicita encadeamento concessivo, causal, temporal e conclusivo.
+    Os dois textos discutem a mesma aplicação clínica. O Texto A reúne 37 palavras em frases curtas sem conectivos da lista. O Texto B tem 36 palavras e explicita relações de concessão, adição, causa, conclusão, tempo e contraste.
   samples:
     - id: low
       labelPt: "Texto A — Prosa justaposta com poucos conectivos"
@@ -146,7 +146,8 @@ contrastingExamples:
       labelPt: "Texto B — Argumentação densamente sinalizada por conectivos"
       domainPt: "Editorial técnico-científico"
       rawText: "Embora o algoritmo acelere a triagem e identifique anomalias rapidamente, os médicos ainda revisam cada exame, porque falsos positivos ocorrem; portanto, enquanto o sistema apoia a decisão, a responsabilidade clínica permanece humana, mas as filas diminuem."
-      deltaNotePt: "Seis conectivos explícitos (6/36 = 0,167) cobrindo concessão ('Embora'), adição ('e'), causa ('porque'), conclusão ('portanto'), tempo ('enquanto') e contraste ('mas')."
+      deltaNotePt: >-
+        O NILC-Metrix encontra sete ocorrências em 36 palavras (7/36 ≈ 0,194). Além de “Embora”, “e”, “porque”, “portanto”, “enquanto” e “mas”, a busca com `ignore_pos=True` conta “ainda”, que aqui indica continuidade.
       annotations:
         sentences:
           - index: 0
@@ -164,7 +165,7 @@ contrastingExamples:
               - { id: 10, text: "rapidamente", pos: "ADV", highlightTag: "other" }
               - { id: 11, text: "os", pos: "ART", highlightTag: "other" }
               - { id: 12, text: "médicos", pos: "N", highlightTag: "other" }
-              - { id: 13, text: "ainda", pos: "ADV", highlightTag: "other" }
+              - { id: 13, text: "ainda", pos: "ADV", highlightTag: "conn-trap", morphNote: "Continuidade · contado pela lista" }
               - { id: 14, text: "revisam", pos: "V", highlightTag: "other" }
               - { id: 15, text: "cada", pos: "PROADJ", highlightTag: "other" }
               - { id: 16, text: "exame", pos: "N", highlightTag: "other" }

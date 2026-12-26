@@ -8,6 +8,7 @@ import { TracksPage } from './pages/TracksPage';
 import { MapPage } from './pages/MapPage';
 import { ComparePage } from './pages/ComparePage';
 import { MethodologyPage } from './pages/MethodologyPage';
+import { AnalyzePage } from './pages/AnalyzePage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -29,6 +30,7 @@ export function App() {
           <Route path="/trilhas" element={<TracksPage />} />
           <Route path="/mapa" element={<MapPage />} />
           <Route path="/comparar" element={<ComparePage />} />
+          <Route path="/analisar" element={<AnalyzePage />} />
           <Route path="/metodologia" element={<MethodologyPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>

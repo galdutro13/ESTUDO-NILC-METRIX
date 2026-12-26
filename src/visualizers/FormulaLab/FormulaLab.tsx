@@ -4,13 +4,14 @@ import { line } from 'd3-shape';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import type { MetricRecord } from '../../schema/metric.schema';
 import {
-  analyzeFleschText,
   classifyFleschBand,
   computeDaleChallAdapted,
   computeFleschPt,
   computeGunningFogPt,
   tokenizePortugueseWords,
 } from '../../engine/readability';
+import { LiveTextSandbox } from '../../components/metric/LiveTextSandbox';
+import type { LiveTextAnalysis } from '../../engine/liveTextAnalyzer';
 import {
   buildHonoreSingularitySeries,
   buildLengthBiasSeries,
@@ -33,35 +34,15 @@ interface FormulaLabProps {
 
 const LONG_PT_ESSAY_EXCERPT = `A leitura compreensiva exige integrar informação lexical, estrutura sintática e conhecimento prévio sobre o mundo. Quando um leitor enfrenta um texto extenso em português, muitas palavras funcionais se repetem constantemente: artigos definidos, preposições curtas, conjunções frequentes e pronomes pessoais reaparecem a cada frase. Por isso, enquanto o total de palavras do texto cresce linearmente, o número de palavras inéditas cresce cada vez mais devagar, seguindo o padrão clássico descrito pela Lei de Heaps. Se medirmos a diversidade lexical pela fórmula ingênua de types divididos por tokens, um artigo científico completo parecerá menos rico do que um parágrafo curto escrito pelo mesmo pesquisador. O estudante de processamento de linguagem natural precisa perceber esse efeito estatístico antes de comparar redações, notícias, entrevistas clínicas ou documentos jurídicos de extensões diferentes. Ao adotar uma janela deslizante fixa de cem palavras, como faz a implementação MATTR no código oficial do NILC-Metrix, cada trecho local passa a contribuir igualmente para a média final, eliminando a queda artificial provocada pelo aumento do documento. Ainda assim, textos com menos de cem palavras não atingem a janela completa e permanecem sensíveis à variação de tamanho. Da mesma maneira, a ausência de lematização faz com que verbos conjugados em tempos distintos e substantivos no singular ou no plural sejam contados como formas lexicais separadas. Essa característica morfológica do português brasileiro diferencia os valores típicos observados em nossa língua daqueles relatados em estudos clássicos do inglês, exigindo cautela metodológica na interpretação de qualquer tabela comparativa entre idiomas ou gêneros textuais distintos.`;
 
-const SHORT_JARGON_TRAP_TEXT =
-  'O réu tem dolo. O juiz vê nexo. A lei fixa o ônus. O ato gera risco. O bem vai a hasta.';
-
 function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
   const sampleLow = metric.contrastingExamples.samples[0];
   const sampleHigh = metric.contrastingExamples.samples[1];
 
   const [asl, setAsl] = useState<number>(18);
   const [asw, setAsw] = useState<number>(2.2);
-  const [sandboxText, setSandboxText] = useState<string>(sampleLow.rawText);
-  const [trapActive, setTrapActive] = useState(false);
 
   const sliderScore = computeFleschPt(asl, asw);
   const sliderBand = classifyFleschBand(sliderScore);
-  const catalogSyllables = useMemo(() => {
-    const syllables = new Map<string, string[]>();
-    for (const sample of [sampleLow, sampleHigh]) {
-      for (const { tokens } of sample.annotations.sentences) {
-        for (const token of tokens) {
-          if (token.syllables) syllables.set(token.text, token.syllables);
-        }
-      }
-    }
-    return syllables;
-  }, [sampleLow, sampleHigh]);
-  const liveAnalysis = useMemo(
-    () => analyzeFleschText(sandboxText, catalogSyllables),
-    [sandboxText, catalogSyllables]
-  );
 
   // Geometria do mapa de calor ASL x ASW (SVG + d3-scale)
   const width = 520;
@@ -97,12 +78,10 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
     return cells;
   }, [xScale, yScale]);
 
-  const applyPresetText = (text: string, isTrap: boolean) => {
-    setTrapActive(isTrap);
-    setSandboxText(text);
-    const res = analyzeFleschText(text, catalogSyllables);
-    setAsl(Math.min(42, Math.max(4, Math.round(res.asl))));
-    setAsw(Math.min(3.8, Math.max(1.3, Number(res.asw.toFixed(3)))));
+  const syncSlidersFromLive = (res: LiveTextAnalysis) => {
+    if (res.wordCount === 0 || res.sentenceCount === 0) return;
+    setAsl(Math.min(42, Math.max(4, Math.round(res.readability.asl))));
+    setAsw(Math.min(3.8, Math.max(1.3, Number(res.readability.asw.toFixed(3)))));
   };
 
   return (
@@ -341,92 +320,12 @@ function FleschFormulaLab({ metric }: { metric: MetricRecord }) {
         </div>
       </div>
 
-      {/* Parte 2: Laboratório de texto editável + Armadilha do jargão curto */}
-      <div className="rounded-xl border border-rule bg-paper p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-ink">
-            Teste ao vivo (sílabas do catálogo nos exemplos e estimativa para palavras novas)
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => applyPresetText(sampleLow.rawText, false)}
-              className="rounded-md border border-rule bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted"
-            >
-              Carregar Texto A
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPresetText(sampleHigh.rawText, false)}
-              className="rounded-md border border-rule bg-paper-card px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-muted"
-            >
-              Carregar Texto B
-            </button>
-            <button
-              type="button"
-              onClick={() => applyPresetText(SHORT_JARGON_TRAP_TEXT, true)}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold ${
-                trapActive
-                  ? 'border-rose-500 bg-rose-600 text-white'
-                  : 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-100 hover:bg-rose-100 dark:hover:bg-rose-900/65'
-              }`}
-            >
-              <AlertTriangle className="h-3.5 w-3.5" />
-              Armadilha: Jargão curto
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          value={sandboxText}
-          onChange={(e) => {
-            setTrapActive(false);
-            setSandboxText(e.target.value);
-          }}
-          rows={3}
-          aria-label="Texto em português para teste ao vivo de Flesch"
-          className="w-full rounded-lg border border-rule-strong bg-paper-card p-3 text-sm text-ink focus:border-atlas-teal focus:outline-none"
-        />
-
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
-            Sentenças (S): <strong className="font-code">{liveAnalysis.sentences}</strong>
-          </span>
-          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
-            Palavras (W): <strong className="font-code">{liveAnalysis.words}</strong>
-          </span>
-          <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
-            Sílabas (Σ): <strong className="font-code">{liveAnalysis.syllables}</strong>
-          </span>
-          <span className="rounded-md bg-ink px-2.5 py-1 text-on-ink">
-            Flesch ao vivo:{' '}
-            <strong className="font-code">{formatPtNumber(liveAnalysis.score, 2)}</strong> (
-            {liveAnalysis.band.labelPt})
-          </span>
-        </div>
-
-        {/* Destaque silábico das primeiras 24 palavras */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {liveAnalysis.tokenizedSentences
-            .flatMap((s) => s.tokens)
-            .slice(0, 28)
-            .map((tok, i) => (
-              <span
-                key={i}
-                className={`rounded border px-2 py-0.5 font-code text-xs ${
-                  tok.syllables.length >= 4
-                    ? 'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-100'
-                    : tok.syllables.length === 1
-                      ? 'border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/55 text-teal-900 dark:text-teal-100'
-                      : 'border-rule bg-paper-card text-ink-body'
-                }`}
-              >
-                {tok.syllables.join('·')}
-                <sup className="ml-0.5 text-[9px] opacity-70">{tok.syllables.length}</sup>
-              </span>
-            ))}
-        </div>
-      </div>
+      {/* Parte 2: Laboratório de texto editável compartilhado (CECI PT-BR) */}
+      <LiveTextSandbox
+        metric={metric}
+        startWithSampleLow
+        onAnalysisChange={syncSlidersFromLive}
+      />
     </div>
   );
 }

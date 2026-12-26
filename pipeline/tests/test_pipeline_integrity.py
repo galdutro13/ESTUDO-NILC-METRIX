@@ -7,6 +7,8 @@ CATALOG_PATH = ROOT / "src" / "content" / "generated" / "catalog.json"
 MANIFEST_PATH = ROOT / "pipeline" / "oracles" / "upstream_manifest.json"
 GOLDENS_PATH = ROOT / "pipeline" / "oracles" / "golden_snapshots.json"
 AUDIT_REPORT_PATH = ROOT / "pipeline" / "oracles" / "audit_report.json"
+CONNECTIVES_PATH = ROOT / "src" / "content" / "generated" / "connectives.json"
+VENDOR_DUMP_PATH = ROOT / "pipeline" / "vendor" / "nilcmetrix" / "env" / "cohmetrix_pt_br"
 
 
 class TestPipelineIntegrity(unittest.TestCase):
@@ -16,6 +18,7 @@ class TestPipelineIntegrity(unittest.TestCase):
         cls.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         cls.goldens = json.loads(GOLDENS_PATH.read_text(encoding="utf-8"))
         cls.audit = json.loads(AUDIT_REPORT_PATH.read_text(encoding="utf-8"))
+        cls.connectives = json.loads(CONNECTIVES_PATH.read_text(encoding="utf-8"))
 
     def test_official_taxonomy_covers_200_metrics_across_14_categories(self) -> None:
         self.assertEqual(len(self.catalog["categories"]), 14)
@@ -98,6 +101,25 @@ class TestPipelineIntegrity(unittest.TestCase):
                 samples[1]["oracleScore"],
                 f"Textos contrastantes de {m['id']} devem apresentar valores distintos",
             )
+
+    def test_connectives_resource_integrity(self) -> None:
+        source = self.connectives["source"]
+        entries = self.connectives["entries"]
+        self.assertEqual(source["count"], 171)
+        self.assertEqual(len(entries), 171)
+        self.assertEqual(source["countsByFlag"]["additive_neg"], 10)
+        self.assertEqual(source["countsByFlag"]["temporal_pos"], 54)
+        self.assertGreaterEqual(source["multiwordCount"], 100)
+        for item in entries:
+            self.assertTrue(item["text"].strip())
+            self.assertEqual(item["tokens"], item["text"].lower().split(" "))
+            self.assertIsInstance(item["flags"], list)
+
+        if VENDOR_DUMP_PATH.exists():
+            from pipeline.scripts.extract_connectives import extract_connectives_from_dump
+
+            fresh = extract_connectives_from_dump(VENDOR_DUMP_PATH)
+            self.assertEqual(entries, fresh)
 
 
 if __name__ == "__main__":

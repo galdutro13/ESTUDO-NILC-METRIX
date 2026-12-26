@@ -8,6 +8,7 @@ import {
   Network,
   Route as RouteIcon,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { catalog } from '../../content/catalog';
@@ -18,6 +19,7 @@ interface SiteLayoutProps {
 
 const NAV_ITEMS = [
   { to: '/explorar', label: 'Explorar', icon: Compass },
+  { to: '/analisar', label: 'Analisar Texto', icon: Sparkles },
   { to: '/trilhas', label: 'Trilhas', icon: RouteIcon },
   { to: '/mapa', label: 'Mapa de Relações', icon: Network },
   { to: '/comparar', label: 'Comparar', icon: GitCompare },
@@ -45,20 +47,20 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Navegação principal">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Navegação principal">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-ink text-on-ink'
                       : 'text-ink-body hover:bg-rule-soft hover:text-ink'
                   }`
                 }
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" />
                 {label}
               </NavLink>
             ))}
@@ -67,7 +69,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="rounded-lg border border-rule p-2 text-ink md:hidden"
+            className="rounded-lg border border-rule p-2 text-ink lg:hidden"
             aria-label="Abrir menu de navegação"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -76,7 +78,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
 
         {mobileOpen && (
           <nav
-            className="border-t border-rule bg-paper px-4 py-3 md:hidden"
+            className="border-t border-rule bg-paper px-4 py-3 lg:hidden"
             aria-label="Navegação mobile"
           >
             <div className="flex flex-col gap-1">
@@ -118,6 +120,9 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link to="/analisar" className="underline underline-offset-2 hover:text-ink">
+              Analisar Texto (12 métricas)
+            </Link>
             <Link to="/metodologia" className="underline underline-offset-2 hover:text-ink">
               Auditoria &amp; Fontes
             </Link>

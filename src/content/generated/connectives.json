@@ -1,0 +1,1968 @@
+{
+  "source": {
+    "repository": "nilc-nlp/nilcmetrix",
+    "commitSha": "5416e430747530e0054a45259329a306d37c8b69",
+    "dumpPath": "env/cohmetrix_pt_br",
+    "table": "connectives",
+    "license": "GNU AGPL-3.0 (NILC/ICMC-USP — Coh-Metrix-Port / NILC-Metrix)",
+    "count": 171,
+    "multiwordCount": 117,
+    "countsByFlag": {
+      "additive_pos": 40,
+      "additive_neg": 10,
+      "temporal_pos": 54,
+      "temporal_neg": 1,
+      "causal_pos": 55,
+      "causal_neg": 8,
+      "logic_pos": 57,
+      "logic_neg": 22
+    }
+  },
+  "entries": [
+    {
+      "id": 1,
+      "text": "na realidade",
+      "tokens": [
+        "na",
+        "realidade"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 2,
+      "text": "em resumo",
+      "tokens": [
+        "em",
+        "resumo"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 3,
+      "text": "como resultado",
+      "tokens": [
+        "como",
+        "resultado"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 4,
+      "text": "pelo menos",
+      "tokens": [
+        "pelo",
+        "menos"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 5,
+      "text": "além disso",
+      "tokens": [
+        "além",
+        "disso"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 6,
+      "text": "além disto",
+      "tokens": [
+        "além",
+        "disto"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 7,
+      "text": "devido a",
+      "tokens": [
+        "devido",
+        "a"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 8,
+      "text": "devido à",
+      "tokens": [
+        "devido",
+        "à"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 9,
+      "text": "habilita",
+      "tokens": [
+        "habilita"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 10,
+      "text": "mesmo que",
+      "tokens": [
+        "mesmo",
+        "que"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 11,
+      "text": "segue que",
+      "tokens": [
+        "segue",
+        "que"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 12,
+      "text": "para",
+      "tokens": [
+        "para"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 13,
+      "text": "felizmente",
+      "tokens": [
+        "felizmente"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 14,
+      "text": "além de",
+      "tokens": [
+        "além",
+        "de"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 15,
+      "text": "além da",
+      "tokens": [
+        "além",
+        "da"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 16,
+      "text": "além do",
+      "tokens": [
+        "além",
+        "do"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 17,
+      "text": "se",
+      "tokens": [
+        "se"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 18,
+      "text": "na verdade",
+      "tokens": [
+        "na",
+        "verdade"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 19,
+      "text": "de qualquer modo",
+      "tokens": [
+        "de",
+        "qualquer",
+        "modo"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 20,
+      "text": "de qualquer maneira",
+      "tokens": [
+        "de",
+        "qualquer",
+        "maneira"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 21,
+      "text": "em conclusão",
+      "tokens": [
+        "em",
+        "conclusão"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 22,
+      "text": "em outras palavras",
+      "tokens": [
+        "em",
+        "outras",
+        "palavras"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 23,
+      "text": "em vez de",
+      "tokens": [
+        "em",
+        "vez",
+        "de"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 24,
+      "text": "similarmente",
+      "tokens": [
+        "similarmente"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 25,
+      "text": "por outro lado",
+      "tokens": [
+        "por",
+        "outro",
+        "lado"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 26,
+      "text": "de novo",
+      "tokens": [
+        "de",
+        "novo"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 27,
+      "text": "somente se",
+      "tokens": [
+        "somente",
+        "se"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 28,
+      "text": "dado que",
+      "tokens": [
+        "dado",
+        "que"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 29,
+      "text": "desde que",
+      "tokens": [
+        "desde",
+        "que"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 30,
+      "text": "assim",
+      "tokens": [
+        "assim"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 31,
+      "text": "para dar um exemplo",
+      "tokens": [
+        "para",
+        "dar",
+        "um",
+        "exemplo"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 32,
+      "text": "para este fim",
+      "tokens": [
+        "para",
+        "este",
+        "fim"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 33,
+      "text": "de qualquer forma",
+      "tokens": [
+        "de",
+        "qualquer",
+        "forma"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 34,
+      "text": "alternativamente",
+      "tokens": [
+        "alternativamente"
+      ],
+      "flags": [
+        "additive_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 35,
+      "text": "ao acaso",
+      "tokens": [
+        "ao",
+        "acaso"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 36,
+      "text": "em todo caso",
+      "tokens": [
+        "em",
+        "todo",
+        "caso"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 37,
+      "text": "mesmo embora",
+      "tokens": [
+        "mesmo",
+        "embora"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 38,
+      "text": "entretanto",
+      "tokens": [
+        "entretanto"
+      ],
+      "flags": [
+        "additive_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 39,
+      "text": "contudo",
+      "tokens": [
+        "contudo"
+      ],
+      "flags": [
+        "additive_neg",
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 40,
+      "text": "no entanto",
+      "tokens": [
+        "no",
+        "entanto"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 41,
+      "text": "apesar de",
+      "tokens": [
+        "apesar",
+        "de"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 42,
+      "text": "apesar disso",
+      "tokens": [
+        "apesar",
+        "disso"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 43,
+      "text": "apesar disto",
+      "tokens": [
+        "apesar",
+        "disto"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 44,
+      "text": "nem",
+      "tokens": [
+        "nem"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 45,
+      "text": "pelo contrário",
+      "tokens": [
+        "pelo",
+        "contrário"
+      ],
+      "flags": [
+        "additive_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 46,
+      "text": "ou então",
+      "tokens": [
+        "ou",
+        "então"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 47,
+      "text": "de outra forma",
+      "tokens": [
+        "de",
+        "outra",
+        "forma"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 48,
+      "text": "de outro modo",
+      "tokens": [
+        "de",
+        "outro",
+        "modo"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 49,
+      "text": "de outra maneira",
+      "tokens": [
+        "de",
+        "outra",
+        "maneira"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 50,
+      "text": "ao menos que",
+      "tokens": [
+        "ao",
+        "menos",
+        "que"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 51,
+      "text": "a menos que",
+      "tokens": [
+        "a",
+        "menos",
+        "que"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 52,
+      "text": "ainda",
+      "tokens": [
+        "ainda"
+      ],
+      "flags": [
+        "additive_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 53,
+      "text": "novamente",
+      "tokens": [
+        "novamente"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 54,
+      "text": "outra vez",
+      "tokens": [
+        "outra",
+        "vez"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 55,
+      "text": "imediatamente",
+      "tokens": [
+        "imediatamente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 56,
+      "text": "nesse ponto",
+      "tokens": [
+        "nesse",
+        "ponto"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 57,
+      "text": "neste ponto",
+      "tokens": [
+        "neste",
+        "ponto"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 58,
+      "text": "nesse momento",
+      "tokens": [
+        "nesse",
+        "momento"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 59,
+      "text": "neste momento",
+      "tokens": [
+        "neste",
+        "momento"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 60,
+      "text": "mais longe",
+      "tokens": [
+        "mais",
+        "longe"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 61,
+      "text": "mais distante",
+      "tokens": [
+        "mais",
+        "distante"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 62,
+      "text": "logo",
+      "tokens": [
+        "logo"
+      ],
+      "flags": [
+        "temporal_pos",
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 63,
+      "text": "um momento antes de",
+      "tokens": [
+        "um",
+        "momento",
+        "antes",
+        "de"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 64,
+      "text": "tardio",
+      "tokens": [
+        "tardio"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 65,
+      "text": "agora que",
+      "tokens": [
+        "agora",
+        "que"
+      ],
+      "flags": [
+        "temporal_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 66,
+      "text": "em outra ocasião",
+      "tokens": [
+        "em",
+        "outra",
+        "ocasião"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 67,
+      "text": "em outro momento",
+      "tokens": [
+        "em",
+        "outro",
+        "momento"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 68,
+      "text": "em outra hora",
+      "tokens": [
+        "em",
+        "outra",
+        "hora"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 69,
+      "text": "em outra vez",
+      "tokens": [
+        "em",
+        "outra",
+        "vez"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 70,
+      "text": "daqui a pouco",
+      "tokens": [
+        "daqui",
+        "a",
+        "pouco"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 71,
+      "text": "previamente",
+      "tokens": [
+        "previamente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 72,
+      "text": "simultaneamente",
+      "tokens": [
+        "simultaneamente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 73,
+      "text": "até agora",
+      "tokens": [
+        "até",
+        "agora"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 74,
+      "text": "até aqui",
+      "tokens": [
+        "até",
+        "aqui"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 75,
+      "text": "em breve",
+      "tokens": [
+        "em",
+        "breve"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 76,
+      "text": "subitamente",
+      "tokens": [
+        "subitamente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 77,
+      "text": "repentinamente",
+      "tokens": [
+        "repentinamente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 78,
+      "text": "última vez",
+      "tokens": [
+        "última",
+        "vez"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 79,
+      "text": "durante todo o tempo",
+      "tokens": [
+        "durante",
+        "todo",
+        "o",
+        "tempo"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 80,
+      "text": "apenas",
+      "tokens": [
+        "apenas"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 81,
+      "text": "mal",
+      "tokens": [
+        "mal"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 82,
+      "text": "primeiro que",
+      "tokens": [
+        "primeiro",
+        "que"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 83,
+      "text": "todas as vezes que",
+      "tokens": [
+        "todas",
+        "as",
+        "vezes",
+        "que"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 84,
+      "text": "ao passo que",
+      "tokens": [
+        "ao",
+        "passo",
+        "que"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 86,
+      "text": "bem como",
+      "tokens": [
+        "bem",
+        "como"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 87,
+      "text": "mais tarde",
+      "tokens": [
+        "mais",
+        "tarde"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 88,
+      "text": "daí",
+      "tokens": [
+        "daí"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 89,
+      "text": "dessa forma",
+      "tokens": [
+        "dessa",
+        "forma"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 90,
+      "text": "é claro",
+      "tokens": [
+        "é",
+        "claro"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 91,
+      "text": "então",
+      "tokens": [
+        "então"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 92,
+      "text": "nesse caso",
+      "tokens": [
+        "nesse",
+        "caso"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 93,
+      "text": "neste caso",
+      "tokens": [
+        "neste",
+        "caso"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 94,
+      "text": "por conseguinte",
+      "tokens": [
+        "por",
+        "conseguinte"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 95,
+      "text": "por esta razão",
+      "tokens": [
+        "por",
+        "esta",
+        "razão"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 96,
+      "text": "por essa razão",
+      "tokens": [
+        "por",
+        "essa",
+        "razão"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 97,
+      "text": "por este motivo",
+      "tokens": [
+        "por",
+        "este",
+        "motivo"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 98,
+      "text": "por esse motivo",
+      "tokens": [
+        "por",
+        "esse",
+        "motivo"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 99,
+      "text": "afinal de contas",
+      "tokens": [
+        "afinal",
+        "de",
+        "contas"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 100,
+      "text": "condicional a",
+      "tokens": [
+        "condicional",
+        "a"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 101,
+      "text": "condicional à",
+      "tokens": [
+        "condicional",
+        "à"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 102,
+      "text": "quer dizer que",
+      "tokens": [
+        "quer",
+        "dizer",
+        "que"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 103,
+      "text": "na condição de",
+      "tokens": [
+        "na",
+        "condição",
+        "de"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 104,
+      "text": "propósito de",
+      "tokens": [
+        "propósito",
+        "de"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 105,
+      "text": "propósito da",
+      "tokens": [
+        "propósito",
+        "da"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 106,
+      "text": "propósito do",
+      "tokens": [
+        "propósito",
+        "do"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 107,
+      "text": "relativo a",
+      "tokens": [
+        "relativo",
+        "a"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 108,
+      "text": "relativo à",
+      "tokens": [
+        "relativo",
+        "à"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 109,
+      "text": "desde",
+      "tokens": [
+        "desde"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 110,
+      "text": "sempre que",
+      "tokens": [
+        "sempre",
+        "que"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 111,
+      "text": "cada vez que",
+      "tokens": [
+        "cada",
+        "vez",
+        "que"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 112,
+      "text": "embora",
+      "tokens": [
+        "embora"
+      ],
+      "flags": [
+        "causal_neg",
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 113,
+      "text": "a propósito",
+      "tokens": [
+        "a",
+        "propósito"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 114,
+      "text": "de fato",
+      "tokens": [
+        "de",
+        "fato"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 115,
+      "text": "incidentalmente",
+      "tokens": [
+        "incidentalmente"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 116,
+      "text": "em segundo lugar",
+      "tokens": [
+        "em",
+        "segundo",
+        "lugar"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 117,
+      "text": "segue",
+      "tokens": [
+        "segue"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 118,
+      "text": "em contraste",
+      "tokens": [
+        "em",
+        "contraste"
+      ],
+      "flags": [
+        "additive_neg"
+      ]
+    },
+    {
+      "id": 119,
+      "text": "adicionalmente",
+      "tokens": [
+        "adicionalmente"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 120,
+      "text": "ao invés de",
+      "tokens": [
+        "ao",
+        "invés",
+        "de"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 121,
+      "text": "ao mesmo tempo",
+      "tokens": [
+        "ao",
+        "mesmo",
+        "tempo"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 124,
+      "text": "como",
+      "tokens": [
+        "como"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 125,
+      "text": "por exemplo",
+      "tokens": [
+        "por",
+        "exemplo"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 126,
+      "text": "desse modo",
+      "tokens": [
+        "desse",
+        "modo"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 127,
+      "text": "e",
+      "tokens": [
+        "e"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 128,
+      "text": "em adição",
+      "tokens": [
+        "em",
+        "adição"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 129,
+      "text": "em geral",
+      "tokens": [
+        "em",
+        "geral"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 130,
+      "text": "em paralelo",
+      "tokens": [
+        "em",
+        "paralelo"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 131,
+      "text": "incluse",
+      "tokens": [
+        "incluse"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 132,
+      "text": "isto é",
+      "tokens": [
+        "isto",
+        "é"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 133,
+      "text": "ou seja",
+      "tokens": [
+        "ou",
+        "seja"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 134,
+      "text": "por fim",
+      "tokens": [
+        "por",
+        "fim"
+      ],
+      "flags": [
+        "additive_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 135,
+      "text": "resumindo",
+      "tokens": [
+        "resumindo"
+      ],
+      "flags": [
+        "additive_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 136,
+      "text": "também",
+      "tokens": [
+        "também"
+      ],
+      "flags": [
+        "additive_pos"
+      ]
+    },
+    {
+      "id": 137,
+      "text": "finalmente",
+      "tokens": [
+        "finalmente"
+      ],
+      "flags": [
+        "additive_pos",
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 138,
+      "text": "mas",
+      "tokens": [
+        "mas"
+      ],
+      "flags": [
+        "additive_neg"
+      ]
+    },
+    {
+      "id": 139,
+      "text": "porém",
+      "tokens": [
+        "porém"
+      ],
+      "flags": [
+        "additive_neg"
+      ]
+    },
+    {
+      "id": 140,
+      "text": "todavia",
+      "tokens": [
+        "todavia"
+      ],
+      "flags": [
+        "additive_neg"
+      ]
+    },
+    {
+      "id": 141,
+      "text": "antes",
+      "tokens": [
+        "antes"
+      ],
+      "flags": [
+        "additive_neg",
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 142,
+      "text": "com",
+      "tokens": [
+        "com"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 144,
+      "text": "pois",
+      "tokens": [
+        "pois"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 145,
+      "text": "por causa",
+      "tokens": [
+        "por",
+        "causa"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 146,
+      "text": "por isso",
+      "tokens": [
+        "por",
+        "isso"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 147,
+      "text": "porque",
+      "tokens": [
+        "porque"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 148,
+      "text": "portanto",
+      "tokens": [
+        "portanto"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 149,
+      "text": "sendo assim",
+      "tokens": [
+        "sendo",
+        "assim"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 150,
+      "text": "nesse contexto",
+      "tokens": [
+        "nesse",
+        "contexto"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 151,
+      "text": "nesse sentido",
+      "tokens": [
+        "nesse",
+        "sentido"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 152,
+      "text": "visto isso",
+      "tokens": [
+        "visto",
+        "isso"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 153,
+      "text": "a partir de",
+      "tokens": [
+        "a",
+        "partir",
+        "de"
+      ],
+      "flags": [
+        "temporal_pos",
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 154,
+      "text": "mesmo assim",
+      "tokens": [
+        "mesmo",
+        "assim"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 155,
+      "text": "através",
+      "tokens": [
+        "através"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 156,
+      "text": "uma vez que",
+      "tokens": [
+        "uma",
+        "vez",
+        "que"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 157,
+      "text": "a fim de",
+      "tokens": [
+        "a",
+        "fim",
+        "de"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 158,
+      "text": "aí",
+      "tokens": [
+        "aí"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 159,
+      "text": "consequentemente",
+      "tokens": [
+        "consequentemente"
+      ],
+      "flags": [
+        "causal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 160,
+      "text": "dessa maneira",
+      "tokens": [
+        "dessa",
+        "maneira"
+      ],
+      "flags": [
+        "causal_pos"
+      ]
+    },
+    {
+      "id": 164,
+      "text": "enquanto",
+      "tokens": [
+        "enquanto"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 165,
+      "text": "primeiramente",
+      "tokens": [
+        "primeiramente"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 166,
+      "text": "a seguir",
+      "tokens": [
+        "a",
+        "seguir"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 167,
+      "text": "posteriormente",
+      "tokens": [
+        "posteriormente"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 168,
+      "text": "após",
+      "tokens": [
+        "após"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 169,
+      "text": "depois",
+      "tokens": [
+        "depois"
+      ],
+      "flags": [
+        "temporal_pos",
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 170,
+      "text": "caso",
+      "tokens": [
+        "caso"
+      ],
+      "flags": [
+        "logic_pos"
+      ]
+    },
+    {
+      "id": 171,
+      "text": "exceto que",
+      "tokens": [
+        "exceto",
+        "que"
+      ],
+      "flags": [
+        "logic_neg"
+      ]
+    },
+    {
+      "id": 172,
+      "text": "a medida que",
+      "tokens": [
+        "a",
+        "medida",
+        "que"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 173,
+      "text": "atualmente",
+      "tokens": [
+        "atualmente"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 174,
+      "text": "quando",
+      "tokens": [
+        "quando"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 175,
+      "text": "em seguida",
+      "tokens": [
+        "em",
+        "seguida"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 176,
+      "text": "logo após",
+      "tokens": [
+        "logo",
+        "após"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 177,
+      "text": "já",
+      "tokens": [
+        "já"
+      ],
+      "flags": [
+        "temporal_pos"
+      ]
+    },
+    {
+      "id": 178,
+      "text": "até que",
+      "tokens": [
+        "até",
+        "que"
+      ],
+      "flags": [
+        "temporal_neg"
+      ]
+    }
+  ]
+}

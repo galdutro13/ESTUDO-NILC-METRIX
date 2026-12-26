@@ -1,3 +1,6 @@
+import { separateSyllablesCeci } from './ceciSyllabifier';
+import { tokenizePortugueseText } from './ptTokenizer';
+
 export interface FleschAnalysis {
   words: number;
   sentences: number;
@@ -12,155 +15,12 @@ export interface FleschAnalysis {
   }>;
 }
 
-const WORD_REGEX = /[A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+)*/g;
-const SENTENCE_SPLIT_REGEX = /(?<=[.!?])\s+/;
-const VOWEL_SET = new Set('aáàâãeéêiíoóôõuúü'.split(''));
-const INSEPARABLE_CLUSTERS = new Set([
-  'ch',
-  'lh',
-  'nh',
-  'bl',
-  'br',
-  'cl',
-  'cr',
-  'dr',
-  'fl',
-  'fr',
-  'gl',
-  'gr',
-  'pl',
-  'pr',
-  'tl',
-  'tr',
-  'vr',
-  'qu',
-  'gu',
-]);
-const DIPHTHONGS = new Set([
-  'ai',
-  'au',
-  'ei',
-  'eu',
-  'éu',
-  'oi',
-  'ói',
-  'ou',
-  'ui',
-  'ão',
-  'ãe',
-  'õe',
-  'ia',
-  'ie',
-  'io',
-  'iu',
-  'ua',
-  'ue',
-  'uo',
-]);
-
-function isVowel(ch: string): boolean {
-  return VOWEL_SET.has(ch.toLowerCase());
-}
-
 /**
- * Divisor silábico ortográfico didático para Português Brasileiro.
- * Nota: o NILC-Metrix oficial utiliza CECISyllableSeparator (ReGra, Martins et al., 1998).
+ * Divisor silábico para Português Brasileiro baseado no porte fiel do
+ * `CECISyllableSeparator` (ReGra, Martins et al., 1998), padrão oficial do NILC-Metrix.
  */
 export function splitSyllablesPt(word: string): string[] {
-  const trimmed = word.trim();
-  if (!trimmed) return [];
-  if (trimmed.includes('-')) {
-    return trimmed
-      .split('-')
-      .filter(Boolean)
-      .flatMap((part) => splitSyllablesPt(part));
-  }
-
-  const lower = trimmed.toLowerCase();
-  const chars = Array.from(trimmed);
-  const lowChars = Array.from(lower);
-
-  // Marca núcleos vocálicos
-  const vowelIndices: number[] = [];
-  for (let i = 0; i < lowChars.length; i++) {
-    // 'u' mudo em qu/gu seguido de e/i não forma núcleo separado
-    if (
-      lowChars[i] === 'u' &&
-      i > 0 &&
-      (lowChars[i - 1] === 'q' || lowChars[i - 1] === 'g') &&
-      i + 1 < lowChars.length &&
-      'eéêií'.includes(lowChars[i + 1])
-    ) {
-      continue;
-    }
-    if (isVowel(lowChars[i])) {
-      vowelIndices.push(i);
-    }
-  }
-
-  if (vowelIndices.length <= 1) {
-    return [trimmed];
-  }
-
-  // Agrupa ditongos/tritongos contíguos no mesmo núcleo silábico
-  const nuclei: Array<{ start: number; end: number }> = [];
-  for (const idx of vowelIndices) {
-    const prev = nuclei[nuclei.length - 1];
-    if (prev && idx === prev.end + 1) {
-      const pair = lowChars[prev.end] + lowChars[idx];
-      const accentedHiatus = 'íú'.includes(lowChars[idx]);
-      if (!accentedHiatus && DIPHTHONGS.has(pair)) {
-        prev.end = idx;
-      } else {
-        nuclei.push({ start: idx, end: idx });
-      }
-    } else {
-      nuclei.push({ start: idx, end: idx });
-    }
-  }
-
-  if (nuclei.length <= 1) {
-    return [trimmed];
-  }
-
-  // Determina os pontos de corte entre núcleos consecutivos
-  const cutPoints: number[] = [];
-  for (let k = 0; k < nuclei.length - 1; k++) {
-    const leftEnd = nuclei[k].end;
-    const rightStart = nuclei[k + 1].start;
-    const betweenCount = rightStart - leftEnd - 1;
-
-    if (betweenCount === 0) {
-      // Hiato (duas vogais em sílabas distintas)
-      cutPoints.push(rightStart);
-    } else if (betweenCount === 1) {
-      // V-CV: a consoante inicia a sílaba seguinte
-      cutPoints.push(leftEnd + 1);
-    } else if (betweenCount === 2) {
-      const cluster = lowChars[leftEnd + 1] + lowChars[leftEnd + 2];
-      if (INSEPARABLE_CLUSTERS.has(cluster)) {
-        cutPoints.push(leftEnd + 1);
-      } else {
-        cutPoints.push(leftEnd + 2);
-      }
-    } else {
-      const lastTwo = lowChars[rightStart - 2] + lowChars[rightStart - 1];
-      if (INSEPARABLE_CLUSTERS.has(lastTwo)) {
-        cutPoints.push(rightStart - 2);
-      } else {
-        cutPoints.push(rightStart - 1);
-      }
-    }
-  }
-
-  const syllables: string[] = [];
-  let start = 0;
-  for (const cut of cutPoints) {
-    syllables.push(chars.slice(start, cut).join(''));
-    start = cut;
-  }
-  syllables.push(chars.slice(start).join(''));
-  return syllables.filter(Boolean);
+  return separateSyllablesCeci(word);
 }
 
 /**
@@ -183,29 +43,22 @@ export function classifyFleschBand(score: number): {
 }
 
 export function tokenizePortugueseWords(text: string): string[] {
-  return text.match(WORD_REGEX) ?? [];
+  return tokenizePortugueseText(text).words.map((w) => w.text);
 }
 
 export function analyzeFleschText(
   text: string,
   catalogSyllables?: ReadonlyMap<string, string[]>
 ): FleschAnalysis {
-  const rawSentences = text
-    .trim()
-    .split(SENTENCE_SPLIT_REGEX)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const doc = tokenizePortugueseText(text);
 
-  const tokenizedSentences = rawSentences.map((sent) => {
-    const words = tokenizePortugueseWords(sent);
-    return {
-      text: sent,
-      tokens: words.map((w) => ({
-        text: w,
-        syllables: catalogSyllables?.get(w) ?? splitSyllablesPt(w),
-      })),
-    };
-  });
+  const tokenizedSentences = doc.sentences.map((sent) => ({
+    text: sent.text,
+    tokens: sent.words.map((w) => ({
+      text: w.text,
+      syllables: catalogSyllables?.get(w.text) ?? splitSyllablesPt(w.text),
+    })),
+  }));
 
   const sentences = Math.max(tokenizedSentences.length, 1);
   const allTokens = tokenizedSentences.flatMap((s) => s.tokens);

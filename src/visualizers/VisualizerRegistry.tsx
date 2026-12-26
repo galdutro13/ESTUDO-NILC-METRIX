@@ -1,4 +1,6 @@
 import type { MetricRecord } from '../schema/metric.schema';
+import { isLiveAnalyzableMetric } from '../engine/liveTextAnalyzer';
+import { LiveTextSandbox } from '../components/metric/LiveTextSandbox';
 import { TokenLens } from './TokenLens/TokenLens';
 import { FormulaLab } from './FormulaLab/FormulaLab';
 import { SyntaxTreeExplorer } from './SyntaxTreeExplorer/SyntaxTreeExplorer';
@@ -14,20 +16,48 @@ interface VisualizerRegistryProps {
  * Despacho puramente declarativo orientado a dados (`primaryFamily`):
  * novas métricas cadastradas no catálogo reutilizam diretamente uma das 6 famílias
  * sem exigir alteração de código de interface.
+ *
+ * Para as 12 métricas viáveis 100% client-side, acopla automaticamente o
+ * `<LiveTextSandbox />` ao final do laboratório (`flesch` já o embute
+ * internamente para sincronizar seus sliders ASL × ASW).
  */
 export function VisualizerRegistry({ metric }: VisualizerRegistryProps) {
+  let primary: React.ReactNode;
+
   switch (metric.visualization.primaryFamily) {
     case 'token-lens':
-      return <TokenLens metric={metric} />;
+      primary = <TokenLens metric={metric} />;
+      break;
     case 'formula-lab':
-      return <FormulaLab metric={metric} />;
+      primary = <FormulaLab metric={metric} />;
+      break;
     case 'syntax-tree-explorer':
-      return <SyntaxTreeExplorer metric={metric} />;
+      primary = <SyntaxTreeExplorer metric={metric} />;
+      break;
     case 'cohesion-arc-viewer':
-      return <CohesionArcViewer metric={metric} />;
+      primary = <CohesionArcViewer metric={metric} />;
+      break;
     case 'semantic-space-explorer':
-      return <SemanticSpaceExplorer metric={metric} />;
+      primary = <SemanticSpaceExplorer metric={metric} />;
+      break;
     case 'lexicon-profile-bar':
-      return <LexiconProfileBar metric={metric} />;
+      primary = <LexiconProfileBar metric={metric} />;
+      break;
   }
+
+  const showTrailingSandbox =
+    isLiveAnalyzableMetric(metric.id) && metric.id !== 'flesch';
+
+  if (!showTrailingSandbox) {
+    return <>{primary}</>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {primary}
+      <div className="border-t border-rule pt-6">
+        <LiveTextSandbox key={metric.id} metric={metric} />
+      </div>
+    </div>
+  );
 }
