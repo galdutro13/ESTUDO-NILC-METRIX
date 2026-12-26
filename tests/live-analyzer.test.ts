@@ -15,9 +15,9 @@ import {
   isLiveAnalyzableMetric,
 } from '../src/engine/liveTextAnalyzer';
 
-describe('Motor Client-Side de Texto Livre (12 Métricas)', () => {
-  it('expõe exatamente as 12 métricas viáveis 100% client-side', () => {
-    expect(LIVE_METRIC_IDS).toHaveLength(12);
+describe('Motor Client-Side de Texto Livre (13 Métricas)', () => {
+  it('expõe exatamente as 13 métricas viáveis 100% client-side', () => {
+    expect(LIVE_METRIC_IDS).toHaveLength(13);
     expect(isLiveAnalyzableMetric('flesch')).toBe(true);
     expect(isLiveAnalyzableMetric('gunning_fox')).toBe(true);
     expect(isLiveAnalyzableMetric('conn_ratio')).toBe(true);
@@ -136,7 +136,7 @@ describe('Motor Client-Side de Texto Livre (12 Métricas)', () => {
     expect(trunc.rawText.length).toBe(LIVE_MAX_CHARS);
   });
 
-  it('reproduz as 12 métricas de menino_colou sem depender do clone de auditoria', () => {
+  it('reproduz as 13 métricas de menino_colou sem depender do clone de auditoria', () => {
     // Sempre executado (inclusive no CI sem pipeline/vendor): menino_colou
     const meninoRes = analyzeLiveText(
       'O menino colou na prova até que a professora descobriu sua artimanha.'
@@ -144,6 +144,7 @@ describe('Motor Client-Side de Texto Livre (12 Métricas)', () => {
     expect(meninoRes.wordCount).toBe(12);
     expect(meninoRes.sentenceCount).toBe(1);
     expect(meninoRes.scores.flesch).toBeCloseTo(53.355, 4);
+    expect(meninoRes.scores.dalechall_adapted).toBeCloseTo(6.86337, 5);
     expect(meninoRes.scores.gunning_fox).toBeCloseTo(18.13333, 4);
     expect(meninoRes.scores.ttr).toBeCloseTo(1.0, 4);
     expect(meninoRes.scores.brunet).toBeCloseTo(5.20226, 4);
@@ -155,6 +156,17 @@ describe('Motor Client-Side de Texto Livre (12 Métricas)', () => {
     expect(meninoRes.scores.conn_ratio).toBeCloseTo(0.08333, 4);
     expect(meninoRes.scores.add_neg_conn_ratio).toBeCloseTo(0.0, 4);
     expect(meninoRes.scores.tmp_pos_conn_ratio).toBeCloseTo(0.0, 4);
+  });
+
+  it('aplica o acréscimo de Dale-Chall apenas acima de 5% e inclui formas desconhecidas', () => {
+    expect(analyzeLiveText('').scores.dalechall_adapted).toBe(0);
+    const text = 'CASAS '.repeat(18) + 'dolo.';
+    const atLimit = analyzeLiveText('Casa ' + text);
+    expect(atLimit.readability.daleChall.unfamiliar.map(t => t.text)).toEqual(['dolo']);
+    expect(atLimit.scores.dalechall_adapted).toBeCloseTo(0.1579 * 5 + 0.0496 * 20, 8);
+    expect(analyzeLiveText(text).scores.dalechall_adapted)
+      .toBeCloseTo(0.1579 * 100 / 19 + 0.0496 * 19 + 3.6365, 8);
+    expect(analyzeLiveText('Xyzabc, xyzabc.').readability.daleChall.unfamiliarPct).toBe(100);
   });
 
   const vendorInputs = import.meta.glob<string>(
@@ -177,6 +189,12 @@ describe('Motor Client-Side de Texto Livre (12 Métricas)', () => {
         expect(raw, id).toBeTruthy();
         expect(golden, id).toBeDefined();
         const res = analyzeLiveText(raw);
+        const expectedDaleChall: Record<string, number> = {
+          alienista_enredo: 10.24860, memorias_postumas_cap1: 10.39171,
+          nobel_circadiano: 12.31934, pau_brasil: 9.49824,
+        };
+        expect(res.scores.dalechall_adapted, id)
+          .toBeCloseTo(expectedDaleChall[id] ?? golden.dalechall_adapted, 5);
         const differences = LIVE_METRIC_IDS.map(
           (metricId) => Math.abs(res.scores[metricId] - golden[metricId])
         );

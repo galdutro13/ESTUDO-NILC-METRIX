@@ -1,8 +1,9 @@
+import familiarForms from '../content/generated/dalechall.json';
 /**
- * Fachada unificada de análise ao vivo 100% client-side para as 12 métricas
+ * Fachada unificada de análise ao vivo 100% client-side para as 13 métricas
  * viáveis no navegador com alta fidelidade ao NILC-Metrix:
  *  - Faixa 1 (9 métricas): superfície, silabificação CECI e pronomes pessoais
- *  - Faixa 2 (3 métricas): conectivos com a tabela oficial de 171 entradas (ignore_pos=True)
+ *  - Faixa 2 (4 métricas): Dale-Chall e conectivos com a tabela oficial de 171 entradas (ignore_pos=True)
  */
 
 import {
@@ -22,6 +23,7 @@ import {
 import {
   classifyFleschBand,
   computeFleschPt,
+  computeDaleChallAdapted,
   splitSyllablesPt,
 } from './readability';
 import {
@@ -34,6 +36,8 @@ import {
   type LiveTokenizedDocument,
 } from './ptTokenizer';
 
+const daleChallVocabulary = new Set(familiarForms);
+
 export const LIVE_MAX_CHARS = 25000;
 
 export const LIVE_METRIC_IDS = [
@@ -42,6 +46,7 @@ export const LIVE_METRIC_IDS = [
   'long_sentence_ratio',
   'flesch',
   'gunning_fox',
+  'dalechall_adapted',
   'ttr',
   'brunet',
   'honore',
@@ -84,6 +89,12 @@ export const LIVE_METRIC_META: Record<LiveMetricId, LiveMetricMetaEntry> = {
     tierLabelPt: 'CECI PT-BR',
     group: 'readability',
     decimals: 2,
+  },
+  dalechall_adapted: {
+    tier: 'light-lexicon',
+    tierLabelPt: 'DELAF e Biderman',
+    group: 'readability',
+    decimals: 3,
   },
   gunning_fox: {
     tier: 'surface',
@@ -148,6 +159,11 @@ export interface LiveTrapPreset {
 }
 
 export const LIVE_TRAP_PRESETS: Record<LiveMetricId, LiveTrapPreset> = {
+  dalechall_adapted: {
+    buttonLabelPt: 'Armadilha: limite de 5%',
+    explanationPt: 'Apenas “dolo” fica fora da lista em 20 palavras. Remova uma palavra familiar para ultrapassar 5% e observar o acréscimo de 3,6365.',
+    text: 'O juiz ouviu as partes e também a criança. Depois ele explicou que o caso era muito grave. Havia dolo.',
+  },
   flesch: {
     buttonLabelPt: 'Armadilha: Jargão curto',
     explanationPt:
@@ -273,6 +289,10 @@ export interface LiveTextAnalysis {
     asw: number;
     flesch: number;
     fleschBand: { labelPt: string; tone: 'low' | 'mid' | 'high' };
+    daleChall: ReturnType<typeof computeDaleChallAdapted> & {
+      unfamiliar: LiveToken[];
+      unfamiliarPct: number;
+    };
     gunningFog: number;
     gunningFogAt4: number;
     complex3Count: number;
@@ -323,7 +343,7 @@ export function analyzeLiveText(
   const dispersion = computeSentenceDispersion(lengths);
   const buckets = classifySentenceLengthBuckets(lengths);
 
-  // 2. Leiturabilidade: flesch e gunning_fox (CECI oficial)
+  // 2. Leiturabilidade: CECI para Flesch e Fog, DELAF/Biderman para Dale-Chall.
   const syllableTokens: LiveSyllableToken[] = doc.words.map((token) => {
     const syllables =
       options.catalogSyllables?.get(token.text) ?? splitSyllablesPt(token.text);
@@ -341,6 +361,10 @@ export function analyzeLiveText(
     0
   );
   const asl = sentenceCount > 0 ? wordCount / sentenceCount : 0;
+  // Dale-Chall inclui todas as palavras, inclusive formas ausentes do DELAF.
+  const unfamiliar = doc.words.filter((token) => !daleChallVocabulary.has(token.lower));
+  const unfamiliarPct = wordCount ? (unfamiliar.length / wordCount) * 100 : 0;
+  const daleChall = { ...computeDaleChallAdapted(unfamiliarPct, asl), unfamiliar, unfamiliarPct };
   const asw = wordCount > 0 ? syllablesTotal / wordCount : 0;
   const flesch = wordCount > 0 && sentenceCount > 0 ? computeFleschPt(asl, asw) : 0;
   const fleschBand = classifyFleschBand(flesch);
@@ -421,6 +445,7 @@ export function analyzeLiveText(
     long_sentence_ratio: buckets.veryLongRatio,
     flesch,
     gunning_fox: gunningFog,
+    dalechall_adapted: daleChall.score,
     ttr: mattr100,
     brunet,
     honore,
@@ -445,6 +470,7 @@ export function analyzeLiveText(
       buckets,
     },
     readability: {
+      daleChall,
       syllablesTotal,
       asl,
       asw,

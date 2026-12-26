@@ -267,6 +267,8 @@ export function AnalyzePage() {
 
     let detail = '';
     if (id === 'flesch') detail = analysis.readability.fleschBand.labelPt;
+    else if (id === 'dalechall_adapted')
+      detail = `${analysis.readability.daleChall.unfamiliar.length}/${analysis.wordCount} fora da lista · ${formatPtNumber(analysis.readability.daleChall.unfamiliarPct, 2)}%`;
     else if (id === 'gunning_fox')
       detail = `${analysis.readability.complex3Count} pal. ≥3s · Fog ≥4s: ${formatPtNumber(
         analysis.readability.gunningFogAt4,
@@ -324,15 +326,15 @@ export function AnalyzePage() {
       <header className="space-y-3 border-b border-rule pb-6">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-atlas-teal">
           <Sparkles className="h-3.5 w-3.5" />
-          Laboratório · 12 Métricas em Tempo Real
+          Laboratório · 13 Métricas em Tempo Real
         </div>
         <h1 className="font-editorial text-3xl font-bold text-ink sm:text-4xl">
           Analisar Meu Texto no Navegador
         </h1>
         <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
           Cole ou redija qualquer texto em português brasileiro para calcular simultaneamente as{' '}
-          <strong>12 métricas do NILC-Metrix viáveis 100% no navegador</strong> (9 de superfície,
-          silabificação <code className="font-code">CECI</code> e pronomes + 3 de conectivos com a
+          <strong>13 métricas do NILC-Metrix viáveis 100% no navegador</strong> (9 de superfície,
+          silabificação <code className="font-code">CECI</code> e pronomes, Dale-Chall e 3 de conectivos com a
           tabela oficial de <strong>{CONNECTIVES_SOURCE.count} expressões</strong>), sem enviar seus
           dados para nenhum servidor.
         </p>
@@ -368,8 +370,8 @@ export function AnalyzePage() {
           value={rawText}
           onChange={(e) => setRawText(e.target.value)}
           rows={5}
-          placeholder="Cole ou digite aqui seu texto em português brasileiro para calcular as 12 métricas ao vivo..."
-          aria-label="Texto em português para análise simultânea das 12 métricas"
+          placeholder="Cole ou digite aqui seu texto em português brasileiro para calcular as 13 métricas ao vivo..."
+          aria-label="Texto em português para análise simultânea das 13 métricas"
           className="w-full rounded-xl border border-rule-strong bg-paper p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:border-atlas-teal focus:bg-paper-card focus:outline-none"
         />
 
@@ -427,7 +429,7 @@ export function AnalyzePage() {
         )}
       </section>
 
-      {/* Painel das 12 métricas agrupadas por faixa */}
+      {/* Painel das 13 métricas agrupadas por faixa */}
       <section className="space-y-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -448,15 +450,13 @@ export function AnalyzePage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-editorial text-xl font-bold text-ink flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-atlas-blue" />
-              Faixa 2 — 3 Métricas de Conectivos (Tabela Oficial · {CONNECTIVES_SOURCE.count}{' '}
-              entradas)
+              Faixa 2 — {lexiconIds.length} métricas com listas lexicais
             </h2>
             <span className="text-xs text-ink-muted">
-              Busca literal com <code className="font-code">ignore_pos=True</code> (117 locuções
-              multipalavra)
+              Vocabulário de Biderman e conectivos do NILC-Metrix
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {lexiconIds.map(renderMetricCard)}
           </div>
         </div>
@@ -518,16 +518,15 @@ export function AnalyzePage() {
         </section>
       )}
 
-      {/* Transparência metodológica sobre as outras 22 métricas */}
+      {/* Transparência metodológica sobre as outras 21 métricas */}
       <section className="rounded-2xl border border-rule bg-paper-muted/60 p-5 text-xs leading-relaxed text-ink-body space-y-2">
         <div className="flex items-center gap-2 font-semibold text-ink text-sm">
           <Info className="h-4 w-4 text-atlas-teal" />
-          Por que apenas 12 das 34 métricas aceitam texto arbitrário no navegador?
+          Por que apenas 13 das 34 métricas aceitam texto arbitrário no navegador?
         </div>
         <p>
           O Atlas NILC-Metrix é hospedado como aplicação <strong>100% estática</strong> no GitHub
-          Pages. As demais <strong>22 métricas publicadas</strong> exigem recursos pesados ou
-          proprietários no servidor — etiquetador POS (<code className="font-code">nlpnet</code>),
+          Pages. As demais <strong>21 métricas publicadas</strong> dependem de recursos ainda indisponíveis no Atlas — etiquetador POS (<code className="font-code">nlpnet</code>),
           lematizador <code className="font-code">DELAF</code>, léxicos extensos ou licenciados
           (BrWaC, TeP 2.0, WordNet.Br, LIWC, normas psicolinguísticas), parsers sintáticos (
           <code className="font-code">LX-Parser</code>, <code className="font-code">MaltParser</code>

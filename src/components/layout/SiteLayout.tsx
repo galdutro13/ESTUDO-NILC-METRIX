@@ -121,7 +121,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link to="/analisar" className="underline underline-offset-2 hover:text-ink">
-              Analisar Texto (12 métricas)
+              Analisar Texto (13 métricas)
             </Link>
             <Link to="/metodologia" className="underline underline-offset-2 hover:text-ink">
               Auditoria &amp; Fontes

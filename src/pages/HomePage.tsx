@@ -20,7 +20,7 @@ const DIALECTIC_PAIRS = [
     b: 'dalechall_adapted',
     title: 'Sílabas vs. Familiaridade lexical',
     summary:
-      'Veja onde jargão jurídico curto engana Flesch (>125), mas Dale-Chall condena como pós-graduação — e onde o degrau em PDW=5% distorce.',
+      'No exemplo jurídico, Flesch indica leitura muito fácil (125,09) e Dale-Chall, dificuldade intermediária (7,563). Veja como o limite de 5% afeta o cálculo de Dale-Chall.',
   },
   {
     a: 'brunet',

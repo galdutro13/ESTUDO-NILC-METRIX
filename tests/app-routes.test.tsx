@@ -108,23 +108,24 @@ describe('Integração das rotas principais do Atlas NILC-Metrix', () => {
     r4.unmount();
   });
 
-  it('filtra as 12 métricas de texto livre em /explorar e renderiza o painel unificado /analisar', () => {
+  it('filtra as 13 métricas de texto livre em /explorar e renderiza o painel unificado /analisar', () => {
     const rExp = renderAt('/explorar');
     const toggle = screen.getByRole('checkbox', {
-      name: /Somente métricas com texto próprio ao vivo \(12\)/i,
+      name: /Somente métricas com texto próprio ao vivo \(13\)/i,
     });
     fireEvent.click(toggle);
-    expect(screen.getByText(/Exibindo/i).textContent).toMatch(/Exibindo 12 de 34/);
+    expect(screen.getByText(/Exibindo/i).textContent).toMatch(/Exibindo 13 de 34/);
     rExp.unmount();
 
     const rAn = renderAt('/analisar');
     expect(
       screen.getByRole('heading', { name: /Analisar Meu Texto no Navegador/i })
     ).toBeInTheDocument();
-    const ta = screen.getByLabelText(/análise simultânea das 12 métricas/i);
+    const ta = screen.getByLabelText(/análise simultânea das 13 métricas/i);
     fireEvent.change(ta, {
       target: { value: 'A gente revisou o relatório antes da aula, mas ele discordou.' },
     });
+    expect(screen.getByRole('link', { name: /dalechall_adapted/ })).toHaveTextContent('fora da lista');
     expect(screen.getByText(/"a gente" ignorado/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Pronomes 1ªP/i }));
     expect(screen.getByRole('tab', { name: /Pronomes 1ªP/i })).toHaveAttribute(

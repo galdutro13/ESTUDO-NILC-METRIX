@@ -17,7 +17,7 @@ interface VisualizerRegistryProps {
  * novas métricas cadastradas no catálogo reutilizam diretamente uma das 6 famílias
  * sem exigir alteração de código de interface.
  *
- * Para as 12 métricas viáveis 100% client-side, acopla automaticamente o
+ * Para as 13 métricas viáveis 100% client-side, acopla automaticamente o
  * `<LiveTextSandbox />` ao final do laboratório (`flesch` já o embute
  * internamente para sincronizar seus sliders ASL × ASW).
  */

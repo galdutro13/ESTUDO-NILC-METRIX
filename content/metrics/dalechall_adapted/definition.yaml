@@ -88,13 +88,13 @@ formalDefinition:
 contrastingExamples:
   themePt: "Duelo contra Flesch: palavras longas familiares vs. jargão jurídico curto"
   controlNotePt: >-
-    Este par expõe exatamente por que `dalechall_adapted` e `flesch` podem dar diagnósticos **diametralmente opostos**. O Texto A usa palavras polissílabas porém cotidianas (Dale-Chall = `0,347`, mas Flesch = `42,32` penalizado pelas sílabas); o Texto B usa jargão jurídico monossilábico/dissilábico (Flesch = `125,09` "muito fácil", mas Dale-Chall = `11,28` "nível pós-graduado"!).
+    Os dois índices ordenam os textos de maneira diferente. O Texto A tem palavras mais longas e um percentual menor de formas fora da lista de Biderman. O Texto B tem frases curtas e um percentual maior de formas fora da lista.
   samples:
     - id: low
-      labelPt: "Texto A — Palavras longas porém familiares (Baixo Dale-Chall)"
+      labelPt: "Texto A — Vocabulário cotidiano (Dale-Chall = 6,239)"
       domainPt: "Narrativa escolar cotidiana"
       rawText: "A cozinheira preparou chocolate quente para as crianças. A professora gostou muito da surpresa."
-      deltaNotePt: "Todas as 14 palavras pertencem ao léxico familiar (PDW = 0%, sem bônus +3,6365): Dale-Chall = 0,347 (elementar), embora palavras como 'cozinheira', 'chocolate' e 'professora' derrubem o Flesch!"
+      deltaNotePt: "As formas *para* e *da* ficam fora da lista após a consulta ao DELAF. São 2 de 14 palavras (14,29%). Com 7 palavras por sentença, o índice é **6,239**."
       annotations:
         sentences:
           - index: 0
@@ -105,7 +105,7 @@ contrastingExamples:
               - { id: 3, text: "preparou", lemma: "preparar", pos: "V", isContentWord: true, highlightTag: "simple" }
               - { id: 4, text: "chocolate", lemma: "chocolate", pos: "N", isContentWord: true, highlightTag: "simple" }
               - { id: 5, text: "quente", lemma: "quente", pos: "ADJ", isContentWord: true, highlightTag: "simple" }
-              - { id: 6, text: "para", lemma: "para", pos: "PREP", isContentWord: false, highlightTag: "simple" }
+              - { id: 6, text: "para", lemma: "para", pos: "PREP", isContentWord: false, highlightTag: "unfamiliar" }
               - { id: 7, text: "as", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
               - { id: 8, text: "crianças", lemma: "criança", pos: "N", isContentWord: true, highlightTag: "simple" }
           - index: 1
@@ -115,20 +115,20 @@ contrastingExamples:
               - { id: 10, text: "professora", lemma: "professor", pos: "N", isContentWord: true, highlightTag: "simple" }
               - { id: 11, text: "gostou", lemma: "gostar", pos: "V", isContentWord: true, highlightTag: "simple" }
               - { id: 12, text: "muito", lemma: "muito", pos: "ADV", isContentWord: true, highlightTag: "simple" }
-              - { id: 13, text: "da", lemma: "de", pos: "PREP", isContentWord: false, highlightTag: "simple" }
+              - { id: 13, text: "da", lemma: "de", pos: "PREP", isContentWord: false, highlightTag: "unfamiliar" }
               - { id: 14, text: "surpresa", lemma: "surpresa", pos: "N", isContentWord: true, highlightTag: "simple" }
     - id: high
-      labelPt: "Texto B — Jargão jurídico curto (Alto Dale-Chall · Flesch enganado!)"
+      labelPt: "Texto B — Jargão jurídico curto (Dale-Chall = 7,563)"
       domainPt: "Armadilha lexical jurídica"
       rawText: "O réu tem dolo. O juiz vê nexo. A lei fixa o ônus. O ato gera risco."
-      deltaNotePt: "Quase metade das 17 palavras está fora do vocabulário infantil (8/17 → PDW = 47,06%, disparando +3,6365): Dale-Chall salta para 11,28 (pós-graduação), corrigindo a ilusão de Flesch (125,09)!"
+      deltaNotePt: "As formas *dolo*, *vê*, *nexo* e *ônus* ficam fora da lista. São 4 de 17 palavras (23,53%). Com 4,25 palavras por sentença, o índice é **7,563**."
       annotations:
         sentences:
           - index: 0
             text: "O réu tem dolo."
             tokens:
               - { id: 1, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
-              - { id: 2, text: "réu", lemma: "réu", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 2, text: "réu", lemma: "réu", pos: "N", isContentWord: true, highlightTag: "simple" }
               - { id: 3, text: "tem", lemma: "ter", pos: "V", isContentWord: true, highlightTag: "simple" }
               - { id: 4, text: "dolo", lemma: "dolo", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
           - index: 1
@@ -136,23 +136,23 @@ contrastingExamples:
             tokens:
               - { id: 5, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
               - { id: 6, text: "juiz", lemma: "juiz", pos: "N", isContentWord: true, highlightTag: "simple" }
-              - { id: 7, text: "vê", lemma: "ver", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 7, text: "vê", lemma: "ver", pos: "V", isContentWord: true, highlightTag: "unfamiliar" }
               - { id: 8, text: "nexo", lemma: "nexo", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
           - index: 2
             text: "A lei fixa o ônus."
             tokens:
               - { id: 9, text: "A", lemma: "a", pos: "ART", isContentWord: false, highlightTag: "simple" }
               - { id: 10, text: "lei", lemma: "lei", pos: "N", isContentWord: true, highlightTag: "simple" }
-              - { id: 11, text: "fixa", lemma: "fixar", pos: "V", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 11, text: "fixa", lemma: "fixar", pos: "V", isContentWord: true, highlightTag: "simple" }
               - { id: 12, text: "o", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
               - { id: 13, text: "ônus", lemma: "ônus", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
           - index: 3
             text: "O ato gera risco."
             tokens:
               - { id: 14, text: "O", lemma: "o", pos: "ART", isContentWord: false, highlightTag: "simple" }
-              - { id: 15, text: "ato", lemma: "ato", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
-              - { id: 16, text: "gera", lemma: "gerar", pos: "V", isContentWord: true, highlightTag: "unfamiliar" }
-              - { id: 17, text: "risco", lemma: "risco", pos: "N", isContentWord: true, highlightTag: "unfamiliar" }
+              - { id: 15, text: "ato", lemma: "ato", pos: "N", isContentWord: true, highlightTag: "simple" }
+              - { id: 16, text: "gera", lemma: "gerar", pos: "V", isContentWord: true, highlightTag: "simple" }
+              - { id: 17, text: "risco", lemma: "risco", pos: "N", isContentWord: true, highlightTag: "simple" }
 
 benchmarkIds:
   - menino_colou

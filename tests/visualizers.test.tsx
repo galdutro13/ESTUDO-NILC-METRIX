@@ -152,6 +152,13 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     expect(screen.getByText(/125,09/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Palavras longas familiares/i }));
     expect(screen.getByText(/42,32/)).toBeInTheDocument();
+    const editor = screen.getByLabelText(/teste ao vivo de dalechall_adapted/i);
+    fireEvent.change(editor, { target: { value: 'Casa. Dolo.' } });
+    expect(screen.getByText('1 de 2')).toBeInTheDocument();
+    expect(screen.getByText('11,581')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /limite de 5%/i }));
+    expect(screen.getByText('1 de 20')).toBeInTheDocument();
+    expect(screen.getByText(/não há acréscimo/i)).toBeInTheDocument();
     h2.unmount();
 
     // 3. frazier: alternância Frazier max-trigram vs Yngve na mesma árvore
@@ -303,7 +310,7 @@ describe('Registro das 6 Famílias Visuais Reutilizáveis', () => {
     r8.unmount();
   });
 
-  it('monta LiveTextSandbox somente nas 12 métricas suportadas e reage a texto próprio digitado', () => {
+  it('monta LiveTextSandbox somente nas 13 métricas suportadas e reage a texto próprio digitado', () => {
     let liveCount = 0;
     for (const metric of catalog.metrics) {
       const { container, unmount } = render(<VisualizerRegistry metric={metric} />);

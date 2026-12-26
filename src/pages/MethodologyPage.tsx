@@ -62,7 +62,7 @@ export function MethodologyPage() {
         </div>
       </section>
 
-      {/* Motor de texto livre 100% client-side (12 métricas) */}
+      {/* Motor de texto livre 100% client-side (13 métricas) */}
       <section className="rounded-2xl border border-rule bg-paper-card p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-atlas-teal" />
@@ -74,18 +74,23 @@ export function MethodologyPage() {
           O Atlas calcula <strong>{LIVE_METRIC_IDS.length} métricas</strong> de texto livre no
           navegador. São <strong>9 métricas de superfície</strong>{' '}
           (tokenização PT-BR, silabificador <code className="font-code">CECISyllableSeparator</code>{' '}
-          portado de <code className="font-code">ceci.py</code> e lista fixa de 10 pronomes) e{' '}
+          portado de <code className="font-code">ceci.py</code> e lista fixa de 10 pronomes), o índice Dale-Chall adaptado e{' '}
           <strong>3 métricas de conectivos</strong> alimentadas pela tabela oficial de{' '}
           <strong>{CONNECTIVES_SOURCE.count} expressões</strong> ({CONNECTIVES_SOURCE.multiwordCount}{' '}
           multipalavra) extraída de <code className="font-code">{CONNECTIVES_SOURCE.dumpPath}</code>{' '}
           com <code className="font-code">ignore_pos=True</code>.
+        </p>
+        <p className="text-sm leading-relaxed text-ink-body">
+          Para Dale-Chall, o Atlas consulta uma lista estática de 62.943 formas cujo lema no DELAF
+          pertence ao vocabulário de Biderman. A seleção usa o primeiro registro retornado por forma,
+          sem filtro gramatical. Formas ausentes contam como não familiares.
         </p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs text-ink-body">
           <div className="rounded-xl border border-rule-soft bg-paper p-4 space-y-1">
             <div className="font-bold text-ink">Paridade empírica nos 12 Golden Snapshots</div>
             <p className="text-ink-muted leading-relaxed">
               Em <strong>8 dos 12 textos oficiais</strong>, a diferença absoluta entre o Atlas e o
-              NILC-Metrix ficou abaixo de 0,00005 em cada uma das 12 métricas. Nos outros quatro,
+              NILC-Metrix ficou abaixo de 0,00005 em cada uma das 13 métricas. Nos outros quatro,
               houve diferenças na contagem de palavras ou na divisão em sentenças.
             </p>
             <p className="text-ink-muted leading-relaxed">

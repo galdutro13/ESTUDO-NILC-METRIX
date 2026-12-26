@@ -263,7 +263,7 @@ function LiveTextSandboxInner({
               state={{ text: sandboxText }}
               className="inline-flex items-center gap-1 font-semibold text-atlas-teal hover:underline"
             >
-              Ver todas as 12 métricas neste texto
+              Ver todas as 13 métricas neste texto
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           )}
@@ -288,7 +288,7 @@ function LiveTextSandboxInner({
               <strong className="font-code text-ink">{analysis.wordCount}</strong>
             </span>
 
-            {meta.group === 'readability' && (
+            {meta.group === 'readability' && metricId !== 'dalechall_adapted' && (
               <span className="rounded-md bg-paper-card border border-rule px-2.5 py-1">
                 Sílabas (Σ):{' '}
                 <strong className="font-code text-ink">
@@ -358,7 +358,7 @@ function LiveTextSandboxInner({
           />
 
           <p className="text-[11px] leading-relaxed text-ink-muted">
-            Em 8 dos 12 textos oficiais, a diferença absoluta ficou abaixo de 0,00005 nas 12
+            Em 8 dos 12 textos oficiais, a diferença absoluta ficou abaixo de 0,00005 nas 13
             métricas. Diferenças na contagem de palavras ou na divisão de frases, inclusive em
             iniciais e reticências, podem alterar bastante os resultados.
             {inRouter && (
@@ -385,6 +385,38 @@ function LiveDiagnosticStrip({
   onToggleShowAllSentences: () => void;
 }) {
   const meta = LIVE_METRIC_META[metricId];
+
+  if (metricId === 'dalechall_adapted') {
+    const { unfamiliar, unfamiliarPct, appliedThresholdBonus } = analysis.readability.daleChall;
+    const spans = unfamiliar.map(({ start, end }) => ({
+      start, end,
+      className: 'rounded-sm bg-amber-100 text-amber-950 dark:bg-amber-900 dark:text-amber-50',
+      title: 'Fora da lista de formas familiares',
+    }));
+    return (
+      <div className="space-y-3 rounded-lg border border-rule bg-paper-card p-3.5 text-sm text-ink-body">
+        <p>
+          <strong>{unfamiliar.length} de {analysis.wordCount}</strong> palavras fora da lista
+          de formas familiares ({formatPtNumber(unfamiliarPct, 2)}%).
+          {' '}Média de {formatPtNumber(analysis.readability.asl, 2)} palavras por sentença.
+        </p>
+        <div className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-paper p-3 leading-relaxed">
+          {renderHighlightedSegments(analysis.rawText, spans)}
+        </div>
+        <p className="font-code text-xs">
+          0,1579 × {formatPtNumber(unfamiliarPct, 2)} + 0,0496 × {formatPtNumber(analysis.readability.asl, 2)}
+          {appliedThresholdBonus && ' + 3,6365'} ≈ {formatPtNumber(analysis.scores.dalechall_adapted, 3)}
+        </p>
+        <p className="text-xs text-ink-muted">
+          {appliedThresholdBonus
+            ? 'A proporção supera 5%, por isso o índice recebe o acréscimo de 3,6365.'
+            : 'Com até 5% de palavras fora da lista, não há acréscimo.'}
+          {' '}O destaque indica formas sem lema familiar no cruzamento do DELAF com a lista de
+          Biderman, incluindo palavras ausentes do dicionário. Cada repetição conta separadamente.
+        </p>
+      </div>
+    );
+  }
 
   // 1. Leiturabilidade: chips silábicos CECI + contraste Flesch vs. Gunning Fog
   if (meta.group === 'readability') {

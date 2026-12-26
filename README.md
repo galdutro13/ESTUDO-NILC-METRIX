@@ -15,7 +15,7 @@ Site interativo de estudo aprofundado das métricas computacionais do **NILC-Met
    - **Vite + React 19 + TypeScript + Tailwind CSS v4 + D3 modular/SVG + KaTeX + Zod**.
    - **Contrato pedagógico fixo de 5 blocos** em cada página de métrica.
    - **6 Famílias Visuais Reutilizáveis** (`TokenLens`, `FormulaLab`, `SyntaxTreeExplorer`, `CohesionArcViewer`, `SemanticSpaceExplorer`, `LexiconProfileBar`) despachadas declarativamente por `VisualizerRegistry.tsx`.
-   - **Laboratório de Texto Livre 100% Client-Side (`LiveTextSandbox` + rota `/#/analisar`)**: permite colar qualquer texto em português brasileiro e calcular em tempo real as **12 métricas viáveis no navegador** (9 de superfície/silabificação `CECI`/pronomes + 3 de conectivos com as 171 expressões oficiais), hospedável de forma 100% estática em GitHub Pages ou Vercel.
+   - **Laboratório de Texto Livre 100% Client-Side (`LiveTextSandbox` + rota `/#/analisar`)**: permite colar qualquer texto em português brasileiro e calcular em tempo real as **13 métricas viáveis no navegador** (9 de superfície/silabificação `CECI`/pronomes + Dale-Chall adaptado + 3 de conectivos com as 171 expressões oficiais), hospedável de forma 100% estática em GitHub Pages ou Vercel.
 
 ## Comandos
 
@@ -35,6 +35,16 @@ npm run pipeline:build
 # Rodar todos os testes (Python + TypeScript + Vitest) e build de produção
 npm run pipeline:test && npm run typecheck && npm run test && npm run build
 ```
+
+### Vocabulário estático de Dale-Chall
+
+O arquivo `src/content/generated/dalechall.json` contém 62.943 formas familiares. O site e o build usam o arquivo versionado. Somente a regeneração requer a base PostgreSQL restaurada de `env/cohmetrix_pt_br` e o arquivo `tools/listas/list_biderman.txt` do pacote de recursos do NILC-Metrix.
+
+```bash
+psql -X -At -v ON_ERROR_STOP=1 -d cohmetrix -c "$(python3 pipeline/scripts/extract_dalechall.py --sql)" |   python3 pipeline/scripts/extract_dalechall.py pipeline/vendor/nilcmetrix/tools/listas/list_biderman.txt
+```
+
+A consulta reproduz `get_delaf_word(word).first()` sem filtro gramatical. Como o original não especifica ordenação, o plano do PostgreSQL pode alterar a escolha de lemas ambíguos. A extração de referência usou o índice `delaf_words_word_pos`. Confira o diff e execute `npm test` com o clone oficial em `pipeline/vendor/nilcmetrix` para comparar os 12 textos de referência. O tokenizador do Atlas diverge nas contagens de palavras ou sentenças em quatro deles.
 
 ## Como adicionar novas métricas (expansão declarativa — zero código React)
 

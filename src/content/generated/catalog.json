@@ -7289,21 +7289,21 @@
       },
       "contrastingExamples": {
         "themePt": "Duelo contra Flesch: palavras longas familiares vs. jargão jurídico curto",
-        "controlNotePt": "Este par expõe exatamente por que `dalechall_adapted` e `flesch` podem dar diagnósticos **diametralmente opostos**. O Texto A usa palavras polissílabas porém cotidianas (Dale-Chall = `0,347`, mas Flesch = `42,32` penalizado pelas sílabas); o Texto B usa jargão jurídico monossilábico/dissilábico (Flesch = `125,09` \"muito fácil\", mas Dale-Chall = `11,28` \"nível pós-graduado\"!).",
+        "controlNotePt": "Os dois índices ordenam os textos de maneira diferente. O Texto A tem palavras mais longas e um percentual menor de formas fora da lista de Biderman. O Texto B tem frases curtas e um percentual maior de formas fora da lista.",
         "samples": [
           {
             "id": "low",
-            "labelPt": "Texto A — Palavras longas porém familiares (Baixo Dale-Chall)",
+            "labelPt": "Texto A — Vocabulário cotidiano (Dale-Chall = 6,239)",
             "domainPt": "Narrativa escolar cotidiana",
             "rawText": "A cozinheira preparou chocolate quente para as crianças. A professora gostou muito da surpresa.",
-            "oracleScore": 0.3472,
-            "didacticScore": 0.3472,
-            "deltaNotePt": "Todas as 14 palavras pertencem ao léxico familiar (PDW = 0%, sem bônus +3,6365): Dale-Chall = 0,347 (elementar), embora palavras como 'cozinheira', 'chocolate' e 'professora' derrubem o Flesch!",
+            "oracleScore": 6.2394,
+            "didacticScore": 6.2394,
+            "deltaNotePt": "As formas *para* e *da* ficam fora da lista após a consulta ao DELAF. São 2 de 14 palavras (14,29%). Com 7 palavras por sentença, o índice é **6,239**.",
             "computedMetrics": {
               "words": 14.0,
               "sentences": 2.0,
-              "unfamiliarWords": 0.0,
-              "pdwPercent": 0.0,
+              "unfamiliarWords": 2.0,
+              "pdwPercent": 14.29,
               "asl": 7.0,
               "fleschContrast": 42.32
             },
@@ -7359,7 +7359,7 @@
                       "lemma": "para",
                       "pos": "PREP",
                       "isContentWord": false,
-                      "highlightTag": "simple"
+                      "highlightTag": "unfamiliar"
                     },
                     {
                       "id": 7,
@@ -7421,7 +7421,7 @@
                       "lemma": "de",
                       "pos": "PREP",
                       "isContentWord": false,
-                      "highlightTag": "simple"
+                      "highlightTag": "unfamiliar"
                     },
                     {
                       "id": 14,
@@ -7438,17 +7438,17 @@
           },
           {
             "id": "high",
-            "labelPt": "Texto B — Jargão jurídico curto (Alto Dale-Chall · Flesch enganado!)",
+            "labelPt": "Texto B — Jargão jurídico curto (Dale-Chall = 7,563)",
             "domainPt": "Armadilha lexical jurídica",
             "rawText": "O réu tem dolo. O juiz vê nexo. A lei fixa o ônus. O ato gera risco.",
-            "oracleScore": 11.2779,
-            "didacticScore": 11.2779,
-            "deltaNotePt": "Quase metade das 17 palavras está fora do vocabulário infantil (8/17 → PDW = 47,06%, disparando +3,6365): Dale-Chall salta para 11,28 (pós-graduação), corrigindo a ilusão de Flesch (125,09)!",
+            "oracleScore": 7.5626,
+            "didacticScore": 7.5626,
+            "deltaNotePt": "As formas *dolo*, *vê*, *nexo* e *ônus* ficam fora da lista. São 4 de 17 palavras (23,53%). Com 4,25 palavras por sentença, o índice é **7,563**.",
             "computedMetrics": {
               "words": 17.0,
               "sentences": 4.0,
-              "unfamiliarWords": 8.0,
-              "pdwPercent": 47.06,
+              "unfamiliarWords": 4.0,
+              "pdwPercent": 23.53,
               "asl": 4.25,
               "fleschContrast": 125.09
             },
@@ -7472,7 +7472,7 @@
                       "lemma": "réu",
                       "pos": "N",
                       "isContentWord": true,
-                      "highlightTag": "unfamiliar"
+                      "highlightTag": "simple"
                     },
                     {
                       "id": 3,
@@ -7518,7 +7518,7 @@
                       "lemma": "ver",
                       "pos": "V",
                       "isContentWord": true,
-                      "highlightTag": "simple"
+                      "highlightTag": "unfamiliar"
                     },
                     {
                       "id": 8,
@@ -7556,7 +7556,7 @@
                       "lemma": "fixar",
                       "pos": "V",
                       "isContentWord": true,
-                      "highlightTag": "unfamiliar"
+                      "highlightTag": "simple"
                     },
                     {
                       "id": 12,
@@ -7594,7 +7594,7 @@
                       "lemma": "ato",
                       "pos": "N",
                       "isContentWord": true,
-                      "highlightTag": "unfamiliar"
+                      "highlightTag": "simple"
                     },
                     {
                       "id": 16,
@@ -7602,7 +7602,7 @@
                       "lemma": "gerar",
                       "pos": "V",
                       "isContentWord": true,
-                      "highlightTag": "unfamiliar"
+                      "highlightTag": "simple"
                     },
                     {
                       "id": 17,
@@ -7610,7 +7610,7 @@
                       "lemma": "risco",
                       "pos": "N",
                       "isContentWord": true,
-                      "highlightTag": "unfamiliar"
+                      "highlightTag": "simple"
                     }
                   ]
                 }

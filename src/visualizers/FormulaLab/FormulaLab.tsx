@@ -11,7 +11,7 @@ import {
   tokenizePortugueseWords,
 } from '../../engine/readability';
 import { LiveTextSandbox } from '../../components/metric/LiveTextSandbox';
-import type { LiveTextAnalysis } from '../../engine/liveTextAnalyzer';
+import { analyzeLiveText, type LiveTextAnalysis } from '../../engine/liveTextAnalyzer';
 import {
   buildHonoreSingularitySeries,
   buildLengthBiasSeries,
@@ -1301,8 +1301,8 @@ function DaleChallFormulaLab({ metric }: { metric: MetricRecord }) {
             </div>
             <div className="text-[11px] text-ink-muted">
               {duelIdx === 1
-                ? 'Flesch acha "muito fácil" (>100), mas Dale-Chall condena como pós-graduação!'
-                : 'Flesch penaliza sílabas longas ("cozinheira", "chocolate"), mas Dale-Chall vê vocabulário elementar!'}
+                ? 'Quatro das 17 palavras ficam fora do vocabulário de referência.'
+                : 'Duas das 14 palavras ficam fora do vocabulário de referência.'}
             </div>
           </div>
         </div>
@@ -1839,7 +1839,10 @@ function GunningFogTripleLab({ metric }: { metric: MetricRecord }) {
     [activeSample.rawText, minSyllables, catalogSyllables]
   );
 
-  const daleChallContrast = sampleIdx === 0 ? 11.28 : 0.496;
+  const daleChallContrast = useMemo(
+    () => analyzeLiveText(activeSample.rawText).readability.daleChall,
+    [activeSample.rawText]
+  );
 
   return (
     <div className="space-y-5">
@@ -1951,12 +1954,10 @@ function GunningFogTripleLab({ metric }: { metric: MetricRecord }) {
             dalechall_adapted (↑ mais difícil)
           </div>
           <div className="mt-1 font-code text-2xl font-bold text-atlas-blue">
-            {formatPtNumber(daleChallContrast, 2)}
+            {formatPtNumber(daleChallContrast.score, 2)}
           </div>
           <div className="text-[11px] text-ink-muted">
-            {sampleIdx === 0
-              ? 'Pós-graduação: captura jargão curto!'
-              : 'Elementar: vocabulário 100% familiar!'}
+            {daleChallContrast.unfamiliar.length} de {fogRes.words} palavras fora da lista
           </div>
         </div>
       </div>

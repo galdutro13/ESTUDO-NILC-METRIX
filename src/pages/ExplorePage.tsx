@@ -216,7 +216,7 @@ export function ExplorePage() {
               to="/analisar"
               className="inline-flex items-center gap-1 text-xs font-semibold text-atlas-teal hover:underline"
             >
-              Abrir analisador unificado (12 métricas)
+              Abrir analisador unificado (13 métricas)
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
